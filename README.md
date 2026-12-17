@@ -7,14 +7,18 @@
 **We found 117 points in the 9 × 9 × 9 grid with no three on a line. The best published result we could find was 116.**
 In the notation of [OEIS A399138](https://oeis.org/A399138), a(9) ≥ 117. The result is proved in Lean 4.
 
-| n | best published | ours | |
-|---|---|---|---|
-| 7 | 74 | 74 | tie |
-| 8 | 94 | 94 | tie |
-| **9** | **116** | **117** | **new, as far as we know** |
-| 10 | 138 | 138 | tie |
-| 11 | 164 | 164 | tie |
-| 12 | none found | 194 | nothing to compare with |
+Compared with the OEIS entry (revision 60, 15 December 2026):
+
+| n | lower bound in OEIS A399138 | credited there to | ours | |
+|---|---|---|---|---|
+| 7 | 74 | Zihan Zhuang | 74 | tie |
+| 8 | 94 | Aleksei Kudriashov | 94 | tie |
+| **9** | **116** | Aleksei Kudriashov | **117** | **one more** |
+| 10 | 138 | Aleksei Kudriashov | 138 | tie |
+| 11 | 164 | Aleksei Kudriashov | 164 | tie |
+| 12 | none | | 194 | nothing to compare with |
+
+For n = 1 to 6 the entry gives exact values. We reran n = 4, 5 and 6 as a test and got the same: 28, 40, 64.
 
 Three cautions:
 
@@ -103,7 +107,7 @@ the search much smaller. The idea is not ours: Aleksei Kudriashov had already se
 at n = 9.
 
 The difference is the search method. He gave each symmetry to an exact solver (CP-SAT), which can prove that a result
-is the best possible but slows down when there are many choices. We used simulated annealing, which proves nothing but
+is the best possible, if it has time to finish. We used simulated annealing, which proves nothing but
 moves fast. It adds a point with its mirror images, removes whatever now blocks it, and repeats. Now and then it
 accepts a loss, so as not to get stuck.
 
@@ -114,7 +118,9 @@ This mattered most where there is little symmetry and so more to search. For the
 | Kudriashov, [`c04_ord2`](https://github.com/iwasborninbali/a399138-witnesses/blob/main/strata/n9_results.json) | CP-SAT | 40 minutes | 114 |
 | this repository, class 5 | annealing | 102 seconds, one core | 117 |
 
-The machines differ, so this is not a fair race. His 116 came from sets with more symmetry.
+His solver reached its time limit on this symmetry. It had found 114 and shown that 161 could not be beaten, so the two
+results agree. Where there was more symmetry it did finish, and proved its answers best of their kind, which our method
+cannot do. The machines differ, so this is not a fair race. His 116 came from sets with more symmetry.
 
 One setting mattered a great deal: how often the search accepts a loss. At first it stuck at 73 for n = 7, where 74 was
 known. We raised the setting until it found 74 every time, then used that value for the larger cubes.
@@ -137,3 +143,7 @@ known. We raised the setting until it found 74 every time, then used that value 
 We wrote our own code and copied no one's points.
 
 Claude (Anthropic) wrote the code, ran the search and drafted this text, at the direction of Umit Kaan Usta.
+
+## License
+
+Code, including the Lean proof: [MIT](LICENSE). Point sets and text: [CC BY 4.0](LICENSE-CC-BY-4.0).
