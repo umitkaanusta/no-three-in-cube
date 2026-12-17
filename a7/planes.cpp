@@ -1,4 +1,4 @@
-// Exhaustive exclusion of 87 points in the unrestricted 7-cube.
+// Exhaustive exclusion of 85 points in the unrestricted 7-cube.
 // A layer is a 49-bit board, with cell (y,z) at bit 7*y+z.
 // See a7/README.md for the case split and replay instructions.
 #include <algorithm>
@@ -7,10 +7,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <numeric>
+#include <string>
 #include <thread>
 #include <vector>
 using namespace std;
+constexpr int target = 85;
 using Mask = uint64_t;
 constexpr Mask bit(int i) { return Mask(1) << i; }
 int count_bits(Mask s) { return __builtin_popcountll(s); }
@@ -162,7 +165,7 @@ void fail(const Stack &s) {
     exit(1);
 }
 
-// If some 13,13,13 progression exists, at most four further points
+// If some 13,13,13 progression exists, at most six further points
 // can be missing from the 13-per-layer ceiling.
 void extend_ap(Stack &s, int left) {
     int slack = left;
@@ -217,99 +220,173 @@ void extend_fixed(Stack &s, const array<int, 7> &sizes) {
     });
 }
 
-// Orient each AP-free profile to use a dense consecutive triple,
-// and group together profiles with the same first four layer sizes.
+// start and step locate the four equally spaced layers in the oriented profile.
 struct Pattern {
-    int start;
+    int start, step;
     array<int, 7> sizes;
 };
-// In the three AP-free cases we test consecutive windows with sizes
-// Right (13,13,12,11), Left (11,13,13,12), Middle (13,12,13,12).
-enum Kind { Progression, Right, Left, Middle };
-vector<Pattern> patterns[4];
+// Every profile missing a progression of 13s contains one of these windows,
+// possibly reversed. Positions a,b,c,d are the order of enumeration.
+// All four boards may be reduced to the displayed sizes by deleting points.
+struct Window {
+    int a, b, c, d;
+    array<int, 4> sizes;
+    vector<Pattern> profiles;
+};
+
+// The first board has 13 points, so its 1,954 representatives can be reused.
+// clang-format off
+vector<Window> windows = {
+    {0,1,2,3,{13,13,12,10},{}},
+    {1,2,3,0,{10,13,13,12},{}},
+    {0,2,1,3,{13,12,13,10},{}},
+    {0,1,2,3,{13,13,11,11},{}},
+    {0,2,1,3,{13,11,13,11},{}},
+    {0,2,1,3,{13,12,12,11},{}},
+    {1,0,2,3,{12,13,12,11},{}}
+};
+
+// clang-format on
+bool assign(const array<int, 7> &sizes, const array<int, 7> &rev) {
+    for (auto &w : windows)
+        for (int step = 1; step <= 2; step++)
+            for (auto p : {sizes, rev})
+                for (int i = 0; i + 3 * step < 7; i++) {
+                    bool fits = true;
+                    for (int j = 0; j < 4; j++)
+                        if (p[i + step * j] < w.sizes[j])
+                            fits = false;
+                    if (fits) {
+                        w.profiles.push_back({i, step, p});
+                        return true;
+                    }
+                }
+    return false;
+}
+
 void make_profiles() {
-    // At most four points missing from seven 13s, so all entries are in 9..13.
-    for (int code = 0; code < 78125; code++) {
+    // Generate every profile by distributing six deficits among seven layers.
+    int count = 0, progressions = 0, other = 0;
+    for (int code = 0; code < 823543; code++) {
         array<int, 7> sizes;
-        int sum = 0, high = 0, x = code;
-        for (int i = 0; i < 7; i++, x /= 5) {
-            sizes[i] = 9 + x % 5;
+        int x = code, sum = 0, high = 0;
+        for (int i = 0; i < 7; i++, x /= 7) {
+            sizes[i] = 13 - x % 7;
             sum += sizes[i];
             if (sizes[i] == 13)
                 high |= 1 << i;
         }
-        if (sum != 87)
+        if (sum != target)
             continue;
-        if ((high & (high >> 1) & (high >> 2)) || (high & (high >> 2) & (high >> 4)) ||
-            (high & (high >> 3) & (high >> 6)))
-            continue;
+        count++;
         auto rev = sizes;
         reverse(rev.begin(), rev.end());
         if (sizes > rev)
             continue;
-        for (Kind k : {Right, Left, Middle})
-            for (auto p : {sizes, rev})
-                for (int i = 0; i <= 3; i++) {
-                    int a = i + (k == Left);
-                    if (p[a] != 13 || p[a + 1] != (k == Middle ? 12 : 13) ||
-                        p[a + 2] != (k == Middle ? 13 : 12))
-                        continue;
-                    // Dropping excess points in just the fourth layer preserves legality.
-                    int fourth = i + (k == Left ? 0 : 3);
-                    if (p[fourth] < (k == Middle ? 12 : 11))
-                        continue;
-                    patterns[k].push_back({i, p});
-                    goto done;
-                }
-        abort();
-    done:;
+        if ((high & (high >> 1) & (high >> 2)) || (high & (high >> 2) & (high >> 4)) ||
+            (high & (high >> 3) & (high >> 6))) {
+            progressions++;
+            continue;
+        }
+        other++;
+        if (!assign(sizes, rev))
+            abort();
     }
+    printf("%d profiles, up to reversal %d with progression and %d without\n", count, progressions,
+           other);
+    if (count != 924 || other != 240)
+        abort();
 }
+
 atomic<int> cursor{0};
 vector<Mask> reps;
 atomic<long long> triples{0}, quads{0};
-void worker(Kind kind) {
+using Column = array<Mask, 49>;
+
+// Given board A at a, store the forbidden cells at c contributed by
+// each cell at b. Unions distribute over the cells of both boards.
+Column shadow(Mask A, int a, int b, int c) {
+    Column table{};
+    for (int j = 0; j < 49; j++)
+        table[j] = project(a, b, c, A, bit(j));
+    return table;
+}
+Mask blend(const Column &table, Mask B) {
+    Mask m = 0;
+    EACH(j, B) m |= table[j];
+    return m;
+}
+
+using Quad = array<Mask, 4>;
+
+// A translated stack has the same forbidden cells immediately to
+// its left and right. The step-two case fills the even heights and
+// tests height 1 first. An exact completion is required for every survivor.
+void complete(const Window &w, const Quad &v) {
+    Mask ban[3] = {};
+    int capacity[3] = {14, 14, 14};
+    for (const auto &p : w.profiles) {
+        const int i = p.start;
+        int side = p.step == 2 ? 2 : (i > 0);
+        int next = side == 2 ? 1 : (side ? i - 1 : i + 4);
+        if (capacity[side] == 14) {
+            Stack s{};
+            for (int j = 0; j < 4; j++)
+                s[i + p.step * j] = v[j];
+            ban[side] = forbidden(s, next);
+            capacity[side] = min(13, 49 - count_bits(ban[side]));
+        }
+        if (capacity[side] < p.sizes[next])
+            continue;
+        if (!exists(ban[side], p.sizes[next])) {
+            capacity[side] = p.sizes[next] - 1;
+            continue;
+        }
+        Stack s{};
+        for (int j = 0; j < 4; j++)
+            s[i + p.step * j] = v[j];
+        extend_fixed(s, p.sizes);
+    }
+}
+
+void worker(const Window *window, const vector<Column> &cache) {
     long long t = 0, q = 0;
-    int a = (kind == Left), b = a + (kind == Middle ? 2 : 1), c = a + (kind == Middle ? 1 : 2),
-        d = kind == Left ? 0 : 3;
+    // A null window requests triples at equally spaced heights.
+    Window ap{0, 1, 2, 3, {13, 13, 13, 0}, {}};
+    const Window &w = window ? *window : ap;
+    int a = w.a, b = w.b, c = w.c, d = w.d;
+    const auto &second = boards[w.sizes[b]];
     for (;;) {
         size_t id = cursor++;
         if (id >= reps.size())
             break;
         Mask A = reps[id];
-        for (Mask B : boards[13]) {
-            Mask ban = project(a, b, c, A, B);
-            Mask base = 0;
-            bool init = false;
-            enumerate(ban, kind == Progression ? 13 : 12, [&](Mask C) {
+        Column block = shadow(A, a, b, c), base = shadow(A, a, b, d), ac = shadow(A, a, c, d);
+        for (size_t j = 0; j < second.size(); j++) {
+            Mask B = second[j];
+            Mask ban = blend(block, B), ab = blend(base, B);
+            enumerate(ban, w.sizes[c], [&](Mask C) {
                 t++;
-                Stack s{};
-                if (kind == Progression) {
+                if (!window) {
                     for (int step = 1; step <= 3; step++)
                         for (int i = 0; i + 2 * step < 7; i++) {
-                            s = {};
+                            Stack s{};
                             s[i] = A;
                             s[i + step] = B;
                             s[i + 2 * step] = C;
-                            extend_ap(s, 4);
+                            extend_ap(s, 91 - target);
                         }
                 } else {
-                    if (!init) {
-                        base = project(a, b, d, A, B);
-                        init = true;
-                    }
-                    Mask ban4 = base | project(a, c, d, A, C) | project(b, c, d, B, C);
-                    enumerate(ban4, kind == Middle ? 12 : 11, [&](Mask D) {
+                    Mask ban4 = ab;
+                    EACH(k, C) ban4 |= ac[k] | cache[j][k];
+                    enumerate(ban4, w.sizes[d], [&](Mask D) {
                         q++;
-                        for (auto &p : patterns[kind]) {
-                            int i = p.start;
-                            s[i + a] = A;
-                            s[i + b] = B;
-                            s[i + c] = C;
-                            s[i + d] = D;
-                            extend_fixed(s, p.sizes);
-                            s = {};
-                        }
+                        Quad v;
+                        v[a] = A;
+                        v[b] = B;
+                        v[c] = C;
+                        v[d] = D;
+                        complete(w, v);
                         return false;
                     });
                 }
@@ -320,18 +397,29 @@ void worker(Kind kind) {
     triples += t;
     quads += q;
 }
-void no_full(Kind kind, int jobs) {
+void no_full(const Window *w, int jobs) {
     cursor = 0;
     triples = 0;
     quads = 0;
+    vector<Column> cache;
+    if (w) {
+        const auto &second = boards[w->sizes[w->b]];
+        cache.reserve(second.size());
+        for (auto m : second)
+            cache.push_back(shadow(m, w->b, w->c, w->d));
+    }
     vector<thread> pool;
     for (int i = 0; i < jobs; i++)
-        pool.emplace_back(worker, kind);
+        pool.emplace_back(worker, w, cref(cache));
     for (auto &t : pool)
         t.join();
-    const char *names[] = {"Progression", "Right", "Left", "Middle"};
-    printf("%s profiles %zu triples %lld quads %lld, no completion\n", names[kind],
-           patterns[kind].size(), triples.load(), quads.load());
+    if (w) {
+        for (int n : w->sizes)
+            printf("%d ", n);
+        printf("(%zu profiles)", w->profiles.size());
+    } else
+        printf("Progression");
+    printf(" triples %lld quads %lld, no completion\n", triples.load(), quads.load());
     fflush(stdout);
 }
 // Three perpendicular full layers. In each remaining x-layer, its
@@ -413,7 +501,7 @@ void crosses() {
                                     EACH(i, B) s[i / 7] |= bit(7 * b + i % 7);
                                     EACH(i, C) s[i / 7] |= bit(7 * (i % 7) + c);
                                     if (!(forbidden(s, a) & A))
-                                        cross_search(s, b, c, 127 ^ (1 << a), 73);
+                                        cross_search(s, b, c, 127 ^ (1 << a), target - 14);
                                 }
             for (auto &table : index_by_cross)
                 for (auto &v : table)
@@ -473,10 +561,35 @@ void setup() {
             reps.push_back(A);
 }
 
-int main() {
+int main(int argc, char **argv) {
+    string part = argc == 1 ? "all" : argv[1];
+    if (argc > 2 || (part != "all" && part != "fast" && part != "end" && part != "middle")) {
+        fprintf(stderr, "usage: planes [all|fast|end|middle]\n");
+        return 2;
+    }
     setup();
-    crosses();
-    for (Kind k : {Progression, Left, Right, Middle})
-        no_full(k, 5);
-    puts("No legal 87-point set. Upper bound 86.");
+    if (reps.size() != 1954)
+        abort();
+    for (const auto &w : windows) {
+        auto order = array<int, 4>{w.a, w.b, w.c, w.d};
+        sort(order.begin(), order.end());
+        if (order != array<int, 4>{0, 1, 2, 3} || w.sizes[w.a] != 13 || w.sizes[w.b] < 12)
+            abort();
+    }
+    fflush(stdout);
+    if (part == "all" || part == "fast") {
+        crosses();
+        no_full(nullptr, 8);
+    }
+    for (const auto &w : windows)
+        if (!w.profiles.empty()) {
+            string group = w.sizes[w.b] == 13 ? "fast" : (w.a == 0 ? "end" : "middle");
+            if (part == "all" || group == part)
+                no_full(&w, 8);
+        }
+    if (part == "all")
+        puts("No legal 85-point set. Upper bound 84.");
+    else
+        puts("Partial check only.");
+    return 0;
 }

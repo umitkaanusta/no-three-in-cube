@@ -1,26 +1,36 @@
 # Side seven
 
-The current interval on this branch is **74 ≤ a(7) ≤ 86**. The lower bound
+The current interval on this branch is **74 ≤ a(7) ≤ 84**. The lower bound
 has a [Lean proof](../lean/OtherWitnesses.lean). The upper bound is a
 computational result from one exhaustive C++ program. It needs independent
 review or a formal certificate. The exact value remains open here.
 
-## Excluding 87
+A [separate experiment with pair probabilities](PAIR.md) explores a way to
+use all directions simultaneously. The tested inequalities still admit
+fractional solutions at 75 and 80.
 
-Run from the repository root with a C++17 compiler. The search uses five
-worker threads and took about 39 seconds on the development machine.
+## Excluding 85
+
+Run from the repository root with a C++17 compiler. Allow time for a long
+CPU run. The program uses eight threads and stores projections in memory.
 
     mkdir -p build/a7
     clang++ -std=c++17 -O3 -pthread a7/planes.cpp -o build/a7/planes
     build/a7/planes
 
-Any larger configuration contains a legal subset of size 87. Assume there
-are exactly 87 points. A coordinate layer contains at most 14, since its
+Alternatively run the executable once with each argument `fast`, `middle`
+and `end`. All three parts are necessary. We ran them separately, with
+four threads for `fast` and eight for the other two. The worker count
+changes scheduling only. A surviving stack stops the program with a
+nonzero exit status and prints seven hexadecimal layer masks.
+
+Any larger configuration contains a legal subset of size 85. Assume there
+are exactly 85 points. A coordinate layer contains at most 14 since its
 seven rows contain at most two each. Call a layer with 14 points full.
 
 The two cases below follow the full-plane split used by
 [Lee Jaewoo](https://github.com/jaewoolee013/A399138-upper-bounds) for the
-upper bound of 88. For 87 the main extra work is covering the profiles
+upper bound of 88. For 85 the main extra work is covering the profiles
 without three equally spaced 13-point layers. The planar counts for 13
 and 14 agree with [Kudriashov's catalogue](https://github.com/iwasborninbali/oeis-A399138#upper-bound-for-a7).
 
@@ -34,45 +44,59 @@ in each of the six remaining x-layers.
 For each layer, exclude cells on any line through two forced points in
 two other layers. Look for compatible boards of size 14, 13 and 12 in
 descending order. If none fits, use 11 as an upper bound. If the sum of
-the six capacities falls short of 73, discard the branch. Otherwise fill
+the six capacities falls short of 71, discard the branch. Otherwise fill
 one layer in every way still large enough to reach the target, recompute
 the capacities and recurse. For sizes below 12 the program generates
 boards directly around the forced row and column.
 
-There were 18,086 consistent triples, 581 search nodes passing the capacity
+There were 18,086 consistent triples, 4,621 search nodes passing the capacity
 test, and no completion.
 
 ### Some axis has no full plane
 
 Use that axis for the layer heights. Seven layers of size 13 would give 91,
-so there are only four missing points in total. Each layer has size 9–13.
+so there are six missing points in total. Each layer has size 7–13.
+There are 924 ordered profiles and 472 up to reversal.
 
-* **Three equally spaced layers have 13 points each.** Enumerate a triple
-  of boards at relative heights 0, 1, 2. Every such triple can be translated
-  and scaled to any of the nine progressions in the seven heights. Try
-  each placement and recursively distribute the four missing points over
-  the remaining layers. Independent capacity checks on those layers prune
-  branches before recursion.
-* **No such progression exists.** Enumerate all seven entries in 9–13
-  summing to 87 and remove profiles with such a progression. There are
-  29 left up to reversal. Each has a consecutive window containing at least
-  one of the three patterns in the table below, entry by entry. The code
-  checks coverage and aborts if any profile is missed. The two 13s and
-  the specified third layer of size 12 match exactly. The fourth layer
-  may be reduced to the indicated size by deleting points. This preserves
-  legality, so excluding all these smaller configurations suffices. The
-  other three layers keep their original sizes.
+* **Three equally spaced layers have 13 points each.** This covers 232
+  profiles up to reversal. Enumerate triples of boards at relative heights
+  0, 1, 2. Translating and scaling the heights preserves collinearity.
+  Try each of the nine progressions in the seven heights and recursively
+  distribute the six missing points over the remaining layers. Independent
+  capacity checks on those layers prune branches before recursion.
+* **No such progression exists.** For each of the remaining 240 profiles
+  the program finds four equally spaced layers that meet or exceed a row
+  of the table below, entry by entry, after possibly reversing the profile.
+  The program aborts if any profile is missed. The four heights are either
+  consecutive or 0, 2, 4, 6. Delete excess points in these four layers
+  to obtain the indicated sizes. This preserves legality. Now it suffices
+  to exclude every stack with those four sizes and the original sizes
+  on the other three layers.
 
-| Case | Consecutive sizes tested | Profiles | Triples | Four-layer stacks |
-| --- | --- | ---: | ---: | ---: |
-| Right | 13, 13, 12, 11 | 24 | 100,133,875 | 145,214 |
-| Left | 11, 13, 13, 12 | 1 | 100,133,875 | 64,853 |
-| Middle | 13, 12, 13, 12 | 4 | 177,477,738 | 5,250 |
+| Run | Four sizes | Profiles | Using step 2 | Triples | Four-layer stacks |
+| --- | --- | ---: | ---: | ---: | ---: |
+| fast | 13, 13, 12, 10 | 126 | 17 | 100,133,875 | 4,088,053 |
+| fast | 10, 13, 13, 12 | 20 | 5 | 100,133,875 | 1,557,803 |
+| fast | 13, 12, 13, 10 | 26 | 6 | 177,477,738 | 6,322,633 |
+| fast | 13, 13, 11, 11 | 31 | 2 | 2,820,806,339 | 21,435,186 |
+| fast | 13, 11, 13, 11 | 6 | 1 | 6,563,362,209 | 35,071,917 |
+| end | 13, 12, 12, 11 | 26 | 1 | 13,919,093,632 | 108,407,130 |
+| middle | 12, 13, 12, 11 | 5 | 0 | 8,464,876,834 | 30,566,811 |
 
-In both cases the first 13-point board is reduced under the eight square
-symmetries, applying the same transformation to the whole stack. The other
-boards are unrestricted. There were 1,142,808 triples in the progression
-case. Neither case yielded a complete stack.
+For each row the program enumerates the two chosen anchor boards, then
+all compatible third and fourth boards. It starts with a 13-point board,
+reduced to 1,954 representatives under the eight symmetries of the square.
+The same symmetry acts on the entire stack. The other boards are unrestricted.
+Tables of forbidden cells let the search combine the contributions of two
+earlier boards with bitwise union. A four-layer stack only has to be
+generated once for all profiles in its row.
+
+A consecutive stack forbids the same cells in the layer immediately to
+its left wherever the stack is translated. The same holds on the right.
+The program reuses these two masks, and tests height 1 separately for
+the step-two case. If the first test passes, it tries to fill the three
+other layers recursively at their actual heights. The progression case
+had 1,142,808 triples. Neither case yielded a complete stack.
 
 ### Cross-checks and limits
 
@@ -80,8 +104,12 @@ The two planar generators agree on the complete lists of 471,860 boards
 of size 12, 15,532 of size 13 and 132 of size 14. They share a planar
 collinearity table. The code checks every rational secant projection against
 a walk in the primitive lattice direction. This includes extrapolation and
-unequal spacings. A surviving stack stops the run with an error, even if
-a layer was reduced. The checks share the same search implementation.
+unequal spacings. The checks share the same search implementation.
+
+At 84 the profile (12,12,12,12,12,12,12) already escapes the argument
+that there must be a 13-point board to start from. Near 75 an entire
+axis may consist of five 11s and two 10s. The present program is specific
+to the 85-point exclusion.
 
 ## How far must a 75-point set move from the saved 74?
 
