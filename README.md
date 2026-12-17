@@ -1,87 +1,139 @@
 # 117 points in the 9 × 9 × 9 grid, no three in line
 
-Take a 9 × 9 × 9 cube of points. Choose as many as you can so that no three lie on a straight line, in any
-direction. This repository gives a choice of 117. The best we found published before it was 116.
+## Summary
 
-In the notation of [OEIS A399138](https://oeis.org/A399138), **a(9) ≥ 117**.
+*As of 17 December 2026.*
 
-| n | best published bound we found | this repository | symmetry of our witness | status |
-|---|---|---|---|---|
-| 7 | 74 | 74 | order 2 | ties the record |
-| 8 | 94 | 94 | order 4 | ties the record |
-| 9 | 116 | **117** | order 2 | **new, as far as we know** |
-| 10 | 138 | 138 | order 6 | ties the record |
-| 11 | 164 | 164 | order 12 | ties the record |
-| 12 | none found | 194 | order 12 | no earlier bound to compare with |
+**We found 117 points in the 9 × 9 × 9 grid with no three on a line. The best published result we could find was 116.**
+In the notation of [OEIS A399138](https://oeis.org/A399138), a(9) ≥ 117. The result is proved in Lean 4.
 
-These are lower bounds. We do not show that 117 is the most possible, and we do not know whether it is.
+| n | best published | ours | |
+|---|---|---|---|
+| 7 | 74 | 74 | tie |
+| 8 | 94 | 94 | tie |
+| **9** | **116** | **117** | **new, as far as we know** |
+| 10 | 138 | 138 | tie |
+| 11 | 164 | 164 | tie |
+| 12 | none found | 194 | nothing to compare with |
 
-## Verify
+Three cautions:
+
+- These are lower bounds. We do not know whether 118 is possible.
+- We searched the web, GitHub and OEIS. Someone may have found 117 where we did not look.
+- No one outside this project has checked the result, and it has not been submitted to OEIS.
+
+## Problem
+
+Take an n × n × n cube of points. Choose as many as you can so that no three lie on a straight line. Every direction
+counts, not only rows and diagonals.
+
+The exact answer is known only up to n = 6: 1, 8, 16, 28, 40, 64. Beyond that there are only bounds. To raise a lower
+bound, you need only show one larger set of points.
+
+## Solution
+
+These are the 117 points. Each block is one layer of the cube, with y running down and z running across.
+
+    x = 0       x = 1       x = 2
+    ··●·····●   ····●····   ··●··●···
+    ·●···●···   ··●···●··   ●·●······
+    ···●·●···   ··●····●·   ·········
+    ······●●·   ●········   ●·······●
+    ·●·●·····   ········●   ·········
+    ····●·●··   ·●·●·····   ·●·●·····
+    ●·······●   ······●●·   ·······●●
+    ····●··●·   ●··●·····   ·●·●·····
+    ··●······   ·●···●···   ·····●·●·
+
+    x = 3       x = 4       x = 5
+    ·●·●·····   ·····●●··   ·●·······
+    ······●●·   ●········   ·········
+    ·······●·   ········●   ●●·······
+    ·····●···   ········●   ·····●···
+    ·········   ·········   ●···●····
+    ········●   ·········   ·········
+    ●········   ··●······   ·········
+    ●·······●   ·········   ······●·●
+    ·●●······   ●······●·   ····●·●··
+
+    x = 6       x = 7       x = 8
+    ···●·····   ····●····   ······●··
+    ···●·●···   ·●·····●·   ···●●····
+    ●●·······   ·········   ······●·●
+    ·······●·   ·●●······   ·●··●····
+    ●········   ········●   ·····●·●·
+    ·······●●   ●·●······   ··●····●·
+    ·●·······   ···●·●···   ···●·····
+    ··●···●··   ·····●·●·   ·····●···
+    ····●·●··   ●··●·····   ·········
+
+The set is its own mirror image: swapping (x, y, z) with (x, 8 − z, 8 − y) leaves it unchanged. It has no other
+symmetry.
+
+The coordinates are in [`witnesses/n9_117_c05_ord2_ls.txt`](witnesses/n9_117_c05_ord2_ls.txt). The sets for the other
+sizes are in the same folder.
+
+## Verification and how to reproduce
+
+**Check the points.** This needs only Python 3:
 
     python3 verify.py witnesses/*.txt
 
-This tests every triple of points with exact integer arithmetic. It uses only the Python standard library and shares no
-code with the search. In a witness file, lines starting with `#` say where it came from, the next line is n, and each
-line after that is one point `x y z`, counted from 0.
+It tests every triple of points with exact integers, and shares no code with the search.
 
-The result is also proved in Lean 4, in `lean/NoThreeInCube.lean`:
+**Check the proof.** This needs Lean 4.24.0:
 
     cd lean && lean NoThreeInCube.lean
 
-The theorem `a9_ge_117` says that there are 117 distinct points in the grid, no three of them collinear. "Collinear" is
-defined in the file by a zero cross product. The proof uses no Mathlib, no `sorry` and no `native_decide`, and depends
-only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`). With Lean 4.24.0 it took 42 seconds and
-about 8 GB of memory on an Apple M4 Pro. The other sizes are checked by `verify.py` only.
+The theorem `a9_ge_117` says that the grid holds 117 distinct points, no three collinear. The proof uses no `sorry`,
+no `native_decide` and no Mathlib, and depends only on Lean's standard axioms. It took 42 seconds and about 8 GB of
+memory on an Apple M4 Pro. Only n = 9 is proved in Lean; the other sizes are checked by `verify.py`.
 
-## How it was found
+**Run the search again.** This needs `clang`, on an ARM Mac:
 
-We required each configuration to be symmetric, so that choosing one point chooses its mirror images or rotations too.
-This shrinks the search. The cube has 48 symmetries, and their subgroups fall into 33 classes; at n = 9 we
-tried nine of them, mostly the small ones.
+    python3 run.py 9 --classes 5 --secs 120 --seeds 8 --seed0 100
 
-Within a class the program adds a point with its images, removes whatever now blocks it, and repeats. It sometimes
-accepts a loss, so as not to get stuck. This is simulated annealing.
+The search depends on timing, so the same seed may not give the same result. We ran this symmetry twice at n = 9, for
+two minutes each. One run reached 117 and the other stopped at 115.
 
-The 117 points have one symmetry besides the identity: the mirror that sends (x, y, z) to (x, 8 − z, 8 − y). The run
-that found them took 102 seconds on one core of an Apple M4 Pro. A second run in the same class, with a different seed, stopped at 115 after
-two minutes, so expect to need several tries.
+## How it was found, and what it did differently
+
+We looked only at symmetric sets, so that choosing one point also chooses its mirror images or rotations. This makes
+the search much smaller. The idea is not ours: Aleksei Kudriashov had already searched all 33 kinds of cube symmetry
+at n = 9.
+
+The difference is the search method. He gave each symmetry to an exact solver (CP-SAT), which can prove that a result
+is the best possible but slows down when there are many choices. We used simulated annealing, which proves nothing but
+moves fast. It adds a point with its mirror images, removes whatever now blocks it, and repeats. Now and then it
+accepts a loss, so as not to get stuck.
+
+This mattered most where there is little symmetry and so more to search. For the mirror symmetry of our 117 points:
+
+| | method | time | best |
+|---|---|---|---|
+| Kudriashov, [`c04_ord2`](https://github.com/iwasborninbali/a399138-witnesses/blob/main/strata/n9_results.json) | CP-SAT | 40 minutes | 114 |
+| this repository, class 5 | annealing | 102 seconds, one core | 117 |
+
+The machines differ, so this is not a fair race. His 116 came from sets with more symmetry.
+
+One setting mattered a great deal: how often the search accepts a loss. At first it stuck at 73 for n = 7, where 74 was
+known. We raised the setting until it found 74 every time, then used that value for the larger cubes.
 
 ## Work we relied on
 
-The problem, the earlier records and the idea of searching by symmetry are other people's.
-
-- **Aleksei Kudriashov** created the OEIS entry and published the bounds we measured ourselves against for n = 8 to 11,
+- **Aleksei Kudriashov** created the OEIS entry and published the bounds for n = 8 to 11 that we compare with,
   including 116 at n = 9: [a399138-witnesses](https://github.com/iwasborninbali/a399138-witnesses),
-  [arXiv:2609.25133](https://arxiv.org/abs/2609.25133). He searched all 33 symmetry classes with an exact solver before
-  we did. The layout of this repository follows his.
+  [arXiv:2609.25133](https://arxiv.org/abs/2609.25133). Our witness files follow the style of his.
 - **henryl-nance** also published 116 at n = 9, by a symmetric search:
   [no-three-in-line-3d](https://github.com/henryl-nance/no-three-in-line-3d).
-- **Naoto Nishida**, [arXiv:2612.00585](https://arxiv.org/abs/2612.00585), gives 74 points at n = 7, found with a
-  diagonal mirror symmetry. We tuned our search until it matched that result. Our 117 points have the same kind of
-  symmetry. OEIS credits a(7) ≥ 74 to **Zihan Zhuang**.
-- **Attila Pór and David Wood**, *No-Three-in-Line-in-3D*, Algorithmica 47 (2007), 481–488, proved that the maximum
-  grows like n². We cite this from the sources above and have not read the paper itself.
+- **Naoto Nishida**, [arXiv:2612.00585](https://arxiv.org/abs/2612.00585), gives 74 points at n = 7, found with the same
+  kind of mirror symmetry as our 117. We tuned our search against that result. OEIS credits a(7) ≥ 74 to
+  **Zihan Zhuang**.
 - **Lee Jaewoo**, [A399138-upper-bounds](https://github.com/jaewoolee013/A399138-upper-bounds), checked point sets for
   n = 7 and 8 in Lean before we did so for n = 9.
+- **Attila Pór and David Wood**, *No-Three-in-Line-in-3D*, Algorithmica 47 (2007), 481–488, proved that the maximum
+  grows like n². We know this paper through the sources above and have not read it.
 
 We wrote our own code and copied no one's points.
-
-## What we have not done
-
-- No one outside this project has checked the result.
-- We searched the web, GitHub and OEIS on 17 December 2026. Someone may have found 117 where we did not look.
-- The result has not been submitted to OEIS.
-
-## Files
-
-- `witnesses/`: the configurations. `c05_ord2` means symmetry class 5, of order 2, in the numbering of `model.py`,
-  which is not Kudriashov's numbering.
-- `verify.py`: the checker.
-- `lean/`: the Lean proof. `gen_lean.py` writes it from the witness file and `lean/template.lean`.
-- `ls.c`, `model.py`, `run.py`: the search. `export.py` writes the witness files.
-
-To search again: `python3 run.py 9 --classes 5 --secs 120 --seeds 8`. It needs macOS or Linux and `clang`.
-
-## Provenance
 
 Claude (Anthropic) wrote the code, ran the search and drafted this text, at the direction of Umit Kaan Usta.
