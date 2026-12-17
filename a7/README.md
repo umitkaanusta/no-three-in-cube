@@ -9,6 +9,11 @@ A [separate experiment with pair probabilities](PAIR.md) explores a way to
 use all directions simultaneously. The tested inequalities still admit
 fractional solutions at 75 and 80.
 
+The [triple experiment](TRIPLES.md) gives a checked fractional 75 even
+after adding products of up to three line capacities and testing squared
+linear forms. It identifies which proof attempts this example defeats.
+See the [handoff](HANDOFF.md) for the next experiment.
+
 ## Excluding 85
 
 Run from the repository root with a C++17 compiler. Allow time for a long

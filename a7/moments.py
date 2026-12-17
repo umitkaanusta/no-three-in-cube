@@ -14,7 +14,7 @@ N = 343
 D = 10**12
 
 
-def propose(lines, k, slack):
+def propose(lines, k, slack, *, triple_search=False):
     length = np.full((N, N), 2)
     for line in lines:
         length[np.ix_(line, line)] = len(line)
@@ -24,6 +24,12 @@ def propose(lines, k, slack):
     inverse = np.linalg.inv(np.diag(free.sum(axis=1)) + free)
     limit = 1 / (length - 1)
     limit[length == 7] = (1 - slack / k) / 6
+    if triple_search:
+        # Leave interior room for subsequent third-moment projections.
+        limit[length == 6] = 0.1998
+    floor, threshold, lift = (
+        (0.115, 0.12, 0.124) if triple_search else (1e-5, 2e-5, 0.001)
+    )
     np.fill_diagonal(limit, 1)
     r = np.minimum(limit, (k - 1) / (N - 1))
     np.fill_diagonal(r, 1)
@@ -31,12 +37,12 @@ def propose(lines, k, slack):
         u = inverse @ (k - r.sum(axis=1))
         r += free * (u[:, None] + u[None, :])
         values, basis = np.linalg.eigh(r - k / N)
-        if values[1] > 1e-5 and values[0] > -1e-9:
+        if values[1] > floor and values[0] > -1e-9:
             return r
         # Leave the constant vector in the nullspace.
-        bad = values < 0.00002
+        bad = values < threshold
         bad[np.argmin(np.abs(values))] = False
-        r += (basis[:, bad] * (0.001 - values[bad])) @ basis[:, bad].T
+        r += (basis[:, bad] * (lift - values[bad])) @ basis[:, bad].T
         r = np.where(free, r, np.minimum(r, limit))
         np.fill_diagonal(r, 1)
     raise ArithmeticError("Projection did not converge")
@@ -100,15 +106,19 @@ def check(matrix, lines, k):
         raise ValueError("Gram residual failed the diagonal dominance test")
 
 
-def min_margin(matrix, k):
+def min_margin(matrix, k, denominator=D):
     """Test signed sums of parallel rows in each plane, and of parallel planes.
 
     For any odd h, (total - h)^2 + number of singleton lines >= 1.
     For fixed weights only the nearest odd h to the mean needs testing.
-    All entries below are scaled by N*D. With k <= 88 even the largest
+    At the default scale N*D with k <= 88 even the largest
     intermediate product 2*89*343*k*D fits in a signed 64-bit integer.
     """
     weights = np.array(list(product((-1, 0, 1), repeat=7)), dtype=np.int64)
+
+    if denominator != D:
+        matrix = matrix.astype(object)
+        weights = weights.astype(object)
 
     def margin(groups):
         # Each of seven disjoint groups contains one or seven rows.
@@ -117,7 +127,7 @@ def min_margin(matrix, k):
         sub = matrix[np.ix_(g.ravel(), g.ravel())].reshape(7, width, 7, width)
         cross = sub.sum(axis=(1, 3))
         lines = groups.reshape(-1, 7)
-        single = 2 * width * D - np.array(
+        single = 2 * width * denominator - np.array(
             [matrix[np.ix_(row, row)].sum() for row in lines]
         ).reshape(7, -1).sum(axis=1)
         mean_num = weights.sum(axis=1) * width * k
@@ -125,8 +135,8 @@ def min_margin(matrix, k):
         second = ((weights @ cross) * weights).sum(axis=1)
         return min(
             k * (second + abs(weights) @ single)
-            - 2 * h * mean_num * D
-            + (h * h - 1) * N * D
+            - 2 * h * mean_num * denominator
+            + (h * h - 1) * N * denominator
         )
 
     grid = np.arange(N).reshape(7, 7, 7)
