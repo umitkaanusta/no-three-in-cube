@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""gen_lean.py: write lean/NoThreeInCube.lean from witnesses/n9_117_*.txt."""
+"""Write lean/NoThreeInCube.lean: the template with the 117 points filled in."""
 import glob
+
 from verify import load
-n, pts = load(glob.glob("witnesses/n9_117_*.txt")[0])
-rows = [", ".join(f"({x},{y},{z})" for x, y, z in pts[i:i+9]) for i in range(0, len(pts), 9)]
-open("lean/NoThreeInCube.lean", "w").write(open("lean/template.lean").read()
-    .replace("POINTS", ",\n   ".join(rows)))
+
+POINTS_PER_ROW = 9
+
+_, points = load(glob.glob("witnesses/n9_117_*.txt")[0])
+rows = [", ".join(f"({x},{y},{z})" for x, y, z in points[i:i + POINTS_PER_ROW])
+        for i in range(0, len(points), POINTS_PER_ROW)]
+
+with open("lean/template.lean") as f:
+    template = f.read()
+with open("lean/NoThreeInCube.lean", "w") as f:
+    f.write(template.replace("POINTS", ",\n   ".join(rows)))

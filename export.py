@@ -1,22 +1,49 @@
 #!/usr/bin/env python3
-"""export.py: turn results/n*.txt (n >= 7) into witness files with provenance headers,
-computing each configuration's full symmetry group directly from its points."""
-import glob, os
-from model import apply, cube_group, subgroup_classes, mul
-from verify import load, check
-E = cube_group(); G = subgroup_classes()
-inv = {a: b for a in E for b in E if mul(a, b) == ((0,1,2),(1,1,1))}
-for n in range(7, 13):
-    n, pts = load(f"results/n{n}.txt"); m = check(n, pts); S = set(pts)
-    st = frozenset(g for g in E if {apply(g, p, n) for p in S} == S)
-    c = next(i for i, H in enumerate(G) if any(frozenset(mul(mul(g,h),inv[g]) for h in H) == st for g in E))
-    for old in glob.glob(f"witnesses/n{n}_*.txt"): os.remove(old)
-    f = f"witnesses/n{n}_{m}_c{c:02d}_ord{len(st)}_ls.txt"
-    with open(f, "w") as h:
-        print(f"# OEIS A399138: n={n}, {m} points, no three collinear", file=h)
-        print(f"# full symmetry: class c{c:02d} (numbering of model.py), order {len(st)}", file=h)
-        print("# found by annealed local search on symmetry orbits (ls.c, run.py), 17 Dec 2026", file=h)
-        print(f"# first data line: n; then one point 'x y z' per line, coordinates 0..{n-1}", file=h)
-        print(n, file=h)
-        for p in sorted(pts): print(*p, file=h)
-    print(f)
+"""Turn the best results for n = 7 to 12 into witness files.
+
+Each file name gives n, the number of points, and the set's full symmetry, which is worked out
+from the points themselves: n9_117_c05_ord2_ls.txt has symmetry class 5, of order 2.
+"""
+import glob
+import os
+
+from model import apply, conjugate, cube_group, inverses, subgroup_classes
+from verify import check, load
+
+FOUND_ON = "17 Dec 2026"
+
+
+def full_symmetry(n, points):
+    """Every symmetry of the cube that leaves the set unchanged."""
+    return frozenset(g for g in cube_group() if {apply(g, p, n) for p in points} == points)
+
+
+def class_number(group):
+    inverse = inverses()
+    versions = {conjugate(group, g, inverse) for g in cube_group()}
+    return next(c for c, other in enumerate(subgroup_classes()) if other in versions)
+
+
+def main():
+    for size in range(7, 13):
+        n, points = load(f"results/n{size}.txt")
+        count = check(n, points)
+        group = full_symmetry(n, set(points))
+        c = class_number(group)
+
+        for old in glob.glob(f"witnesses/n{n}_*.txt"):
+            os.remove(old)
+        path = f"witnesses/n{n}_{count}_c{c:02d}_ord{len(group)}_ls.txt"
+        with open(path, "w") as f:
+            print(f"# OEIS A399138: n={n}, {count} points, no three collinear", file=f)
+            print(f"# full symmetry: class c{c:02d} (numbering of model.py), order {len(group)}", file=f)
+            print(f"# found by annealed local search on symmetry orbits (ls.c, run.py), {FOUND_ON}", file=f)
+            print(f"# first data line: n; then one point 'x y z' per line, coordinates 0..{n - 1}", file=f)
+            print(n, file=f)
+            for point in sorted(points):
+                print(*point, file=f)
+        print(path)
+
+
+if __name__ == "__main__":
+    main()

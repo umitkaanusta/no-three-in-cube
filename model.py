@@ -1,91 +1,148 @@
-"""Cube symmetries, subgroup classes, and the orbit-reduced problem."""
+"""The cube's symmetries, and the puzzle reduced by a chosen group of them.
+
+A symmetry is a pair (order, signs): coordinate i of the image is coordinate order[i] of the
+point, flipped end to end if signs[i] is -1.
+
+The position of a group in subgroup_classes() is its "class number". Witness file names use it
+(c05 is class 5), so do not change the sort order there.
+"""
 from itertools import permutations, product
 from math import gcd
 
+IDENTITY = ((0, 1, 2), (1, 1, 1))
+MAX_PER_LINE = 2
+
+
 def cube_group():
-    return [(p, s) for p in permutations(range(3)) for s in product((1, -1), repeat=3)]
+    """All 48 symmetries of the cube."""
+    return [(order, signs)
+            for order in permutations(range(3))
+            for signs in product((1, -1), repeat=3)]
 
-def apply(g, pt, n):
-    p, s = g
-    return tuple(pt[p[i]] if s[i] == 1 else n - 1 - pt[p[i]] for i in range(3))
 
-def mul(a, b):  # a after b
-    return (tuple(b[0][a[0][i]] for i in range(3)),
-            tuple(a[1][i] * b[1][a[0][i]] for i in range(3)))
+def apply(symmetry, point, n):
+    """Image of a point of the n x n x n grid."""
+    order, signs = symmetry
+    return tuple(point[order[i]] if signs[i] == 1 else n - 1 - point[order[i]]
+                 for i in range(3))
 
-ID = ((0, 1, 2), (1, 1, 1))
 
-def closure(gens):
-    G, todo = {ID}, [ID]
-    while todo:
-        x = todo.pop()
-        for g in gens:
-            y = mul(g, x)
-            if y not in G:
-                G.add(y); todo.append(y)
-    return frozenset(G)
+def compose(a, b):
+    """The symmetry that does b first, then a."""
+    a_order, a_signs = a
+    b_order, b_signs = b
+    return (tuple(b_order[a_order[i]] for i in range(3)),
+            tuple(a_signs[i] * b_signs[a_order[i]] for i in range(3)))
+
+
+def inverses():
+    """A dict from each symmetry to its inverse."""
+    group = cube_group()
+    return {a: b for a in group for b in group if compose(a, b) == IDENTITY}
+
+
+def conjugate(group, g, inverse):
+    """The same group of symmetries, seen after turning the cube by g."""
+    return frozenset(compose(compose(g, h), inverse[g]) for h in group)
+
+
+def generated_by(generators):
+    """The smallest group containing the given symmetries."""
+    group, unexplored = {IDENTITY}, [IDENTITY]
+    while unexplored:
+        current = unexplored.pop()
+        for g in generators:
+            new = compose(g, current)
+            if new not in group:
+                group.add(new)
+                unexplored.append(new)
+    return frozenset(group)
+
 
 def subgroup_classes():
-    """One representative per conjugacy class, sorted by order (33 classes)."""
-    E = cube_group()
-    inv = {a: b for a in E for b in E if mul(a, b) == ID}
-    subs = {closure([])}
-    todo = list(subs)
-    while todo:
-        H = todo.pop()
-        for g in E:
-            if g not in H:
-                K = closure(list(H) + [g])
-                if K not in subs:
-                    subs.add(K); todo.append(K)
-    seen, reps = set(), []
-    for H in sorted(subs, key=lambda H: (len(H), sorted(H))):
-        if H in seen:
-            continue
-        reps.append(H)
-        for g in E:
-            seen.add(frozenset(mul(mul(g, h), inv[g]) for h in H))
-    return reps
+    """The 33 kinds of symmetry group, smallest first.
 
-def lines(n):
-    """All maximal grid lines holding at least 3 grid points."""
-    m = (n - 1) // 2
-    out = []
-    for d in product(range(-m, m + 1), repeat=3):
-        if d <= (0, 0, 0) or gcd(gcd(*d[:2]), d[2]) != 1:
-            continue
-        for p in product(range(n), repeat=3):
-            if all(0 <= p[i] - d[i] < n for i in range(3)):
-                continue
-            L = []
-            q = p
-            while all(0 <= c < n for c in q):
-                L.append(q); q = tuple(q[i] + d[i] for i in range(3))
-            if len(L) >= 3:
-                out.append(L)
-    return out
+    Groups that differ only by turning the cube count as one kind; we return one of each.
+    """
+    everything = cube_group()
+    inverse = inverses()
 
-def reduced(n, H):
-    """(orbits, constraints); a constraint is {orbit: multiplicity}, sum <= 2."""
-    orb, idx = [], {}
-    for p in product(range(n), repeat=3):
-        if p not in idx:
-            O = sorted({apply(g, p, n) for g in H})
-            for q in O:
-                idx[q] = len(orb)
-            orb.append(O)
-    cons = set()
-    for L in lines(n):
-        c = {}
-        for p in L:
-            c[idx[p]] = c.get(idx[p], 0) + 1
-        cons.add(tuple(sorted(c.items())))
-    bad = {o for c in cons for o, k in c if k > 2}
-    keep = [i for i in range(len(orb)) if i not in bad]
-    new = {o: i for i, o in enumerate(keep)}
-    cons2 = set()
-    for c in cons:
-        c = tuple((new[o], k) for o, k in c if o in new)
-        if sum(k for _, k in c) > 2:
-            cons2.add(c)
-    return [orb[i] for i in keep], sorted(cons2)
+    # Grow every subgroup by adding one symmetry at a time, starting from the trivial group.
+    subgroups = {generated_by([])}
+    unexplored = list(subgroups)
+    while unexplored:
+        group = unexplored.pop()
+        for g in everything:
+            if g not in group:
+                bigger = generated_by([*group, g])
+                if bigger not in subgroups:
+                    subgroups.add(bigger)
+                    unexplored.append(bigger)
+
+    seen, representatives = set(), []
+    for group in sorted(subgroups, key=lambda s: (len(s), sorted(s))):
+        if group not in seen:
+            representatives.append(group)
+            seen.update(conjugate(group, g, inverse) for g in everything)
+    return representatives
+
+
+def grid_lines(n):
+    """Every line through at least 3 grid points, as a list of its points."""
+    def inside(point):
+        return all(0 <= c < n for c in point)
+
+    # A line with 3 points cannot step further than this along any axis.
+    reach = (n - 1) // 2
+    lines = []
+    for step in product(range(-reach, reach + 1), repeat=3):
+        # Keep one of each pair of opposite directions, and only the shortest step.
+        if step <= (0, 0, 0) or gcd(*step) != 1:
+            continue
+        for start in product(range(n), repeat=3):
+            if inside(tuple(c - s for c, s in zip(start, step))):
+                continue  # not the first point on its line
+            line, point = [], start
+            while inside(point):
+                line.append(point)
+                point = tuple(c + s for c, s in zip(point, step))
+            if len(line) >= 3:
+                lines.append(line)
+    return lines
+
+
+def reduced_problem(n, group):
+    """The puzzle for sets that are unchanged by every symmetry in `group`.
+
+    Returns (orbits, constraints). An orbit is a point with all its images; we take all of it or
+    none. A constraint is a tuple of (orbit index, points of that orbit on some line); the points
+    taken must add up to at most 2.
+    """
+    orbits, orbit_of = [], {}
+    for point in product(range(n), repeat=3):
+        if point not in orbit_of:
+            orbit = sorted({apply(g, point, n) for g in group})
+            for image in orbit:
+                orbit_of[image] = len(orbits)
+            orbits.append(orbit)
+
+    # Lines that are images of each other give the same constraint; the set keeps one.
+    constraints = set()
+    for line in grid_lines(n):
+        points_on_line = {}
+        for point in line:
+            o = orbit_of[point]
+            points_on_line[o] = points_on_line.get(o, 0) + 1
+        constraints.add(tuple(sorted(points_on_line.items())))
+
+    # An orbit with 3 points on one line can never be used. Drop it and renumber the rest.
+    unusable = {o for c in constraints for o, count in c if count > MAX_PER_LINE}
+    usable = [o for o in range(len(orbits)) if o not in unusable]
+    new_index = {old: new for new, old in enumerate(usable)}
+
+    remaining = set()
+    for constraint in constraints:
+        constraint = tuple((new_index[o], count) for o, count in constraint if o in new_index)
+        if sum(count for _, count in constraint) > MAX_PER_LINE:  # otherwise it always holds
+            remaining.add(constraint)
+    return [orbits[o] for o in usable], sorted(remaining)
