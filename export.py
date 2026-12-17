@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the best results for n = 7 to 12 into witness files.
+"""Turn the best results for n = 7 to 11 into witness files.
 
 Each file name gives n, the number of points, and the set's full symmetry, which is worked out
 from the points themselves: n9_117_c05_ord2_ls.txt has symmetry class 5, of order 2.
@@ -25,7 +25,7 @@ def class_number(group):
 
 
 def main():
-    for size in range(7, 13):
+    for size in range(7, 12):
         n, points = load(f"results/n{size}.txt")
         count = check(n, points)
         group = full_symmetry(n, set(points))
