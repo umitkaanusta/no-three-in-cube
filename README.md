@@ -2,37 +2,29 @@
 
 ## Summary
 
-**117 points in the 9 × 9 × 9 grid (previously 116).** Our [configuration](witnesses/n9_117_c05_ord2_ls.txt)
-has no three points on a straight line. To our knowledge, it improves the best known
-lower bound by one point over [Kudriashov’s construction](https://github.com/iwasborninbali/a399138-witnesses).
-Whether 118 fit remains open.
+**We fit 117 points in a 9 × 9 × 9 grid without putting three on a straight line.**
+That’s one more than [Aleksei Kudriashov’s 116](https://github.com/iwasborninbali/a399138-witnesses),
+the largest construction we could find. Whether 118 fit is still open.
 
-**We also improved the upper bounds at sides 9, 10 and 11.** Counting which parallel
-layers can be full brings the bounds down from 162 to 158, 200 to 198 and 242 to 239,
-respectively. At sides 10 and 11 our constructions match the best known lower bounds.
+We also worked on the other end of the problem. By showing which layers of the
+cube can be full at the same time, we brought the upper bound down from 162 to 158.
+The same idea gave us better upper bounds at sides 10 and 11, where our point
+sets matched the best known constructions.
 
-Let $a(n)$ be the maximum number of such points in an $n \times n \times n$ grid.
-Lean verifies all six bounds.
+### What changed
 
-$$117 \le a(9) \le 158, \qquad 138 \le a(10) \le 198, \qquad 164 \le a(11) \le 239.$$
+| Grid | Lower bound | Upper bound | What we improved |
+| :--- | :--- | :--- | :--- |
+| 9 × 9 × 9 | 116 → [**117**](witnesses/n9_117_c05_ord2_ls.txt) | 162 → [**158**](lean/UpperNine.lean) | Both bounds |
+| 10 × 10 × 10 | [138](witnesses/n10_138_c18_ord6_ls.txt) (matched) | 200 → [**198**](lean/UpperLarge.lean) | Upper bound |
+| 11 × 11 × 11 | [164](witnesses/n11_164_c26_ord12_ls.txt) (matched) | 242 → [**239**](lean/UpperLarge.lean) | Upper bound |
 
-The upper bounds for [side 9](lean/UpperNine.lean) and [sides 10 and 11](lean/UpperLarge.lean)
-apply to every placement, including those with no symmetry.
+[Lean verifies all six bounds](lean/README.md). The upper bounds apply to every
+placement, even if it has no symmetry.
 
-### Comparison with earlier work · 17 December 2026
-
-| Side | Earlier construction | Our construction | Our upper bound |
-| ---: | ---: | ---: | ---: |
-| 7 | 74 | [74](witnesses/n7_74_c05_ord2_ls.txt) | — |
-| 8 | 94 | [94](witnesses/n8_94_c12_ord4_ls.txt) | — |
-| **9** | **116** | **[117](witnesses/n9_117_c05_ord2_ls.txt)** | **[158](lean/UpperNine.lean)** |
-| 10 | 138 | [138](witnesses/n10_138_c18_ord6_ls.txt) | [198](lean/UpperLarge.lean) |
-| 11 | 164 | [164](witnesses/n11_164_c26_ord12_ls.txt) | [239](lean/UpperLarge.lean) |
-
-[OEIS A399138](https://oeis.org/A399138) credits Zihan Zhuang for 74 and Aleksei
-Kudriashov for the other four earlier constructions. In the papers and public
-repositories we checked, we found no earlier upper bounds below $2n^2$ for
-unrestricted sets at sides 9, 10 or 11.
+We compared our results with [OEIS A399138](https://oeis.org/A399138) and the
+[papers and repositories below](#work-we-relied-on) on 17 December 2026.
+For these three sizes, the best general upper bound we found was $2n^2$.
 
 ## Problem
 
@@ -40,6 +32,7 @@ Choose points with integer coordinates from 0 through $n-1$ on each axis. Every 
 line counts, and the three points need not be equally spaced. For example, choosing
 $(0,0,0)$ and $(2,1,1)$ rules out $(6,3,3)$.
 
+Write $a(n)$ for the maximum number of points we can choose in an $n \times n \times n$ grid.
 There are $n^2$ rows parallel to the $x$-axis, each with room for at most two
 points. This gives $a(n) \le 2n^2$, or 162 at side nine. To bring that number
 down we have to use lines in other directions too.
@@ -136,7 +129,7 @@ run
 
     (cd lean && lean NoThreeInCube.lean)
 
-For both bounds at nine, run the first command. For the full table, run the
+For both bounds at nine, run the first command. For all proofs, run the
 second. The combined enumeration for sides 10 and 11 took about 15 minutes on
 an Apple M4 Pro.
 
