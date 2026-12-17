@@ -1,4 +1,4 @@
-# No three in line in cubic grids of side 9, 10 and 11
+# Improved bounds for the no-three-in-line problem in three-dimensional grids: a(9), a(10) and a(11)
 
 ## Summary
 
