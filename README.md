@@ -95,10 +95,10 @@ memory on an Apple M4 Pro. Only n = 9 is proved in Lean; the other sizes are che
 
 **Run the search again.** This needs `clang`, on an ARM Mac:
 
-    python3 run.py 9 --classes 5 --secs 120 --seeds 8 --seed0 100
+    python3 run.py 9 --classes 5 --secs 20 --seeds 80 --seed0 1000 --jobs 8
 
-The search depends on timing, so the same seed may not give the same result. We ran this symmetry twice at n = 9, for
-two minutes each. One run reached 117 and the other stopped at 115.
+This took about three and a half minutes on an Apple M4 Pro. Of the 80 runs, 7 reached 117 and none went higher. The
+search depends on timing, so the same seed may not give the same result.
 
 ## How it was found, and what it did differently
 
