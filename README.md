@@ -2,18 +2,20 @@
 
 ## Summary
 
-**We found 117 points in the 9 × 9 × 9 grid with no three on a straight line.**
-The largest [earlier construction we found](https://github.com/iwasborninbali/a399138-witnesses)
-has 116. Whether 118 fit remains open.
+**117 points. 260,130 triples. None collinear.**
 
-Let $a(n)$ be the maximum number of such points in an $n \times n \times n$ grid.
-Our [construction](witnesses/n9_117_c05_ord2_ls.txt) and a separate argument about
-parallel layers give
+We found a [placement in the 9 × 9 × 9 grid](witnesses/n9_117_c05_ord2_ls.txt)
+with one more point than the [largest earlier construction we found](https://github.com/iwasborninbali/a399138-witnesses).
+**Can we fit 118?** That question is still open.
+
+Let $a(n)$ be the largest number of points in an $n \times n \times n$ grid with no three
+on a straight line. We narrowed the gap from both ends.
 
 $$117 \le a(9) \le 158.$$
 
-Lean checks the [117 points](lean/NoThreeInCube.lean) and the [upper bound](lean/UpperNine.lean).
-The upper bound applies to every placement, including those with no symmetry.
+Lean checks the [117-point construction](lean/NoThreeInCube.lean) and the
+[upper bound](lean/UpperNine.lean). The construction has one mirror symmetry.
+The upper bound holds for every placement.
 
 ### Comparison with earlier work
 
