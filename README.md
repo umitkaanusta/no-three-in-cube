@@ -2,16 +2,14 @@
 
 ## Summary
 
-**We fit 117 points in a 9 × 9 × 9 grid without putting three on a straight line.**
-That’s one more than [Aleksei Kudriashov’s 116](https://github.com/iwasborninbali/a399138-witnesses),
-the largest construction we could find. Whether 118 fit is still open.
+We improved the bounds for $a(9)$, $a(10)$ and $a(11)$ in the three-dimensional
+no-three-in-line problem ([OEIS A399138](https://oeis.org/A399138)).
 
-We also worked on the other end of the problem. By showing which layers of the
-cube can be full at the same time, we brought the upper bound down from 162 to 158.
-The same idea gave us better upper bounds at sides 10 and 11, where our point
-sets matched the best known constructions.
+In the 9 × 9 × 9 cube we fit **117 points**, one more than [Kudriashov’s 116](https://github.com/iwasborninbali/a399138-witnesses),
+and proved that at most **158** fit.
 
-### What changed
+We lowered the upper bound for the 10 × 10 × 10 cube from **200 to 198**
+and for the 11 × 11 × 11 cube from **242 to 239**.
 
 | Grid | Lower bound | Upper bound | What we improved |
 | :--- | :--- | :--- | :--- |
@@ -19,30 +17,33 @@ sets matched the best known constructions.
 | 10 × 10 × 10 | [138](witnesses/n10_138_c18_ord6_ls.txt) (matched) | 200 → [**198**](lean/UpperLarge.lean) | Upper bound |
 | 11 × 11 × 11 | [164](witnesses/n11_164_c26_ord12_ls.txt) (matched) | 242 → [**239**](lean/UpperLarge.lean) | Upper bound |
 
-[Lean verifies all six bounds](lean/README.md). The upper bounds apply to every
-placement, even if it has no symmetry.
+We [formally verified all six bounds in Lean](lean/README.md) without `sorry` or Mathlib.
+The upper bounds hold whether or not the points are arranged symmetrically.
 
-We compared our results with [OEIS A399138](https://oeis.org/A399138) and the
-[papers and repositories below](#work-we-relied-on) on 17 December 2026.
-For these three sizes, the best general upper bound we found was $2n^2$.
+Per our comparison with [OEIS A399138](https://oeis.org/A399138) and the
+[papers and repositories below](#work-we-relied-on) on 17 December 2026, the best
+upper bound we found for all three sizes was $2n^2$.
 
 ## Problem
 
-Choose points with integer coordinates from 0 through $n-1$ on each axis. Every straight
-line counts, and the three points need not be equally spaced. For example, choosing
-$(0,0,0)$ and $(2,1,1)$ rules out $(6,3,3)$.
+Imagine a cube built from a stack of square grids. How many dots can you draw
+on the grid points before three of them line up?
 
-Write $a(n)$ for the maximum number of points we can choose in an $n \times n \times n$ grid.
-There are $n^2$ rows parallel to the $x$-axis, each with room for at most two
-points. This gives $a(n) \le 2n^2$, or 162 at side nine. To bring that number
-down we have to use lines in other directions too.
+A line can cut through the cube at any angle. The gaps between dots can be
+different, too. For instance, going from $(0,0,0)$ to $(2,1,1)$ takes one step
+of $(2,1,1)$. Two more steps in the same direction land on $(6,3,3)$, so we
+can't pick all three.
 
-The exact values for sides 1 through 6 are 1, 8, 16, 28, 40 and 64.
+Formally, let $G_n=\{0,\ldots,n-1\}^3$. We want
+
+$$a(n)=\max\{|S| : S\subseteq G_n,\ \text{no three distinct points of } S \text{ are collinear in }\mathbb{R}^3\}.$$
+
+[Kudriashov](https://arxiv.org/abs/2609.25133) determined the exact answers for
+the first six cubes. In order, $a(1)$ through $a(6)$ are **1, 8, 16, 28, 40 and 64**.
 
 ## Solution
 
-Here are all 117 points. Each block fixes $x$. Read $y$ down the page and $z$ from
-left to right, starting at zero. A filled circle marks a chosen point.
+Here’s our [117-point arrangement](witnesses/n9_117_c05_ord2_ls.txt) sliced from front to back.
 
     x = 0       x = 1       x = 2
     ··●·····●   ····●····   ··●··●···
@@ -77,39 +78,81 @@ left to right, starting at zero. A filled circle marks a chosen point.
     ··●···●··   ·····●·●·   ·····●···
     ····●·●··   ●··●·····   ·········
 
-The layers contain 17, 15, 14, 12, 8, 10, 14, 14 and 13 points. The reflection
-$(x,y,z) \mapsto (x,8-z,8-y)$ pairs 104 of the points and fixes the other 13.
+## How we found the 117 points
+
+Look at the top row of the first slice. The dot in the top right corner sits
+on the fold. The other dot, two places in from the left, pairs up with the dot
+two places up from the bottom of the right edge.
+
+In coordinates, we count rows ($y$) down and columns ($z$) across, starting at zero.
+The fold sends $(x,y,z)$ to $(x,8-z,8-y)$. In that first slice it gives us
+
+$$ (0,0,2) \longleftrightarrow (0,6,8) \qquad (0,0,8) \longleftrightarrow (0,0,8). $$
+
+We asked the search to keep this symmetry at every step. That turns 729 individual
+choices into 405, one for each of the 324 pairs and 81 points on the fold.
+Our final set has 52 pairs and 13 points on the fold, giving $2\cdot52+13=117$.
+
+### Why simulated annealing helped
+
+Suppose adding two dots forces us to remove four. If we insist on getting
+better with every move, we have to turn that trade down. But those four dots
+might be blocking several other moves we'd like to make.
+
+Simulated annealing lets us take that trade occasionally. We start out willing
+to lose a few points, then get pickier as the search cools. We tuned this on the
+7 × 7 × 7 cube, where we knew 74 was possible, and kept the same setting for
+the larger cubes. Every move ends with a legal arrangement.
+
+Kudriashov had already searched all 33 symmetry classes at side nine.
+His [CP-SAT run for this reflection](https://github.com/iwasborninbali/a399138-witnesses/blob/main/strata/n9_results.json)
+found 114 points before the time limit. His two examples of size 116 have
+more symmetry. The same reflection appears as `c04_ord2` in his numbering and
+class 5 in [ours](model.py).
+
+## How we proved the upper bounds
+
+There are $n^2$ rows running from the front of the cube to the back. Each
+holds at most two dots. That gives $2n^2$ straight away, or 162 at side nine.
+To get all 162, though, every slice would have to hold 18 dots.
 
 ### Why at most 158 fit
 
-Call a layer **full** if it contains 18 points, two in each row. The key step is a
-restriction on the heights of full layers.
+Call a slice with 18 dots **full**. What happens if we try to fill slices
+0, 2 and 4 at the same time?
 
-> Three equally spaced layers cannot all be full.
+Suppose we put dots at $(0,0,2)$ and $(4,6,8)$. Halfway between them is
+$(2,3,5)$, so that spot in slice 2 has to stay empty.
 
-To see what has to be checked, take two full layers at $x=0$ and $x=4$.
-Every pair of points, one from each layer, has a midpoint at $x=2$.
-Whenever that midpoint has integer coordinates, the middle layer must leave it empty.
-The same test works at any three equally spaced heights.
+    Slice 0          Slice 2          Slice 4
+    (0,0,2)          (2,3,5)          (4,6,8)
+       ● ────────────── × ────────────── ●
 
-Lean enumerates the possible full layers and checks that every choice of two outer
-layers rules out every full middle layer. Among nine heights, any six include three
-in arithmetic progression. That leaves room for at most five full layers, giving
+Now do that for every pair with one dot in each outer slice, skipping midpoints
+that fall between grid points. Could we still fit 18 dots in the middle?
+
+Lean checks every possible pair of full outer slices. In every case, each
+possible full middle slice hits at least one forbidden spot. The same argument
+works for any three equally spaced slices.
+
+Any six heights chosen from 0 through 8 include three in arithmetic progression.
+So at most five slices can be full. The other four hold at most 17 dots each.
 
 $$5 \cdot 18 + 4 \cdot 17 = 158.$$
 
 ### What changes at sides 10 and 11
 
-Here the useful restriction is that **four equally spaced layers cannot all be full**.
-If they were, the first three and the last three would each pass the midpoint test,
-and the two triples would agree on the two layers they share. Lean checks every
-possible match and finds none.
+Here some triples pass the midpoint test. So we tried **four equally spaced
+slices**. If all four were full, the first three and the last three would both
+pass the test, with exactly the same two slices in the middle. Lean checks
+every possible match and finds none.
 
-- At side 10, each of the disjoint blocks 0–3 and 4–7 must have a layer with
-  at most 19 points. This gives $8 \cdot 20 + 2 \cdot 19 = 198$.
-- At side 11, two nonfull layers could meet all eight consecutive blocks of four
-  only at heights 3 and 7. That would leave 0, 2, 4 and 6 full, which is also
-  forbidden. At least three layers must fall short, giving $8 \cdot 22 + 3 \cdot 21 = 239$.
+- **Side 10.** At least one slice in 0–3 and one in 4–7 must fall short of 20.
+  That gives $8 \cdot 20 + 2 \cdot 19 = 198$.
+- **Side 11.** There are eight runs of four consecutive slices. If just two slices
+  fell short of 22, each would have to cover four runs without overlap. Only
+  slices 3 and 7 do that. But then 0, 2, 4 and 6 would all be full. So at least
+  three slices fall short, giving $8 \cdot 22 + 3 \cdot 21 = 239$.
 
 ## Verification and how to reproduce
 
@@ -153,24 +196,6 @@ The search uses Python 3 and Clang. We ran it on an Apple M4 Pro.
 Seven of 80 runs reached 117. None reached 118. The temperature changes with elapsed
 time, so a seed alone does not determine the outcome. The saved points let you
 check the result without repeating the search.
-
-## How we found the 117 points
-
-The reflection divides the 729 cells into 81 fixed cells and 324 pairs. That
-leaves 405 choices. We take both points of a pair or leave both out.
-
-Each move adds a fixed point or a pair. If that would put three points on a
-line, we remove a blocking point and its reflection as part of the same move.
-Every completed move leaves a legal set.
-Simulated annealing sometimes accepts a smaller set so the next few moves can
-reach a different arrangement. We tuned how often to accept a loss on the
-7 × 7 × 7 grid, where a 74-point example was already known.
-
-Kudriashov had already searched all 33 symmetry classes at side nine.
-His [CP-SAT run for this reflection](https://github.com/iwasborninbali/a399138-witnesses/blob/main/strata/n9_results.json)
-found 114 points before the time limit. His two examples of size 116 have
-more symmetry. The same reflection appears as `c04_ord2` in his numbering and
-class 5 in [ours](model.py).
 
 ## Work we relied on
 
