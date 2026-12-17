@@ -2,14 +2,14 @@
 
 ## Summary
 
-**We found [117 points](witnesses/n9_117_c05_ord2_ls.txt) in the 9 × 9 × 9 grid with no three on a straight line.**
-The largest [earlier construction we found](https://github.com/iwasborninbali/a399138-witnesses)
-has 116. Whether 118 fit remains open.
+**117 points in the 9 × 9 × 9 grid (previously 116).** Our [configuration](witnesses/n9_117_c05_ord2_ls.txt)
+has no three points on a straight line. To our knowledge, it improves the best known
+lower bound by one point over [Kudriashov’s construction](https://github.com/iwasborninbali/a399138-witnesses).
+Whether 118 fit remains open.
 
-**We also tightened the upper bounds for all three grid sizes.** At sides 10 and 11,
-our constructions match the published lower bounds of 138 and 164. By counting
-how many parallel layers can be full, we reduced the upper bounds from 200 to 198
-and from 242 to 239, respectively.
+**We also improved the upper bounds at sides 9, 10 and 11.** Counting which parallel
+layers can be full brings the bounds down from 162 to 158, 200 to 198 and 242 to 239,
+respectively. At sides 10 and 11 our constructions match the best known lower bounds.
 
 Let $a(n)$ be the maximum number of such points in an $n \times n \times n$ grid.
 Lean verifies all six bounds.
@@ -19,7 +19,7 @@ $$117 \le a(9) \le 158, \qquad 138 \le a(10) \le 198, \qquad 164 \le a(11) \le 2
 The upper bounds for [side 9](lean/UpperNine.lean) and [sides 10 and 11](lean/UpperLarge.lean)
 apply to every placement, including those with no symmetry.
 
-### Comparison with earlier work
+### Comparison with earlier work · 17 December 2026
 
 | Side | Earlier construction | Our construction | Our upper bound |
 | ---: | ---: | ---: | ---: |
@@ -29,11 +29,10 @@ apply to every placement, including those with no symmetry.
 | 10 | 138 | [138](witnesses/n10_138_c18_ord6_ls.txt) | [198](lean/UpperLarge.lean) |
 | 11 | 164 | [164](witnesses/n11_164_c26_ord12_ls.txt) | [239](lean/UpperLarge.lean) |
 
-The comparison uses the constructions listed in [OEIS A399138](https://oeis.org/A399138)
-on 17 December 2026. OEIS credits Zihan Zhuang for 74 and Aleksei Kudriashov for the
-other four. For unrestricted sets at sides 9, 10 and 11, the best upper bounds we found in
-the sources below were the elementary ones, 162, 200 and 242. This comparison
-reflects our search of public sources as of that date.
+[OEIS A399138](https://oeis.org/A399138) credits Zihan Zhuang for 74 and Aleksei
+Kudriashov for the other four earlier constructions. In the papers and public
+repositories we checked, we found no earlier upper bounds below $2n^2$ for
+unrestricted sets at sides 9, 10 or 11.
 
 ## Problem
 
