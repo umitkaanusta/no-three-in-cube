@@ -1,19 +1,23 @@
-# No three in line in a 9 × 9 × 9 grid
+# No three in line in cubic grids of side 9, 10 and 11
 
 ## Summary
 
-**We found 117 points in the 9 × 9 × 9 grid with no three on a straight line.**
+**We found [117 points](witnesses/n9_117_c05_ord2_ls.txt) in the 9 × 9 × 9 grid with no three on a straight line.**
 The largest [earlier construction we found](https://github.com/iwasborninbali/a399138-witnesses)
 has 116. Whether 118 fit remains open.
 
+**We also tightened the upper bounds for all three grid sizes.** At sides 10 and 11,
+our constructions match the published lower bounds of 138 and 164. By counting
+how many parallel layers can be full, we reduced the upper bounds from 200 to 198
+and from 242 to 239, respectively.
+
 Let $a(n)$ be the maximum number of such points in an $n \times n \times n$ grid.
-Our [construction](witnesses/n9_117_c05_ord2_ls.txt) and a separate argument about
-parallel layers give
+Lean verifies all six bounds.
 
-$$117 \le a(9) \le 158.$$
+$$117 \le a(9) \le 158, \qquad 138 \le a(10) \le 198, \qquad 164 \le a(11) \le 239.$$
 
-Lean checks the [117 points](lean/NoThreeInCube.lean) and the [upper bound](lean/UpperNine.lean).
-The upper bound applies to every placement, including those with no symmetry.
+The upper bounds for [side 9](lean/UpperNine.lean) and [sides 10 and 11](lean/UpperLarge.lean)
+apply to every placement, including those with no symmetry.
 
 ### Comparison with earlier work
 
