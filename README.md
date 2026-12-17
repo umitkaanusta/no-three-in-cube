@@ -2,27 +2,21 @@
 
 ## Summary
 
-We improved the bounds for $a(9)$, $a(10)$ and $a(11)$ in the three-dimensional
-no-three-in-line problem ([OEIS A399138](https://oeis.org/A399138)).
+We fit **117 points** in a 9 × 9 × 9 grid with no three on a line, one more than
+[Kudriashov’s 116](https://github.com/iwasborninbali/a399138-witnesses).
+We also lowered the upper bounds for all three grid sizes.
 
-In the 9 × 9 × 9 cube we fit **117 points**, one more than [Kudriashov’s 116](https://github.com/iwasborninbali/a399138-witnesses),
-and proved that at most **158** fit.
+| Grid | Lower bound | Upper bound |
+| :--- | :--- | :--- |
+| 9 × 9 × 9 | 116 → [**117**](witnesses/n9_117_c05_ord2_ls.txt) | 162 → [**158**](lean/UpperNine.lean) |
+| 10 × 10 × 10 | [138](witnesses/n10_138_c18_ord6_ls.txt) (matched) | 200 → [**198**](lean/UpperLarge.lean) |
+| 11 × 11 × 11 | [164](witnesses/n11_164_c26_ord12_ls.txt) (matched) | 242 → [**239**](lean/UpperLarge.lean) |
 
-We lowered the upper bound for the 10 × 10 × 10 cube from **200 to 198**
-and for the 11 × 11 × 11 cube from **242 to 239**.
+We [verified all six bounds in Lean](lean/README.md) without `sorry` or Mathlib.
+The upper bounds apply to every arrangement, with or without symmetry.
 
-| Grid | Lower bound | Upper bound | What we improved |
-| :--- | :--- | :--- | :--- |
-| 9 × 9 × 9 | 116 → [**117**](witnesses/n9_117_c05_ord2_ls.txt) | 162 → [**158**](lean/UpperNine.lean) | Both bounds |
-| 10 × 10 × 10 | [138](witnesses/n10_138_c18_ord6_ls.txt) (matched) | 200 → [**198**](lean/UpperLarge.lean) | Upper bound |
-| 11 × 11 × 11 | [164](witnesses/n11_164_c26_ord12_ls.txt) (matched) | 242 → [**239**](lean/UpperLarge.lean) | Upper bound |
-
-We [formally verified all six bounds in Lean](lean/README.md) without `sorry` or Mathlib.
-The upper bounds hold whether or not the points are arranged symmetrically.
-
-Per our comparison with [OEIS A399138](https://oeis.org/A399138) and the
-[papers and repositories below](#work-we-relied-on) on 17 December 2026, the best
-upper bound we found for all three sizes was $2n^2$.
+The earlier bounds are the best we found in [OEIS A399138](https://oeis.org/A399138)
+and the [sources below](#work-we-relied-on) as of 17 December 2026.
 
 ## Problem
 
