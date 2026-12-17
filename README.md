@@ -36,13 +36,14 @@ about 8 GB of memory on an Apple M4 Pro. The other sizes are checked by `verify.
 ## How it was found
 
 We required each configuration to be symmetric, so that choosing one point chooses its mirror images or rotations too.
-This shrinks the search. The cube has 48 symmetries, and their subgroups fall into 33 classes; we tried them in turn.
+This shrinks the search. The cube has 48 symmetries, and their subgroups fall into 33 classes; at n = 9 we
+tried nine of them, mostly the small ones.
 
 Within a class the program adds a point with its images, removes whatever now blocks it, and repeats. It sometimes
 accepts a loss, so as not to get stuck. This is simulated annealing.
 
-The 117 points have one symmetry besides the identity: the mirror that sends (x, y, z) to (x, 8 − z, 8 − y). The run that found them took
-102 seconds on one core of an Apple M4 Pro. A second run in the same class, with a different seed, stopped at 115 after
+The 117 points have one symmetry besides the identity: the mirror that sends (x, y, z) to (x, 8 − z, 8 − y). The run
+that found them took 102 seconds on one core of an Apple M4 Pro. A second run in the same class, with a different seed, stopped at 115 after
 two minutes, so expect to need several tries.
 
 ## Work we relied on
