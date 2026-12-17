@@ -13,27 +13,35 @@ root. The arrays are local in `build/a7/triples.npz`. The separate check
 is `.venv/bin/python -m a7.check_triples`. They contain moments, not a
 point set. The [three-row pilot](rows.py) also needs SciPy.
 
-## Next experiment
 
-Start in the central plane x = 3 with rows y = 0, 2, 4, 6. Each row has
-29 states, the empty set, seven singletons and 21 pairs. Make one joint
-distribution on legal row patterns for each of the four triples of rows.
-For unequal row spacings test the integer determinant. The pilot's midpoint
-test is specific to equally spaced rows.
+## Four-row result and next strategy
 
-1. Match the rounded first, second and third moments on each triple.
-2. For each pair of shared rows require both distributions to give the same
-   probability for each of the 29 × 29 joint states. These equalities add
-   fourth-order information about the two rows simultaneously holding pairs.
-3. If feasible, scale up to all 35 triples of the seven rows. Alternatively,
-   check one distribution over all legal configurations of the four rows
-   together. There are at most 29⁴ = 707,281 patterns before pruning.
-4. If infeasible, extract a separating inequality, verify its coefficients
-   against legal patterns and bound its margin against the certificate's
-   rounding correction. Add it to the global relaxation and reoptimize.
-   Excluding this one example would still leave other fractional solutions.
+Run `python -m a7.four` with SciPy after generating the triple certificate.
+For x = 3 and y = 0,2,4,6 the pilot found 230,920 legal four-row patterns
+in 58,071 reflection orbits. The first 4,000 columns left positive error.
+Adding 1,500 columns gave numerical feasibility with maximum orbit-sum
+residual 7.23e-14. A single joint distribution covers all four overlapping
+row triples, including unequal gaps. This uses the rounded data.
 
-Avoid permanent symmetry assumptions on integer point sets. Symmetry
-averaging is valid for these convex feasibility tests when the constraints
-and the data are invariant. Keep the distinction between a local numerical
-test, a fractional certificate and an unrestricted upper bound.
+The next experiment should target an entire x = 3 plane. All 35 row
+triples would then share one distribution. Work with the eight symmetries
+of the square and one constraint per orbit of squarefree monomials of
+degree 0–3 (2,579 orbits). Use the same orbit-sum convention as four.py.
+Start with sampled boards, solve a restricted master LP, then price
+omitted columns by maximizing the dual polynomial on legal boards.
+Add a batch of high-scoring boards per iteration. For infeasibility,
+verify a strict separating gap with rational coefficients and account
+for the correction bound in TRIPLES.md. A separator cuts this candidate
+only. Reoptimize the global relaxation afterward.
+
+    clang++ -std=c++17 -O3 a7/price.cpp -o build/a7/price
+    build/a7/price build/a7/weights
+
+The pricing prototype visits all 101,612,896 legal planar subsets in
+about two seconds. Its input is a native float64 array of shape (50,50,50)
+in C order. Index each monomial by its increasing cell IDs in 0–48 and
+pad on the right with 49. Use identical weights for every image in an
+orbit. A local pilot in ignored build/a7/plane_lp.py ended abnormally
+on 28,018 sampled boards. Its tentative dual, normalized to target 1
+by build/a7/price.py, scored 8.377214 on a legal board. This rules out
+that separator. Whole-plane feasibility remains unresolved.
