@@ -44,4 +44,30 @@ pad on the right with 49. Use identical weights for every image in an
 orbit. A local pilot in ignored build/a7/plane_lp.py ended abnormally
 on 28,018 sampled boards. Its tentative dual, normalized to target 1
 by build/a7/price.py, scored 8.377214 on a legal board. This rules out
-that separator. Whole-plane feasibility remains unresolved.
+that separator. The last section below settles the question.
+
+## Whole planes: resolved for the saved 75
+
+The saved fractional 75 is excluded. For each of x = 0, 1, 2, 3 no
+distribution on legal boards has its moments. Find the separators, then
+check them with integer weights against all 101,612,896 boards, allowing
+for the repair bound of TRIPLES.md (SciPy needed):
+
+    python -m a7.plane 0 1 2 3
+    python -m a7.check_plane 0 1 2 3
+
+This excludes one candidate. It does not change the interval 74-84.
+
+The remaining notes are floating point or heuristic. Scripts are local in
+ignored build/a7/explore and contain absolute scratch paths.
+
+* Put plane hulls (normals 100, 110, 111) into the full triple relaxation,
+  without line slack products or semidefinite conditions. It allows 16 and
+  excludes 17 at n = 3, allows 28 and excludes 29 at n = 4, allows 45 and
+  excludes 46 at n = 5 (true maximum 40). It is not exact at n = 5.
+* Conditioning coordinate planes on an outside cell lowers the n = 4
+  cutoff from above 28.5 to below 28.2. The n = 5 run is unfinished.
+* Annealing found 52, 60 and 68 points in the first 4, 5 and 6 layers.
+  Tests that see only six layers therefore cannot exclude 75.
+* The best sets are hollow, but forcing any single cell except the centre
+  still gave 73 (centre 72). A large cost per inner point is false.
