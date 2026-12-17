@@ -196,7 +196,10 @@ class 5 in [ours](model.py).
 - [Attila Pór and David R. Wood](https://users.monash.edu.au/~davidwo/papers/PorWood-No3InLine3D-Algo07.pdf)
   proved that $a(n)$ grows on the order of $n^2$.
 
-Umit Kaan Usta directed this project. Claude (Anthropic) wrote and ran the original
+Umit Kaan Usta directed the project and suggested trying simulated annealing.
+We give him one point for that.
+
+Claude (Anthropic) wrote and ran the original
 search and prepared the 117-point proof. Codex (OpenAI) developed the layer proofs,
 checked the other constructions in Lean and revised the documentation.
 
