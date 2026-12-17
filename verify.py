@@ -17,7 +17,7 @@ def check(n, pts):
     return len(pts)
 
 def load(path):
-    rows = [tuple(map(int, l.split())) for l in open(path) if l.strip()]
+    rows = [tuple(map(int, l.split())) for l in open(path) if l.strip() and l[0] != '#']
     return rows[0][0], rows[1:]
 
 if __name__ == "__main__":
