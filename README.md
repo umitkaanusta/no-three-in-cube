@@ -22,13 +22,14 @@ The upper bound applies to every placement, including those with no symmetry.
 | 7 | 74 | [74](witnesses/n7_74_c05_ord2_ls.txt) | — |
 | 8 | 94 | [94](witnesses/n8_94_c12_ord4_ls.txt) | — |
 | **9** | **116** | **[117](witnesses/n9_117_c05_ord2_ls.txt)** | **[158](lean/UpperNine.lean)** |
-| 10 | 138 | [138](witnesses/n10_138_c18_ord6_ls.txt) | — |
-| 11 | 164 | [164](witnesses/n11_164_c26_ord12_ls.txt) | — |
+| 10 | 138 | [138](witnesses/n10_138_c18_ord6_ls.txt) | [198](lean/UpperLarge.lean) |
+| 11 | 164 | [164](witnesses/n11_164_c26_ord12_ls.txt) | [239](lean/UpperLarge.lean) |
 
 The comparison uses the constructions listed in [OEIS A399138](https://oeis.org/A399138)
 on 17 December 2026. OEIS credits Zihan Zhuang for 74 and Aleksei Kudriashov for the
-other four. We found no earlier upper bound below 162 for unrestricted sets at side nine
-in the papers and public repositories we checked. We make no claim of priority.
+other four. For unrestricted sets at sides 9, 10 and 11, the best upper bounds we found in
+the sources below were the elementary ones, 162, 200 and 242. This comparison
+reflects our search of public sources as of that date.
 
 ## Problem
 
@@ -101,6 +102,19 @@ in arithmetic progression. That leaves room for at most five full layers, giving
 
 $$5 \cdot 18 + 4 \cdot 17 = 158.$$
 
+### What changes at sides 10 and 11
+
+Here the useful restriction is that **four equally spaced layers cannot all be full**.
+If they were, the first three and the last three would each pass the midpoint test,
+and the two triples would agree on the two layers they share. Lean checks every
+possible match and finds none.
+
+- At side 10, each of the disjoint blocks 0–3 and 4–7 must have a layer with
+  at most 19 points. This gives $8 \cdot 20 + 2 \cdot 19 = 198$.
+- At side 11, two nonfull layers could meet all eight consecutive blocks of four
+  only at heights 3 and 7. That would leave 0, 2, 4 and 6 full, which is also
+  forbidden. At least three layers must fall short, giving $8 \cdot 22 + 3 \cdot 21 = 239$.
+
 ## Verification and how to reproduce
 
 ### Check the points
@@ -120,7 +134,8 @@ run
     (cd lean && lean NoThreeInCube.lean)
 
 For both bounds at nine, run the first command. For the full table, run the
-second. The second also checks the other four constructions.
+second. The combined enumeration for sides 10 and 11 took about 15 minutes on
+an Apple M4 Pro.
 
     sh lean/check.sh
     sh lean/check.sh all
