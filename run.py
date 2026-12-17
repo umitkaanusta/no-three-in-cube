@@ -20,7 +20,7 @@ def main():
     a.add_argument("n", type=int); a.add_argument("--secs", type=float, default=20)
     a.add_argument("--jobs", type=int, default=6); a.add_argument("--classes")
     a.add_argument("--seeds", type=int, default=1); a.add_argument("--seed0", type=int, default=1)
-    a.add_argument("--temp", type=float, default=0.25)
+    a.add_argument("--temp", type=float, default=0.55)
     a.add_argument("--force", action="store_true", help="ignore low battery")
     a = a.parse_args()
     exe = f"{ROOT}/build/ls"
