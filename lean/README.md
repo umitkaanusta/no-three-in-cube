@@ -10,8 +10,8 @@ points in the grid satisfying the same collinearity predicate.
 | 7 | [`a7_ge_74`](OtherWitnesses.lean) | |
 | 8 | [`a8_ge_94`](OtherWitnesses.lean) | |
 | 9 | [`a9_ge_117`](NoThreeInCube.lean) | [`a9_le_158`](UpperNine.lean) |
-| 10 | [`a10_ge_138`](OtherWitnesses.lean) |  |
-| 11 | [`a11_ge_164`](OtherWitnesses.lean) |  |
+| 10 | [`a10_ge_138`](OtherWitnesses.lean) | [`a10_le_198`](UpperLarge.lean) |
+| 11 | [`a11_ge_164`](OtherWitnesses.lean) | [`a11_le_239`](UpperLarge.lean) |
 
 ## Replay
 
@@ -23,9 +23,12 @@ The proofs require no Mathlib, solver, saved search output or downloaded tables.
 | --- | --- |
 | `(cd lean && lean NoThreeInCube.lean)` | Just the 117 points |
 | `sh lean/check.sh` | Both bounds at nine |
+| `sh lean/check.sh large` | The 117 points and the upper bounds at ten and eleven |
 | `sh lean/check.sh all` | All theorems in the table |
 
-The script uses eight threads for the enumeration.
+The last two commands use eight threads for the enumeration. On an Apple M4 Pro,
+the combined ten and eleven computation took 14 minutes 55 seconds. Lean may
+print nothing during this step. The default command checks side nine separately.
 The script exits on the first failed command.
 
 ## What the kernel checks
@@ -58,11 +61,15 @@ coordinates run `python3 gen_lean.py`. A clean checkout should show no diff.
 4. [Layers.lean](Layers.lean) proves that an occupied integral midpoint in
    three equally spaced layers contradicts the original integer cross product.
    At nine, [Test9.lean](Test9.lean) checks that no ordered triple of full
-   layers survives.
-5. [UpperNine.lean](UpperNine.lean) combines the restrictions on the full heights
-   with the individual layer bounds. No theorem assumes symmetry of the chosen points.
+   layers survives. At ten and eleven, [Chains.lean](Chains.lean) checks
+   that no two surviving triples can share the final two layers of the first
+   and the initial two layers of the second, in order.
+5. [UpperNine.lean](UpperNine.lean) and [Counts.lean](Counts.lean) combine
+   these restrictions on the full heights with the individual layer bounds.
+   [UpperLarge.lean](UpperLarge.lean) supplies the finite checks for the two
+   larger cubes. No theorem assumes symmetry of the chosen points.
 
-The finite check in Test9 uses `native_decide`. Its result relies
+The finite checks in Test9 and Chains use `native_decide`. Their results rely
 on Lean's compiler and runtime. The corresponding `#print axioms` output
 includes `Lean.ofReduceBool` and `Lean.trustCompiler`. The kernel checks the
 proofs that connect these computations to the geometry.
