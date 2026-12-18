@@ -1,0 +1,235 @@
+# a(7): what we know, what we proved, and what failed
+
+Status on 18 December 2026, branch `attack-a7`. This sits between
+[HANDOFF.md](HANDOFF.md) (the full lab notebook, with every command) and a
+paper. Each result here points to its source and its section of the handoff.
+**Exhaustive** means a complete search that found nothing. **Estimate**
+and **sampling** mean evidence, not proof.
+
+## 1. The problem and the interval
+
+a(n) is the largest set of points in {0,…,n−1}³ with no three on a line,
+at any angle or spacing. Known exactly for n ≤ 6:
+1, 8, 16, 28, 40, 64 (see the [README](../README.md)).
+
+**74 ≤ a(7) ≤ 84.**
+
+* Lower bound: an explicit 74 ([witness](../witnesses/n7_74_c05_ord2_ls.txt)),
+  checked in Lean. Its only nontrivial symmetry is one reflection.
+* Upper bound: [planes.cpp](planes.cpp) excludes 85 by a layer search
+  (see [README](README.md)). It has internal cross-checks but no
+  independent reproduction yet.
+
+The working conjecture is a(7) = 74. Every search for a 75 by annealing,
+symmetric search or local search has topped out at 74.
+
+## 2. Basic structure of a 75
+
+Facts used everywhere below. All are elementary.
+
+* **Rows.** Each of the 3 × 49 axis-parallel lines holds at most 2 points.
+  In each direction 75 points need 26 + e full lines and 23 − 2e single lines,
+  where e counts empty lines in that direction.
+* **Planes.** A coordinate plane is a 7 × 7 board holding at most 14 points.
+  The seven parallel planes in a direction sum to 75, about 10.7 each.
+  Exact planar counts: 132 boards of size 14, 15,532 of 13, 471,860 of 12,
+  4,399,596 of 11, 16,533,504 of 10 and 29,554,396 of 9. There are
+  101,612,896 legal boards in all.
+* **Two parallel planes never conflict.** A line not inside a plane meets it
+  at most once, so collinear triples across planes need three distinct planes.
+  Consequently any two legal boards can sit in any two parallel planes.
+* **Secants.** Points p, q at heights a, b block the lattice points of
+  their line at every other height c. This is the only interaction between
+  different parallel planes. Consecutive heights extrapolate to every height,
+  and heights an even distance apart block their midpoint when the parities agree.
+* **Parity colours.** Consecutive lattice points on a line alternate between
+  two of the 8 parity classes. So every collinear triple lies in at most two
+  colour classes, and legality is a pairwise condition between colours.
+* **The centre.** For odd n the centre cell is the midpoint of every
+  centrally symmetric pair, and the central planes receive midpoints from
+  pairs of planes around them. This is the suspected reason that large
+  sets avoid the middle (section 4).
+
+## 3. Proven exclusions for 75
+
+### 3.1 No symmetric 75 (exhaustive)
+
+**Every legal 75 has trivial stabilizer under the 48 cube symmetries.**
+Every nonidentity symmetry has a power of order 2 or 3. That leaves six
+conjugacy classes.
+
+| Case | Symmetry | How it was excluded |
+|---|---|---|
+| 1 | point reflection in the centre | parity: odd size forces the centre, the midpoint of every pair |
+| 2 | half turn about a face axis | search, 42M nodes, 3 s |
+| 3 | reflection in a middle plane | search, 9.9G nodes, 1,167 s |
+| 4 | half turn about an edge axis | adaptive search over the axis positions, about 51 min |
+| 5 | reflection in a diagonal plane | search, 94G nodes, 873 s |
+| 6 | one-third turn about a body diagonal | search, 12G nodes, 217 s |
+
+Case 4 was the hard one. It was split by axis position, with pieces
+taking 921, 1,575, 543 and 37 s (10 threads). Source: [fast_slices.cpp](fast_slices.cpp)
+(`DENSE=1`), [test_dense.py](test_dense.py). Handoff: "Current work".
+
+### 3.2 Three full planes, one per axis (exhaustive)
+
+**No 75 has a 14-point plane perpendicular to each of the three axes.**
+That gave 18,086 consistent triples of full boards, 1,148 legal unions and
+717M nodes in 49 s. Consequently, **some direction has every plane ≤ 13.**
+Source: [orthogonal.cpp](orthogonal.cpp). Handoff: "Perpendicular planes at 75".
+
+### 3.3 Central planes (exhaustive)
+
+**In any 75, |x = 3| + |y = 3| + |z = 3| ≤ 38**, counting a point once for each
+plane it lies in. So some central plane has at most 12 points. The proof
+takes four runs covering all size triples of sum ≥ 39, with 5.4 billion nodes
+in total. Source: [heart.cpp](heart.cpp), [central_sizes.cpp](central_sizes.cpp).
+
+### 3.4 Under the ceiling 11 (every coordinate plane ≤ 11)
+
+This regime is very rigid. Each direction is short of 7 × 11 by exactly 2
+points: either one 9 and six 11s, or two 10s and five 11s. No saved 73 or 74
+lies in this regime.
+
+* **Central square (exhaustive).** Each central plane has at most 9 points
+  in its inner 5 × 5 square. That takes six runs, about 470 s.
+  Source: [inner.cpp](inner.cpp).
+* **Shared boundary holes (exhaustive).** Suppose x = 2 and x = 4 both have
+  11 points and both omit the same row y = u and column z = v, with u, v ∈ {0, 1}
+  up to symmetry. Then no 75 exists, whatever the size of x = 3 (9, 10 or 11).
+  All 9 cases are closed, the largest taking about 1 CPU-hour.
+  Source: [voids.cpp](voids.cpp) (with the line check `LINES=2`).
+* **Specific margins (exhaustive, narrow).** Three explicit combinations
+  of row and column totals on x = 1 and x = 3, with x = 2 of size 11,
+  cannot occur. Source: [bridge.cpp](bridge.cpp). Handoff: "Dropping margins".
+* **Plane constraints alone are not enough (construction).** For all 816
+  size profiles there are sets in which all 21 coordinate planes are legal.
+  Each breaks 29–62 oblique lines. Source: [profile_check.py](profile_check.py).
+
+### 3.5 Local results around the saved 74
+
+* A 75 must omit witness points in at least 5 of the 8 colour classes of
+  every copy of the saved 74 ([blocks.cpp](blocks.cpp), cross-checked by CP-SAT).
+* A fractional 75 that survived triple-level moment constraints was
+  excluded by whole-plane distributions ([TRIPLES.md](TRIPLES.md)).
+
+## 4. What large sets look like (data, not proof)
+
+From the 47 saved classes of 73 and 74, and the exact 4,898 sets of 40 at n = 5.
+
+* **Hollow.** The centre is empty in every saved 73 and 74, and in all 4,898
+  sets of 40. At n = 5 the three central axis lines are empty in 275 of 284
+  representatives, central planes hold 4–8 of 10 and the shell holds 33–40.
+  The saved 74 has 52 points on the boundary shell, 22 in the inner
+  5 × 5 × 5 and 3 in the inner 3 × 3 × 3. But forcing any single cell
+  other than the centre still allows 73, so there is no large cost per
+  inner point.
+* **Uneven profiles.** The 74's plane sizes are (12, 8, 10, 13, 10, 12, 9),
+  (12, 12, 8, 9, 11, 12, 10) and (10, 12, 11, 9, 8, 12, 12) in the three
+  directions. Every saved 73 and 74 has a 13-plane, so none lies in the
+  ceiling-11 regime.
+* **Balanced colours.** Colour classes are filled roughly in proportion to
+  their size, for example 13, 10, 10, 8, 9, 9, 9, 6 in the 74.
+* **Little symmetry.** The saved 74 has stabilizer order 2, and the best
+  known n = 8 set (94 points) has order 4. A 75 would have none (3.1).
+
+## 5. Methods that failed, and why
+
+Each line is a dead end with its reason, so nobody repeats it.
+
+* **General solvers.** CP-SAT, CaDiCaL and Glucose cannot even re-prove
+  a(5) = 40 within 4–5 minutes. Our custom search does it in 0.5–2 s.
+  Plain CP-SAT also fails to find a known kind of 72 in 150 s.
+* **LP and SDP relaxations.** Pair-level linear programs (n = 5: 6 of 6
+  fixed planes still allow 41), the PSD pair model (fractional 75 and 80),
+  and the triple level with squares (a fractional 75) are all too weak.
+  Whole-plane distributions excluded only one particular fractional 75.
+* **Bounds from regions, a proved obstruction.** Any bound built from maxima
+  of sub-regions R allows uniform density min max(R)/|R|. To get below 75,
+  some R needs density below 75/343 = 0.219. But 6 layers already allow
+  68/294 = 0.231, 4 layers 52/196, and the four layers x = 0, 2, 4, 6 plus
+  two others reach 80. This covers unions of parity colours, sub-cubes
+  and the shell–core split.
+* **Local filters on a few planes.** Two adjacent 11-planes prune nothing
+  (99.99% of second boards pass). Three perpendicular large planes leave
+  10¹²–10¹³ survivors. Behind a full face, the next two layers still hold
+  26–28 points of 28 ([face.cpp](face.cpp), exact, 7 s). Every bound on two
+  or three slices comes out loose. Contradictions appear only once most of
+  the cube is involved.
+* **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
+  overestimates near the maximum. Midpoint, direction and incidence counting
+  are all slack by large factors.
+* **Nogood learning across pairs.** Kills depend on full capacity tests over
+  both outer boards, and only the "no middle board fits" part is monotone,
+  which is rare (34,828 of 4.4 million). Reusable cores would require the
+  search to be rewritten.
+
+## 6. Cost of an exhaustive proof (estimates)
+
+Every 75 has a largest plane M (over all axes). We built searches for the case
+"largest plane = M" and estimated their size by Knuth's random-probe method.
+The estimator was checked at n = 5, where its node counts came within 5% of
+the exact totals.
+
+| Search order | M = 14 | M = 13 | M = 12 |
+|---|---:|---:|---:|
+| Largest plane, then second largest parallel ([maxplane.cpp](maxplane.cpp)) | 1.5·10⁵ CPU-years | 2.5·10⁷ | 2·10⁸ |
+| + pruning partial boards with exact capacities (`EXACT=1 PRUNE=1`) | 3.3·10³ | – | – |
+| Largest plane, then stack perpendicular to it ([perpplane.cpp](perpplane.cpp), `s…`, `PRUNE=1`) | **4·10²** | **7·10⁴** | – |
+
+The best order rotates the largest plane F upright and builds the cube in
+slices perpendicular to it. Every slice then starts with its points from F,
+the first slice must match F on their common line (about 1M choices instead
+of 29M), and secants through F block cells from the first step. With M = 14
+the cheapest piece (F at the central height) is about 5 CPU-years. The face
+positions dominate. All drivers pass the same n = 5 controls: no 41, and the
+40s found expand to exactly the 4,898 known sets.
+
+Where the time goes: almost all of it is spent with three or four slices fixed,
+on candidate slices that pass every test and then leave no legal next slice.
+Moving tests earlier, adding transverse line caps or reordering later slices
+gave nothing more.
+
+For scale: the ceiling-11 case is about 30 CPU-years with the earlier
+central-triple tools, and the full problem with naive layer search is
+about 10¹⁷ tests.
+
+## 7. Open questions and idea seeds
+
+Useful starting points for new ideas, roughly from most to least concrete.
+
+1. **Why do contradictions need the whole cube?** Every exclusion we found
+   needs nearly all planes. Is there a quantity that can be computed slice by
+   slice but only adds up to a contradiction globally, like a potential
+   function or a weighting of lines?
+2. **Odd-centre structure.** The centre is always empty, and the central
+   planes sum to at most 38. Can a sharper central bound (say ≤ 30) be proved,
+   and would it force the profile structure strongly enough to make the
+   remaining cases cheap?
+3. **The 12+ regime.** Every known 73 and 74 has a plane of 12 or 13. All of
+   our proofs except 3.1–3.3 live in the ceiling-11 world. What
+   structure does a 13-plane force on the perpendicular directions?
+4. **Pairwise colour structure.** Legality is pairwise across the 8 parity
+   classes. Is there a decomposition or a bound that uses this exactly,
+   for example an 8-part clique formulation with exact pair tables?
+5. **Projections.** The full search over 7 × 7 matrices of line counts in all
+   three directions is uniquely forced in every sample tried (816 of 816).
+   Could a search over projections, the matrices of line counts, be cheaper
+   than one over points?
+6. **Compute.** The best estimate for a full proof of the M = 14 case is
+   about 400 CPU-years. A further 30–100× speedup would make it a rented
+   weekend. Should we look for that factor or for a better split first?
+7. **Reproduce 84.** The upper bound itself still rests on one program.
+
+## Source index
+
+| File | Role |
+|---|---|
+| [fast_slices.cpp](fast_slices.cpp), [test_dense.py](test_dense.py) | symmetric 75 exclusion |
+| [orthogonal.cpp](orthogonal.cpp), [heart.cpp](heart.cpp), [central_sizes.cpp](central_sizes.cpp) | full planes and central planes |
+| [central.cpp](central.cpp) | shared engine: secants, capacities, completion |
+| [early_rows.cpp](early_rows.cpp), [inner.cpp](inner.cpp), [voids.cpp](voids.cpp) | ceiling-11 searches |
+| [margins.cpp](margins.cpp), [row_lift.cpp](row_lift.cpp), [two_views.cpp](two_views.cpp), [free_views.cpp](free_views.cpp), [bridge.cpp](bridge.cpp) | projections and margins |
+| [maxplane.cpp](maxplane.cpp), [perpplane.cpp](perpplane.cpp) | largest-plane split and cost estimates |
+| [face.cpp](face.cpp) | layers behind a full face (negative) |
+| [rectangles.cpp](rectangles.cpp) | fast exact n = 5 search (all 4,898 sets of 40) |
