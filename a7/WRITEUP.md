@@ -160,6 +160,12 @@ Each line is a dead end with its reason, so nobody repeats it.
   Distributions over each plane's legal boards, agreeing on shared z-lines,
   give 48 at n = 5 and the trivial 32 at n = 4. Planes that meet in one
   line carry only pairwise information.
+* **Colour-by-colour order.** Filling one parity class at a time, against
+  plane by plane with the same pruning, gives the same tree size within
+  error at n = 5 and n = 7 ([colours.cpp](colours.cpp)).
+* **Proven facts as pruning.** Feeding the central-plane sum (≤ 38) and the
+  three-full-planes exclusion into the stack search removed no node: the
+  capacity of the other planes is never tight before a set is nearly complete.
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.

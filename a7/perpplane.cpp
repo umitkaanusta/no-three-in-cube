@@ -26,6 +26,7 @@ struct Node {
     int J = 0;       // y index of P
     int ycap[N]{};
     int xcap[N]{};  // caps for x planes (M unless a second-plane rule applies)
+    int zcap = 0;   // cap for z planes (M, or 2N-1 under FULL3)
 };
 // Cells still allowed in open plane h; false if a fixed point there is already blocked.
 bool allowed(const Node &u, int h, Mask &free) {
@@ -37,6 +38,7 @@ bool allowed(const Node &u, int h, Mask &free) {
     EACH(p, u.s[h]) EACH(q, u.s[h] & (bit(p) - 1)) free &= ~line[p][q];
     return true;
 }
+atomic<long long> centralCuts{0};
 // Returns 3 if every test passes; fills free[] and cap[] for open planes.
 int test(const Node &u, Mask free[N], int cap[N]) {
     int left = -goal;
@@ -51,8 +53,18 @@ int test(const Node &u, Mask free[N], int cap[N]) {
         left -= c - cap[h];
         if (left < 0) return 0;
     }
+    // CENTRAL=k: the three central planes hold at most k points together.
+    static const int central = getenv("CENTRAL") ? atoi(getenv("CENTRAL")) : 0;
+    const int mid = N / 2;
+    int low = 0;
+    if (central) {
+        int others = 0;
+        for (int h = 0; h < N; h++) if (h != mid) others += cap[h];
+        low += max(goal - others, pop(u.s[mid]));
+    }
     for (int axis = 0; axis < 2; axis++) {
         Stack fixed{}, avail{};
+        int tcap[N];
         for (int h = 0; h < N; h++) {
             EACH(p, u.s[h]) {
                 int j = axis ? p % N : p / N, k = axis ? p / N : p % N;
@@ -64,15 +76,22 @@ int test(const Node &u, Mask free[N], int cap[N]) {
             }
         }
         int l = -goal;
-        for (int j = 0; j < N; j++) l += axis ? M : u.ycap[j];
+        for (int j = 0; j < N; j++) l += axis ? u.zcap : u.ycap[j];
         for (int j = 0; j < N; j++) {
-            int c = axis ? M : u.ycap[j];
+            int c = axis ? u.zcap : u.ycap[j];
             Mask f = avail[j];
             EACH(p, fixed[j]) EACH(q, fixed[j] & (bit(p) - 1)) f &= ~line[p][q];
-            l -= c - capacity(fixed[j], f, c, max(0, c - l));
+            tcap[j] = capacity(fixed[j], f, c, max(0, c - l));
+            l -= c - tcap[j];
             if (l < 0) return 1 + axis;
         }
+        if (central) {
+            int others = 0;
+            for (int j = 0; j < N; j++) if (j != mid) others += tcap[j];
+            low += max(goal - others, pop(fixed[mid]));
+        }
     }
+    if (central && low > central) { centralCuts++; return 0; }
     return 3;
 }
 // Like fill_rows from u.s[h], but with `depth` rows left check the partial
@@ -115,7 +134,7 @@ void partialS(const Node &u, const Mask freeAll[N], int h, int v, int depth, vec
                 Mask strip = d ? colm[j] : rowm[j];
                 int across = pop(any & strip) + pop(two & strip), within = 0;
                 for (int x = 0; x < N; x++) within += min(2, pop(avail[x] & strip));
-                t += min({d ? M : u.ycap[j], across, within});
+                t += min({d ? u.zcap : u.ycap[j], across, within});
             }
             if (t < goal) return false;
         }
@@ -227,6 +246,7 @@ bool start(Node &u, Mask A, int a, int j, Mask P) {
     for (int t = 0; t < N; t++) u.ycap[t] = t == j ? v : min(M, v - (t < j)), sum += u.ycap[t];
     if (sum < goal) return false;
     for (int t = 0; t < N; t++) u.xcap[t] = M;
+    u.zcap = M;
     u.s[a] = A;
     u.done = 1 << a;
     for (int x = 0; x < N; x++)
@@ -247,6 +267,10 @@ bool startStack(Node &u, Mask F, int J, int b, Mask B) {
         if (t != b) sum += u.xcap[t];
     }
     if (sum < goal) return false;
+    // FULL3=1: F is a full y plane; if B is a full x plane, no z plane is full
+    // (no 75 has full planes in all three directions).
+    static const bool full3 = getenv("FULL3") != nullptr;
+    u.zcap = full3 && M == 2 * N && v == 2 * N ? 2 * N - 1 : M;
     for (int x = 0; x < N; x++) u.s[x] = Mask((F >> (N * x)) & FULL) << (N * J);
     u.s[b] = B;
     u.done = 1 << b;
@@ -302,6 +326,7 @@ int main(int argc, char **argv) {
                 nodes += n;
             });
         for (auto &t : pool) t.join();
+        printf("central cuts %lld\n", centralCuts.load());
         printf("%sDONE goal %d M %d a %d: %zu roots, %lld nodes, %lld hits, %.2fs\n", stack ? "STACK " : "", goal, M, a, roots.size(),
                nodes.load(), hits.load(), secs());
         return 0;
@@ -356,6 +381,7 @@ int main(int argc, char **argv) {
         printf(", time by depth");
         for (int d = 2; d <= N + 1; d++) printf(" %d:%.2g", d, depthT[d] / probes);
         printf(", %.1fs\n", secs());
+        printf("central cuts %lld\n", centralCuts.load());
         printf("two-plane nodes: parallel %lld, y planes %lld, z planes %lld, pass %lld (no children %lld)\n", why3[0].load(), why3[1].load(), why3[2].load(), why3[3].load(), why3[4].load());
         return 0;
     }

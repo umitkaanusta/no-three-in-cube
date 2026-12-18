@@ -1780,6 +1780,56 @@ information, the same thing that left the two- and three-slice bounds
 loose. Scripts: build/a7/vplane/common.py and vlp.py (scratch venv with
 highspy, `vlp.py n`).
 
+## Colour-by-colour order (estimates, negative)
+
+Every line alternates between two parity colours, so constraints between
+colours are pairwise. [colours.cpp](colours.cpp) is a cell-by-cell search
+(include or exclude) with secant blocking and the best axis-line bound over
+the three directions. Only the cell order changes: the 8 colour classes in
+turn (`c`), or planes z-major (`p`).
+
+* Controls: both orders give 2 sets of 16 and none of 17 at n = 3, and 14
+  of 28 and none of 29 at n = 4. Knuth estimates at n = 4 match the exact
+  node counts within 3% (1.35M against 1.38M, 1.29M against 1.31M).
+* Estimates with 300,000 probes (seed 7):
+
+| | colour order | plane order |
+|---|---:|---:|
+| n = 5, target 41 | 2.1·10¹² ± 0.5·10¹² nodes | 2.2·10¹² ± 0.1·10¹² |
+| n = 7, target 75 | 2.7·10²⁵ ± 2.1·10²⁵ | 4.6·10²⁵ ± 1.9·10²⁵ |
+
+The orders agree within error. Smaller samples (20,000 probes) had
+suggested a 2–6× edge for colours, which came from the heavy tail. Without
+board catalogues, a search one cell at a time is about 10⁶× slower than
+rectangles.cpp at n = 5 (days against 0.5 s). The exhaustive n = 5 runs were
+stopped after 10 minutes. Build: `clang++ -std=c++17 -O3 -DN=7 a7/colours.cpp
+-o build/a7/colours/c7`, then `c7 c estimate 75 300000 7`.
+
+## Proven facts inside the stack search (estimates, negative)
+
+`perpplane.cpp` now has two options, both off by default:
+* `CENTRAL=k`: in each direction the central plane must hold at least the
+  goal minus the capacities of the other six planes (and at least its fixed
+  points). The search prunes if these three lower bounds sum to more than k.
+  Use k = 38 at side seven (section "Central planes").
+* `FULL3=1`: when F (a full y plane) and B (the largest x plane) are both
+  full, every z plane is capped at 13.
+
+Side-five controls (sexhaust 40, M = 8, 9, 10, J = 0, 1, 2): the baseline
+gives 269 lines, the same as before the change (identical sorted output to
+the old source at M = 9, 10). CENTRAL=20 keeps exactly the 148 lines whose
+central sum is ≤ 20. FULL3=1 keeps exactly the 257 without full x, y and z
+planes. Both together keep exactly the expected 136. With both options, 41
+gives zero hits in all six cases.
+
+Side seven, `PRUNE=1 CENTRAL=38 FULL3=1 r7 sestimate 75 M J 2000 7 10`:
+central cuts 0 in all eight cases (M = 13, 14; J = 0–3), and the node
+estimates equal the baseline (3.64e14, 9.81e14, 1.21e13, 8.27e12 for
+M = 14). The six non-central planes in each direction always have capacity
+well above 75 at the levels the search reaches, so neither the central plane
+nor a z cap of 13 is ever forced. Both facts bind only near complete sets.
+Log: build/a7/mp/val/est7.log. Source before: build/a7/mp/perpplane.before-central.cpp.
+
 ## Earlier work: the fractional 75
 
 [TRIPLES](TRIPLES.md) describes a fractional 75, now excluded (see the last
