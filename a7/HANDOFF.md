@@ -2524,3 +2524,51 @@ relations incrementally. Compare with the identical support search
 deferring signs until the leaf. Check complete orientation lists
 against direct enumeration at small sides. Benchmark on wrong branches
 as well as witness prefixes before attempting any enumeration of cores.
+
+## Fold search with signed orientation propagation (exact controls, pruned)
+
+Sources: [fold_search.cpp](fold_search.cpp), [test_fold.py](test_fold.py).
+Each two-cell orbit of an involution g is empty, double or singleton;
+a singleton has one bit (canonical endpoint a<b, bit 0 selects a). On a
+line with k core points and m singleton sites, legality of S and gS is
+exactly k + sel <= 2 and k + (m - sel) <= 2 (XOR, NAE and two-of-four
+are special cases; both cells of one orbit on a line are handled).
+Rollback signed union-find, complete line-local deduction (units and
+pairwise relations over <= 4 roots), flip broken on the first singleton.
+EAGER=0 is the identical search with only m <= 2(2-k) inside the tree.
+
+    clang++ -O3 -std=c++17 -mcpu=native a7/fold_search.cpp -o build/a7/fold/fold
+    TIES=3 python3 -m a7.test_fold orient   # build/a7/fold/orient.log
+    TIES=3 python3 -m a7.test_fold full     # build/a7/fold/full.log
+
+**Validation (exact).** Orientation lists equal direct enumeration on
+716 instances, both modes, half with wrong supports: n=3 149, n=4 211,
+n=5 298, n=7 58 (saved 74). Full mode (cores enumerated too) recovers
+exactly the 2 sets of 16 and 14 sets of 28 and no 17 or 29, for all
+five involution classes. Exact-core support search recovers exactly the
+known sets with that core and nothing one larger for every (set
+representative, involution) at n=3 (10 runs) and n=4 (36 runs). The n=5
+support validation and the n=7 bounded pilots were stopped before
+finishing; no n=5 or n=7 claim.
+
+**Exact-core support search, n=4 (all 36 runs, targets 28 and 29):**
+eager 11,231,200 nodes in 46.8 s, deferred 11,293,947 in 50.2 s. With
+the core fixed, propagation removes 0.6% of nodes.
+
+**Benchmark (exact, n=4, target 28 / 29), nodes and seconds:**
+
+| class | eager 28 | deferred 28 | eager 29 | deferred 29 |
+|---|---|---|---|---|
+| plane | 6.9M, 8.2 s | 16.4M, 5.7 s | 1.19M, 1.18 s | 2.81M, 0.71 s |
+| face-turn | 19.3M, 12.6 s | 111M, 13.3 s | 3.52M, 2.07 s | 22.5M, 2.05 s |
+| diag-plane | 19.1M, 3.65 s | 39.9M, 2.42 s | 3.34M, 0.62 s | 7.04M, 0.43 s |
+| edge-turn | 90.3M, 42.5 s | 250M, 22.9 s | 14.8M, 6.35 s | 44.2M, 3.56 s |
+| point | 156M, 63.2 s | 440M, 42.9 s | 30.3M, 11.2 s | 96.4M, 7.92 s |
+
+Node ratio 2.1–6.4x, wall time 1.0–2x **slower** for eager. Gate (10x
+nodes and 3x wall) **fails**. In both modes nearly every leaf whose
+support reaches the target has no legal orientation (n=3 x-reflection
+deferred: 6 of 7 leaves; n=4 x-reflection eager: 64,339 of 64,342), so propagation
+alone does not decide the orientations either. Direction pruned by the
+user on 18 Dec 2026. Suggested pivot: force properties of the occupied
+pairs before searching them.
