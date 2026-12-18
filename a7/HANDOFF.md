@@ -5,7 +5,120 @@ Work on `attack-a7`. The goal is an exact value. The current interval is
 one C++ search with internal cross-checks. See [README](README.md) for
 the case split. Independent reproduction of the upper bound is outstanding.
 
+See [perpendicular planes](#perpendicular-planes-at-75) for unrestricted
+constraints on a 75. The symmetry result below is independent of them.
+
 ## Current work: can a 75 have symmetry?
+
+**Settled by exhaustive computation on 2026-12-18.** Every legal
+75-point set in the 7×7×7 grid has trivial stabilizer under the 48
+cube symmetries. Any such set would have 48 distinct images. Existence
+of an asymmetric 75 remains open, so the interval for a(7) stays 74–84.
+
+The cube group consists of signed coordinate permutations about the
+centre. Every nonidentity element has a power of order 2 or 3.
+`test_dense.py` checks all 47 elements against the six representatives
+in the historical table below. Their conjugacy classes have sizes 1, 3,
+3, 6, 6 and 8. An invariant set is invariant under every power, and a
+change of coordinates takes conjugate symmetries to the same case.
+In case 1 odd size forces the centre, which is the midpoint of
+every other pair. The complete logs for cases 2, 3, 5 and 6 all
+end with zero sets. The four complete case 4 searches cover every
+possible position of the fixed point.
+
+| AXIS | t | Sets | Nodes | Seconds |
+| ---: | --- | ---: | ---: | ---: |
+| 0 | 0, 6 | 0 | 111,146,264,194 | 921.29 |
+| 1 | 1, 5 | 0 | 306,289,008,177 | 1,575.20 |
+| 2 | 2, 4 | 0 | 24,327,678,863 | 543.48 |
+| 3 | 3 | 0 | 1,147,767,055 | 37.41 |
+
+The new AXIS=0 run used all 4,938 first-board jobs, every eligible
+second board, ten threads and no control file. The process exited
+successfully after joining all workers. The local log is
+`build/a7/edgepilot/dense-full.log`. Run these commands from the repository root.
+
+    mkdir -p build/a7/edgepilot
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/fast_slices.cpp -o build/a7/edgepilot/fast_slices
+    unset SAMPLE STRIDE
+    DENSE=1 AXIS=0 build/a7/edgepilot/fast_slices 7 4 75 10 print
+    # AXIS n 7 type 4 target 75: 0 sets, 111146264194 nodes, 921.29 s
+
+The other rows use the earlier full runs under “Case 4 by axis
+position”. Earlier descriptions of an open endpoint below are historical.
+
+### Adaptive search for the last two axis endpoints
+
+For the edge half turn, the fixed points (3,t,t) are collinear, so
+at most two can be present. All other points come in pairs. A set of
+75 therefore has exactly one fixed point. Simultaneous reversal of y
+and z exchanges the endpoints and commutes with the half turn. It
+suffices to test (3,0,0). No bounds from the two-plane search are
+needed.
+
+With `DENSE=1`, case 4 still begins with the widest open slice A.
+Reversal of x fixes the axis and preserves every slice, so we may
+keep the smaller orientation of A. The next slice B is a fullest
+remaining slice **within** heights |y+z−6| ≤ 3, also including the
+widest remaining slice in the candidate pool. Every completion has
+a unique B after breaking ties by smaller height. If B has v points,
+earlier heights in the pool have at most v−2 and later ones at most v.
+This uses the fact that all open slices have even size. Slices outside
+the pool keep their old bounds.
+
+After B, a slice's cap is the smaller of its inherited bound and the
+largest board fitting the current bans. The sum of caps minus the
+remaining target is the slack. A negative slack rules out completion.
+For any open slice with positive cap h, try every fitting board of size
+h. All other completions have at most h−2 there. This second branch
+costs two units of slack and leaves the slice open, so we can choose
+another slice first. When all caps are zero only empty boards remain.
+Each step closes a slice or decreases a cap. The score used to choose
+the slice affects only the order. This partition also works if there
+is no fitting board of exactly the capped size.
+
+#### Checks
+
+Run from the repository root in a clean build directory with `SAMPLE`,
+`STRIDE` and `AXIS` unset. The local run used a separate directory
+under `build/a7/edgepilot` to preserve older binaries.
+
+    mkdir -p build/a7
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/fast_slices.cpp -o build/a7/fast_slices
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/backbone.cpp -o build/a7/backbone
+    DENSE=1 python3 -m a7.test_slices build/a7/fast_slices 4 5
+    python3 -m a7.test_slices build/a7/backbone 4
+    LEARN=1 python3 -m a7.test_slices build/a7/backbone 4
+    DENSE=1 python3 -m a7.test_backbone
+    python3 -m a7.test_dense build/a7/fast_slices
+
+The small-grid counts passed. The endpoint comparisons matched all
+292, 330, 48 and 9,928 sets. The axis splits from the endpoints inward
+were (330,0), (82,0) and (48,0,0) at (n,k) = (3,11), (3,13) and (5,39).
+At (5,35) the two endpoints gave 528,394 sets. The side-seven controls
+recovered four copies each of the known 73 and rotated 74 in 211 nodes
+(0.16 s) and 94 nodes (1.92 s). Backbone recovered the 73 in 24 nodes
+(1.06 s), or 20 nodes (1.07 s) with learning. These are restricted
+positive controls. A separate unrestricted repeat for the centre gave
+the same exclusion as before.
+
+    DENSE=1 AXIS=3 build/a7/edgepilot/fast_slices 7 4 75 4 print  # 0 sets, 136,564,404 nodes, 3.84 s
+
+#### Endpoint timing samples only
+
+    DENSE=1 AXIS=0 STRIDE=1024 build/a7/edgepilot/fast_slices 7 4 75 10 print  # 110,250,129 nodes, 1.12 s
+    DENSE=1 AXIS=0 STRIDE=128  build/a7/edgepilot/fast_slices 7 4 75 10 print  # 868,956,985 nodes, 7.62 s
+    DENSE=1 AXIS=0 STRIDE=32   build/a7/edgepilot/fast_slices 7 4 75 10 print  # 3,478,602,219 nodes, 27.68 s
+
+The last sample projected about 15 minutes, compared with the earlier
+5.6-hour estimate. The second-board partition changed, so these samples
+and the earlier ones cover different branches. In separate scratch tests
+at stride 16,384 the y/z shortage check alone cut 235,802,907 visits
+(1.18 s) to 234,797,632 (1.33 s). Adding forced orbit checks and the
+earlier two-plane exclusions gave 205,445,483 visits (1.13 s). None
+of these scratch filters are in the adaptive solver.
+
+### Earlier symmetry notes before the endpoint run
 
 Show that no legal 75 is invariant under a nontrivial symmetry of the cube.
 This would not prove a(7) = 74, because a 75 without symmetry would remain
@@ -58,7 +171,8 @@ Checks so far:
   cases 2-5, for every size from 10 (n = 3) or 23 (n = 4) to the maximum.
 * For n = 5 it finds 2, 0, 60 and 54 sets of 40 in cases 2, 3, 4 and 5, and
   no set of 41. The fast solver reproduces cases 4 and 5 using the same
-  catalogue. Independent confirmation at n = 5 is outstanding.
+  catalogue. The unrestricted rectangle pilot below independently
+  reproduces all four fixed-set counts.
 * For n = 7, `third` finds exactly the 34 sets of 72 that sampling found.
 
 ### Review of slices.cpp
@@ -307,6 +421,252 @@ without LEARN=1 saved many nodes but only a little wall time.
 | 9–12 | 195,729,485 nodes, 3.92 s | 105,605,620 nodes, 3.53 s |
 | 6–8 | 647,152,951 nodes, 12.73 s | 368,793,609 nodes, 11.93 s |
 
+### Row-unit endpoint search (endpoint.cpp)
+
+A different exact search for case 4, any fixed-point position t. With
+F = (m,t,t), the half turn maps the x-parallel row (y,z) onto (z,y) and
+reverses x. The 21 row pairs with y < z are units holding 0, 1 or 2
+points (each doubled by the symmetry). The 6 diagonal rows (y,y), y != t,
+hold at most one mirror pair. Row (t,t) holds only F. Hence the size is
+1 + 2 * (units used), and for 75 the total shortfall from 48 full units
+is exactly 11. The search branches on the unit with fewest open cells and
+prunes on the shortfall forced by blocked cells, plus the shortage of the
+y-parallel lines (exactly 98 - k in total).
+
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/endpoint.cpp -o build/a7/endpoint
+    THREADS=10 CUT=6 build/a7/endpoint 7 0 75 print   # n t k
+
+Checks: an independent orbit brute force at n = 3 matches every count for
+k = 9, 11, 13 and t = 0, 1, 2 (for example 220, 165, 41 at t = 0). At n = 5
+the counts for k = 35-41 match fast_slices with AXIS=t exactly, allowing
+for AXIS counting both endpoints (264,197 x 2 = 528,394 at k = 35, t = 0;
+24 x 2 = 48 at k = 39; 0 at 41). It is sound but slow at n = 7: with CUT=6
+no 1% of the 711 (t = 3) or 965 (t = 0) jobs finished in 150 s, so it is
+slower than fast_slices, which closed t = 3 in 37 s. Do not use it for the
+exclusion as it stands. Lines through F are no help: F lies on an edge, so
+they are rays, and 269 rays are available for 74 points.
+
+**Open task:** the endpoint AXIS=0. The existing validated route is
+`AXIS=0 build/a7/fast_slices 7 4 75 10 print`, estimated at 5.6 hours on
+ten threads from a stride sample. Untried speedups: the y/z line shortage
+budget across slices (each direction is short by exactly 23 points), and
+restricting fast_slices to the part not already excluded by backbone
+(d, m <= 5 and d + m <= 8).
+
+**Update (2026-12-18).** The adaptive search at the top of this file
+closed AXIS=0 without either restriction. Only the unrestricted
+existence question remains for 75.
+
+## Unrestricted rectangle pilot
+
+A full row holds two points. Two parallel planes sharing two full row
+indices give a rectangle in the projection along the rows. Its four
+corners represent eight points. Full columns give a second direction.
+The following computations allow asymmetric sets throughout.
+
+    mkdir -p build/a7
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/rectangles.cpp -o build/a7/rectangles
+    python3 -m a7.test_rectangles
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/rectangle_pairs.cpp -o build/a7/rectangle_pairs
+    build/a7/rectangle_pairs
+
+### Side five
+
+The two largest x planes in a 41 have sizes at least 9 and 8 since no
+plane exceeds 10. Hence they have at least 4 and 3 full rows and likewise
+columns. Among five indices there are at least two shared in each direction.
+This is automatic from the sizes. The solver asserts the rectangle
+property on every starting pair. It does not take credit for eliminating
+any pairs this way.
+
+The solver tries the two largest planes A,B, resolving ties by lower
+height. By reversing x if necessary the first maximum is at height 0,
+1 or 2. Within the plane, a square symmetry puts A in minimum mask
+order. These transformations apply to the whole set. Try every legal
+B and cap each remaining plane using both tie rules. The first two
+modes need no comparison with the other axes. In mode 2 rotate a
+globally fullest plane to be perpendicular to x first. This allows
+capping every transverse plane by the size of A.
+
+Each pair of selected points at distinct heights forbids its integral
+secant intersections on every other plane. Triples at one height are
+already checked in the planar catalogue. The subset maximum table gives
+the exact largest legal board in each unblocked mask. For transverse
+planes use the already chosen cells plus all unblocked cells in the
+open layers. Ignoring the requirement to include the chosen cells gives
+a safe upper bound. Drop a branch if any axis falls short. Otherwise
+enumerate all boards large enough for the other planes still to supply
+the balance. Two bitset lookups test the two halves of the forbidden
+mask. The leading size and orientation reductions may retain duplicates
+up to the cube group.
+
+    build/a7/rectangles 41 10 1 2    # target threads stride mode
+
+Only stride 1 is exhaustive. All three modes covered 3,850,560 starting
+pairs each, with no 41. Any larger legal set would contain a 41.
+
+| Mode | Nodes | Example wall time |
+| --- | ---: | ---: |
+| 0, x bounds only | 321,971,080 | 0.58 s |
+| 1, all axes | 275,819,907 | 0.50 s |
+| 2, all axes and global maximum | 266,513,082 | 0.51 s |
+
+For 40 the test first recovers results/n5.txt after orientation. Then
+it runs without any witness in all three modes. Expanding the outputs
+by all 48 cube symmetries gives the same **4,898 sets in 119 classes**
+in each mode. Of these, 87 classes have trivial stabilizer (48 images),
+29 have 24 images, two have 12 images and one has two images. The
+independent Python checker verifies one representative per class.
+Counting the sets fixed by the four involutions gives 2, 0, 60, 54,
+in agreement with the earlier symmetric searches.
+
+### What transfers to seven
+
+In any direction of a hypothetical 75 there are two parallel planes
+of size at least 11 sharing two full rows AND two full columns.
+If the maximum is at least 12 then the runner-up has at least 11
+since the maximum is at most 14. They share at least 5+4−7=2
+full indices in each direction.
+
+Otherwise at least five planes have 11 points (four would allow only
+74). Choose five of these. For each plane take the indices of its
+non-full rows and pad this set to three indices arbitrarily. Connect
+two planes when their triples are disjoint. This graph is bipartite.
+A triangle would require nine indices, and around a five-cycle each
+index occurs at most twice, allowing only 14 of the required 15
+occurrences. These are all possible odd cycles on five vertices.
+Repeat with columns. Two planes agree on both bipartition colors by
+pigeonhole. Their padded row triples intersect, so their union has at
+most five elements, leaving at least two rows full in both planes.
+The same holds for columns. The result promises some pair, so one
+cannot impose it on a preselected tie-break pair of 11s.
+
+The exact side-seven catalogue contains 4,399,596 boards of size 11.
+Counting ordered pairs by masks of full rows and columns leaves
+18,155,307,405,804 out of 19,356,444,963,216 pairs at two specified
+heights. This tests only the shared rectangle condition. These counts
+are not counts of extendible pairs. Direct pair enumeration looks
+expensive. A next test is to group boards by their intersections
+with perpendicular planes and require support from all three axes
+before enumerating individual board pairs.
+
+### Perpendicular plane support pilot for 75 (sampling only)
+
+Assume all coordinate planes hold at most 11. In each direction the
+seven deficits from 11 sum to two, so five or more heights have size
+11. Every five-element subset of 0 through 6 contains a three-term
+arithmetic progression. This small check also gives a cover by just
+012, 123 and 036 up to reversal. Here 012 means heights 0,1,2.
+
+    from itertools import combinations
+    triples = [{0,1,2}, {1,2,3}, {0,3,6}]
+    cover = triples + [{6-i for i in t} for t in triples]
+    assert all(any(t <= set(p) for t in cover) for p in combinations(range(7), 5))
+
+This is a separate choice of starting planes. Do not assume that
+the equally spaced planes also satisfy the rectangle tie condition.
+
+    clang++ -std=c++17 -O3 -mcpu=native -pthread a7/support.cpp -o build/a7/support
+    build/a7/support 1000 17
+
+The pilot samples 1,000 ordered pairs of 11-point boards with replacement
+for the outer two heights. For each it enumerates all legal 11-point
+middle boards avoiding the cross-plane secants. The same outer pairs
+and middle boards work at all six spacings up to translation and scaling.
+The tests on the other four heights change with the placement.
+
+1. Group perpendicular planes by the exact three row masks forced by
+   the selected boards. Cache the maximum size of a legal completion
+   with those rows, capped at 11. Sum the seven maxima in each direction.
+2. Recompute these maxima accounting for cells forbidden by *all* secants
+   between the three selected boards, including secants not contained
+   in the perpendicular plane.
+3. Check capacities on the four remaining parallel planes as well.
+
+A sum below 75 rejects the triple. It suffices to search down to 9
+points per plane since any lower capacity already violates the budget.
+All 27 placements from results/n7.txt passed a control using its actual
+target 74 with cap 13. The pilot does not require symmetry.
+
+| Heights | Middle boards | After row groups | After all secants | After parallel check | Outer pairs left | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 012 | 4,194,692 | 4,123,007 | 227,378 | 191,124 | 678 | 5.51 |
+| 123 | 4,194,692 | 4,061,652 | 5,135 | 3,236 | 177 | 4.10 |
+| 234 | 4,194,692 | 3,649,525 | 41 | 30 | 7 | 3.13 |
+| 024 | 4,194,692 | 4,119,397 | 3,472 | 2,600 | 162 | 4.47 |
+| 135 | 4,194,692 | 4,061,334 | 169,208 | 154,211 | 731 | 5.62 |
+| 036 | 4,194,692 | 3,974,792 | 532,650 | 532,532 | 856 | 6.74 |
+
+The counts apply to sampled board triples, not completed cubes. The
+intersection signatures alone did little. The big reduction came from
+outside secants at heights 234. Even there, 1,000 outer pairs is a tiny
+sample of over 19 trillion. No new exclusion follows.
+
+Next experiment: always anchor at 234, allowing the middle three sizes
+to sum to 31, 32 or 33. This covers every profile under the ceiling 11.
+Measure both survival and the cost of the much larger size-9 and size-10
+catalogues. Compare to the 012 and 036 cases per profile. In particular,
+profile (11,11,10,11,11,10,11) has only 036 at size 11 throughout.
+Test partial middle boards before enumerating all completions if the
+extra catalogue sizes dominate. The separate case with a plane of 12
+or more remains open.
+
+### Negative pilots for the unrestricted 75 (sampling only)
+
+Sources are local in build/a7/pilots. None of these is an exclusion.
+
+* `central.cpp` (any size profile, three equally spaced planes) is sound:
+  `python3 -m a7.test_central` matched the exact n = 5 sets in the cases it
+  finished. As an exhaustive method it needs about 10^17 tests at n = 7,
+  because the test on the two outer planes alone removes only about 1%.
+* Two adjacent 11-point planes alone prune almost nothing: for a sampled
+  first board, 99.99% of all 4.4 million second boards pass the exact
+  capacity test on the other five planes; 2,000 of 2,000 sampled pairs also
+  pass the perpendicular-plane test (adj.cpp, adj2.cpp).
+* Three mutually perpendicular planes of 12-14 points that agree on their
+  common lines: all sampled pairs pass, and 7-100% of compatible third
+  planes pass, about 10^12-10^13 survivors per height triple (cross.cpp).
+  There are 471,860 / 15,532 / 132 boards of size 12 / 13 / 14.
+* No saved 73 or 74 has every coordinate plane at most 11.
+* Pair-level linear relaxation (x_i, y_ij; line, emptiness and total
+  constraints, lazily separated; rlt.py, slim.py): it allows 30 at n = 4
+  (true 28) and fixing one plane excluded 29 in 24 of 24 samples, but at
+  n = 5 it allows 41 even with a 9-point plane fixed (6 of 6 samples).
+  Dead, and too slow at n = 7 anyway.
+* Wang-Landau counting of legal sets by size (wl.cpp) reproduces n = 5:
+  about 5,100 sets of 40 against the exact 4,898, in one minute. A smooth
+  extrapolation of the extension counts predicts about 30 sets of 41 where
+  there are none, so it overestimates near the maximum. At n = 7 the walk
+  reached only 70-71 in three minutes; converged counts up to 74 would take
+  hours and still give evidence, not proof.
+* Plain CP-SAT with a cap on every coordinate plane (build/a7/pilots/ceil.py:
+  one constraint per line, plane sizes as bounded sums, larger outer plane
+  first on each axis; OR-Tools 9.15, 6 workers). n = 5, 40 points, cap 8:
+  found a set with every plane 8 in 1.1 s. n = 5, 41 points, cap 10 (no
+  restriction): UNKNOWN after 300 s, so it cannot even reprove a(5) = 40.
+  n = 7, 72 points, cap 11: UNKNOWN after 150 s, although saved 72s with all
+  planes ≤ 11 exist (build/a7/run8-712.txt). Not a route to the ceiling-11 case.
+* Plain CDCL (PySAT 1.9: CaDiCaL 1.9.5 and Glucose 4; one clause per collinear
+  triple, sequential counter or totalizer for the total; build/a7/pilots/satpilot.py)
+  is no better: n = 4, 29 UNSAT in 0.1 s; n = 5, 40 SAT in 15 s; n = 5, 41
+  UNKNOWN after 240 s in all three variants. For comparison, rectangles.cpp
+  excludes 41 in 0.5 s. General solvers lose to the custom searches here.
+* Exact side-five pattern (all 4,898 sets of 40, via `PRINT_ALL=1
+  build/a7/rectangles 40 10 1 2`): the centre is never used, all three central
+  axis lines are empty in 275 of the 284 listed sets, the central planes hold
+  4–8 of a possible 10, and the shell holds 33–40 of the 40. Every saved 73
+  and 74 at side seven also leaves the centre empty.
+* Local bounds cannot reach 74. Any bound built from maxima of sub-regions
+  fails, because the four layers x = 0, 2, 4, 6 alone hold at least 52
+  (annealing, after scaling x by two) and any two of the other three hold
+  28 (two legal 14-point boards never form a line with each other). That
+  is 80 > 74. This includes unions of parity colours: both parts are unions
+  of four colours. More generally, a linear program whose constraints say
+  |S ∩ R| ≤ max(R) for chosen regions R allows density min max(R)/|R| in
+  every cell. Its value is at least 343 times that. To go below 75 some R
+  needs density under 75/343 = 0.219, but six consecutive layers already
+  allow 68/294 = 0.231. Only regions that are almost the whole cube could help.
+
 ## A possible split for the unrestricted 75
 
 No symmetry is assumed. For each direction let e count the empty
@@ -335,6 +695,869 @@ test, conditioning whole boards on the same occupied cross would impose
 extra consistency. Agreement just on the distribution of a shared row
 already follows from shared first and second moments since a row holds
 at most two points.
+
+### When crosses must meet (exact)
+
+Join two points if they share an axis-parallel row, at any distance.
+Write E for the total empty rows in all three directions, n_i for the
+number of points of degree i, and R = n_3 for the number of cross roots.
+For 75 points the graph has M = 78 + E edges. The degree sum gives
+
+    R = 6 + 2E + n_1 + 2 n_0.
+
+Let A count edges joining two roots and B count edges with no root.
+Counting edge ends at roots gives 3R = M + A − B. Thus
+
+    A = 5E − 60 + 3 n_1 + 6 n_0 + B.
+
+At E ≥ 13 at least five pairs of roots share rows. At E = 12, avoiding
+such a pair requires exactly 30 roots, 45 degree-two points, and every
+edge between those two groups. Each direction must then have exactly
+30 full rows and four empty ones.
+
+Even when the roots do not share a row, two crosses can share an arm
+point. Let S count nonroots with two root neighbours. The nonroots
+receive 3R − 2A edges from roots and can take at most one each, plus
+one extra per shared point. Hence 2A + S ≥ 4R + n_0 − 75. At E ≥ 7
+some crosses must meet. If **all** crosses are disjoint then E ≤ 6.
+Taking the direction with most empty rows as the normal leaves at most
+four empty rows in the other two directions together. At least three
+of the seven parallel planes then have every in-plane row and column
+occupied. These are necessary conditions only.
+
+There are **84,537** shapes of a marked linked pair, up to the cube
+group. Order the roots temporarily and fix the direction joining them.
+The joining coordinate has 21 types up to reversal. Each transverse
+coordinate has 7×6×6/2 = 126 types (shared root coordinate, then the two
+arm coordinates, modulo reversal). Take an unordered pair of transverse
+types, then identify simultaneous root swaps. The test below enumerates
+this quotient. Every shape is legal by itself since the two parallel
+planes each contain just three noncollinear points.
+
+### Cross compatibility pilot (sampling only)
+
+`cross_links.cpp` includes `central.cpp`. Assume the ceiling 11 and
+start with three consecutive 11-point planes. Sample ordered outer
+pairs, enumerate all middle boards, apply the independent capacity
+checks, then keep up to 1,000 survivors by reservoir sampling. This
+does not cover all size profiles. The pilot tests consistency of the
+cross arms without assuming they all have partners.
+
+Each plane has a list of possible boards. After deletion, the largest
+sizes in each direction must still sum to at least 75. Drop boards too
+small to reach that total even with the other six maxima. Iterate each
+level to stability. A real completion witnesses every required match.
+
+0. Match y and z boards on the entire x row they share.
+1. Add the remaining x planes and match rows in all directions.
+2. At each occupied cell require the other two planes to agree on
+   the third line through the cell while matching the first plane.
+3. On each full row require one choice of the second plane to work
+   at both ends at once.
+4. Require that same choice to work at all seven positions, even
+   where the shared row is empty at that position.
+
+Run from the repository root with the earlier fast_slices and rectangles
+test binaries available. The optional run files are local examples.
+
+    mkdir -p build/a7/links
+    for n in 3 5 7; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/cross_links.cpp -o build/a7/links/link$n
+    done
+    python3 -m a7.test_cross_links
+    python3 -m a7.test_cross_links build/a7/run*-7*.txt
+    DIRECT=1 build/a7/links/link7 2 3000 1000 46
+    DIRECT=1 build/a7/links/link7 1 1000 1000 46
+    DIRECT=1 build/a7/links/link7 0 1000 1000 46
+
+The controls use the witness plane sizes and check retention of every
+witness board in all three orientations. All 246, 852 and 3 placements
+passed at n = 3, 5 and 7 respectively. The side-five inputs expand to
+the known 4,898 sets. The known 74 has E = 13, R = 37 and A = 37.
+Among 15 distinct local classes of 73 the ranges were 6–24, 30–52 and
+24–63. The existing test_slices, test_backbone and test_dense passed.
+
+| Heights | Triples | Independent | Pilot | Unknown | L0 | L1 | L2 | L3 | L4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 234 | 12,406,593 | 56 | 56 | 0 | 1 | 1 | 1 | 1 | 0 |
+| 123 | 4,194,974 | 4,113 | 1,000 | 1 | 66 | 14 | 13 | 13 | 1 |
+| 012 | 4,194,974 | 170,609 | 1,000 | 21 | 125 | 50 | 42 | 42 | 1 |
+
+Unknown means the trial exceeded 500,000 stored board entries. Those
+trials are omitted from the level counts and included in the independent
+direct completion comparison. Timings below separate anchor generation
+from the two alternatives for the same pilot triples.
+
+| Heights | Anchor seconds | Board entries generated | Filter seconds | Direct nodes | Direct seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 234 | 11.669 | 32,805 | 0.013 | 31,780 | 0.019 |
+| 123 | 3.425 | 4,503,615 | 1.613 | 239,780 | 0.136 |
+| 012 | 5.235 | 24,396,540 | 7.244 | 729,798 | 0.190 |
+
+Direct completion found zero sets on these 2,056 sampled triples.
+Level 3 removed none of the 56 survivors from level 2. Checking all
+seven positions left two. Direct completion was cheaper overall.
+The main cost for central triples was generating the anchors. A useful
+next test would apply the shared-row condition **before** enumerating
+the middle board, with the remaining cells represented by possible
+row masks. No general exclusion follows from the pilot.
+
+### Early row checks (sampling only)
+
+`early_rows.cpp` tests the suggestion above on consecutive size-11
+triples under a global ceiling of 11. No symmetry is imposed. The
+arguments are first height, number of sampled outer pairs, number of
+middle rows left at the check, and seed. Each mode gets the same pairs.
+
+    mkdir -p build/a7/early
+    for n in 3 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/early_rows.cpp -o build/a7/early/link$n
+    done
+    (echo 74; tail -n +2 results/n7.txt) | build/a7/early/link7 control
+    build/a7/fast_slices 3 4 13 4 print | awk '/^SET /{print NF-1;for(i=2;i<=NF;i++)print substr($i,1,1),substr($i,2,1),substr($i,3,1)}' | build/a7/early/link3 control
+    PRINT_ALL=1 build/a7/rectangles 40 10 1 2 | awk '/^SET /{print NF-1;for(i=2;i<=NF;i++)print substr($i,1,1),substr($i,2,1),substr($i,3,1)}' | build/a7/early/link5 control
+    build/a7/early/link7 2 3000 1 46
+    build/a7/early/link7 1 250 1 46
+    build/a7/early/link7 0 50 1 46
+
+Mode 0 uses the original enumeration and independent plane capacities
+from central.cpp. Modes 1–3 fill the middle board in that same order
+and still run the original test at every surviving leaf. Checks on an
+unfinished board retain all selected points and give undecided rows
+every cell still available. Precompute the outside cells blocked by
+each possible middle point together with the outer pair. Future choices
+can only remove possibilities.
+
+1. Bound the outside boards by row and column counts. Each x-line
+   contributes at most two available cells to its two transverse planes.
+2. Also compute the maximum legal size in each transverse plane with
+   the selected cells required. The seven maxima must sum to at least
+   75 in each direction.
+3. Also enumerate transverse boards large enough given the other six
+   maxima. Keep a board only if each intersecting plane can match its
+   complete shared row, including empty positions. Iterate to stability.
+   At more than 1,024 boards for a plane, abandon the check and keep
+   the branch. A completion supplies a matching board at every step.
+
+| Heights | Mode | DFS nodes | Completed middles | Pass | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 234 | 0 | uncounted | 12,406,593 | 56 | 12.851 |
+| 234 | 1 | 19,022,226 | 1,802,095 | 56 | 2.941 |
+| 234 | 2 | 17,188,443 | 2,986 | 56 | 1.162 |
+| 234 | 3 | 17,186,047 | 597 | 24 | 1.324 |
+| 123 | 0 | uncounted | 914,565 | 988 | 0.744 |
+| 123 | 1 | 1,877,797 | 539,440 | 988 | 0.548 |
+| 123 | 2 | 1,339,011 | 15,779 | 988 | 0.397 |
+| 123 | 3 | 1,327,605 | 4,641 | 517 | 0.931 |
+| 012 | 0 | uncounted | 158,443 | 7,315 | 0.216 |
+| 012 | 1 | 408,149 | 136,545 | 7,315 | 0.211 |
+| 012 | 2 | 290,722 | 23,107 | 7,315 | 0.240 |
+| 012 | 3 | 276,941 | 9,754 | 4,879 | 1.233 |
+
+Times exclude shared setup and the audit. Mode 3 skipped the expensive
+check on 229, 1,699 and 4,051 prefixes respectively. The original
+completion DFS found zero completions for all 32, 471 and 2,436
+additional rejections (18,475 nodes in 0.014 s, 40,460 in 0.016 s,
+728,521 in 0.205 s). Both searches share geometry code. A pass means
+only that these filters did not reject the triple.
+
+    build/a7/early/link7 2 500 2 46   # mode 2, 1,224,061 nodes, 0.380 s
+    build/a7/early/link7 2 500 1 46   # mode 2, 2,778,188 nodes, 0.197 s
+    build/a7/early/link7 2 500 1 127  # mode 2, 3,075,358 nodes, 0.209 s
+
+One row left was faster for the central sample. On the fresh seed,
+mode 0 took 2.214 s and mode 2 retained the same 12 survivors.
+Prefer mode 2 for 234 and 123. Full matching saved fewer direct
+completion seconds than it cost. Even a tenfold improvement leaves
+the trillions of possible starting pairs out of reach.
+
+Controls followed known sets at both depths. All 492 side-three and
+5,112 side-five checks passed without list cutoffs. On the known 74
+all 30 checks passed the cheap bounds but hit the list limit. To test
+full matching too, the control also fixes three extra outside planes
+to the witness. All 30 restricted checks passed without cutoff.
+The existing test_slices, test_backbone and test_dense checks passed.
+
+### Grouping outer boards (pilot)
+
+`pair_groups.cpp` fixes A, then tries up to 32 boards C simultaneously.
+Each middle cell has a bit mask of compatible choices of C. Intersect
+these masks as cells enter. At the last row, take the union of cells
+available outside the triple and remove only cells forbidden for every
+possible C contributing to a selected middle point. This overestimates
+the space available for each individual C. Reject the whole branch if
+the four outside planes cannot supply 42 points. Otherwise check each
+surviving lane with the early row solver. The pilot compares the actual
+surviving middle boards, sorted separately for every pair.
+
+    mkdir -p build/a7/groups
+    for n in 3 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/pair_groups.cpp -o build/a7/groups/link$n
+    done
+    build/a7/groups/link7 2 80 8 46
+    SIGNATURE=1 CENSUS=1 build/a7/groups/link7 2 128 8 46
+
+The first sample grouped consecutive catalogue entries at heights 234.
+Single and grouped visits were 3,983,023 and 3,649,351 (0.286 and
+0.290 s). Both retained two triples. The second sample fixed A to mask
+299178851829280 and sorted C by the set of forbidden midpoints.
+Sorting took 0.170 s. Visits fell from 6,860,706 to 4,274,457, but
+times excluding sorting were 0.496 and 0.487 s. Both retained 16 triples.
+
+**Separate exact count for this one A.** CENSUS tested every C for
+existence of an 11-point middle board ignoring the four outside planes.
+For a sorted block test the union of allowed cells. On failure all
+members fail. On success split unless all masks agree. There were
+1,930,921 distinct forbidden masks, 4,981,576 range checks in 0.735 s
+and only 34,828 out of 4,399,596 boards C rejected. Of those, 22,688
+were rejected in groups. This explains why reducing the workload
+requires more than checking the middle plane alone for this A.
+
+For the control commands use the same inputs as for early_rows above
+with `groups` in place of `early`. All 246 and 2,556 small placements
+matched full independent-capacity enumeration for eight orientations
+of C. All 15 restricted side-seven witness placements passed.
+
+### Choosing the central board first (timing samples)
+
+Fix a plane with ten points in the central 5×5 square. At heights
+2,3,4 all of size 11, compare putting this board at height 2 and
+filling 3 last against putting it at 3 and filling 4 last. Different
+placements are different subproblems. The comparison selects which
+subproblem to attack. It cannot exclude a placement.
+
+    build/a7/inner/link7 outer 10000 10
+    build/a7/inner/link7 middle 10000 10
+    build/a7/wider/link7 wide 12000 5 11 11 9
+    build/a7/wider/link7 wide 12000 5 10 11 10
+
+With 10,000 sampled partners per representative, outer used 633,926,861
+nodes in 2.085 s. Middle used 4,031,486 in 0.023 s. With 12,000
+partners per representative, the wider spacing used 4,892,003
+nodes before completion in each profile. The two pilots took 0.568
+and 0.388 s including completion. Times sum the per-representative
+timers and exclude catalogue construction. Sample sizes above zero
+shuffle and truncate the partner catalogue.
+
+### Central 5×5 square search under the ceiling 11
+
+**Exhaustive result.** If a legal 75 has every coordinate plane of
+size at most 11, each of the three central planes contains at most
+nine points in its central 5×5 square. No symmetry assumption is needed.
+All six runs exited successfully with zero sets and passed the log
+audit. Times sum the five representative searches per run, excluding
+setup. Some searches ran concurrently.
+
+| Sizes at 2,3,4 | Initial DFS nodes | Triples passed | Completion nodes | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 11,10,10 | 6,173,584,391 | 187,157 | 6,936,824 | 89.534 |
+| 11,10,11 | 1,587,539,849 | 2,084 | 276,500 | 9.814 |
+| 11,11,10 | 6,899,716,589 | 40,378 | 7,925,087 | 127.489 |
+| 11,11,11 | 1,768,218,714 | 212 | 78,251 | 9.257 |
+| 10,11,10 | 1,799,189,635 | 4,925,744 | 191,735,704 | 125.023 |
+| 11,11,9 | 1,799,189,635 | 2,452,301 | 454,560,138 | 107.629 |
+
+Assume a legal 75 has at most 11 points in every coordinate plane.
+Orient the central plane in question as x = 3. Its inner square is
+1 ≤ y,z ≤ 5. If it has ten points there, all five inner rows and all
+five inner columns are full. Any eleventh point in that plane must be
+a corner. The two catalogues have 32 and 40 boards, each with five
+classes under the eight square symmetries. Apply a square symmetry to
+the entire cube to normalize this one board. No stabilizer is assumed.
+
+Let (a,b,c) be the sizes at heights 2,3,4. Reversal of x fixes the
+central board pointwise, so take a ≥ c. Since the other four planes
+can hold at most 44, we need a+b+c ≥ 31. With b in {10,11} this
+leaves exactly six profiles. In the two cases with b = 11 and sum 31,
+heights 0,1,5,6 must all have size 11. Use heights 1,3,5 for the
+initial triple in those cases (`wide`). The arguments a,b,c always
+refer to heights 2,3,4. For the other profiles use 2,3,4 (`middle`).
+
+Fix each central representative and try all 4,399,596 legal size-11
+boards in the left plane of the triple. Enumerate the right plane
+using mode 2 of early_rows with one row left. The secant table supports
+interpolation and extrapolation. The chosen heights determine the open
+planes and their remaining target. Complete surviving triples with
+central.cpp, respecting the specified sizes. The workers check that
+they processed every partner. No sampling or time-based cutoff occurs
+inside a run with sample count zero.
+
+    mkdir -p build/a7/wider
+    for n in 3 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/inner.cpp -o build/a7/wider/link$n
+    done
+    build/a7/wider/link7 middle 0 10 11 11 11
+    build/a7/wider/link7 middle 0 10 11 10 11
+    build/a7/wider/link7 middle 0 10 11 10 10
+    build/a7/wider/link7 middle 0 10 11 11 10
+    build/a7/wider/link7 wide 0 10 10 11 10
+    build/a7/wider/link7 wide 0 10 11 11 9
+    python3 -m a7.test_inner
+    python3 -m a7.test_inner build/a7/inner/f-*.log build/a7/wider/f-*.log
+
+The local `middle` runs used the binary in build/a7/inner before
+adding the optional spacing. The final source supports both spacings.
+For controls use the early_rows inputs above with `wider` in place
+of `early`. The final driver matched the original capacity search on
+492 and 3,408 placements at sides three and five. All 12 restricted
+controls on the 74 passed. The existing test_slices, test_backbone and
+test_dense passed. The Python check enumerates all 10⁵ choices of two
+points per inner row, tests the columns and triples independently, and
+checks the four possible corners. Given the logs it also checks all
+profile labels, representatives, multiplicities and partner counts.
+
+## Perpendicular planes at 75
+
+### Full planes in all three directions (exhaustive)
+
+**A legal 75 has a direction in which every coordinate plane holds at
+most 13 points.** Each plane holds at most 14 by its seven parallel
+rows. We excluded one 14-point plane perpendicular to each axis. The
+heights can differ and the set may be asymmetric. This strengthens
+the full-plane part of the earlier 85 search. It says nothing about
+the remaining case of that split at 75.
+
+Choose one such plane per axis. Reverse coordinates and permute axes
+to obtain heights 0 ≤ a ≤ b ≤ c ≤ 3. Try all legal 14-point boards
+X(y,z), Y(x,z), Z(x,y) at these heights, requiring equality along
+each common line. Among permutations preserving the three heights
+keep a least union. Every completion can be taken along with its
+union by the same symmetry. There were 18,086 consistent triples
+before this last reduction and 7,987 after it. Of these, 1,148 had
+legal unions. The complete search took 717,194,411 recursive visits
+in 48.631 s, with zero sets. The log is build/a7/orth/full75.log.
+
+### Central planes at 75 (exhaustive)
+
+**In any legal 75 the sizes of x = 3, y = 3 and z = 3 sum to at most
+38.** Count a point once for every plane it belongs to. In particular
+at least one of these planes has at most 12 points. The result allows
+arbitrary asymmetry and imposes no lower bound on any other plane.
+
+Each size is at most 14. If their sum reaches 39 then either all three
+are at least 13, or the decreasing sizes are (14,14,12), (14,14,11)
+or (14,13,12). The four runs below cover these cases and found zero
+solutions. All jobs finished without cutoffs. Times are the worker
+phase in seconds, excluding setup.
+
+| Central sizes | Tried | Legal unions | Nodes | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| All ≥ 13 | 19,080,050 | 897,042 | 654,974,798 | 42.588 |
+| 14,14,12 | 275,883 | 17,167 | 20,981,089 | 1.522 |
+| 14,14,11 | 1,607,243 | 145,364 | 479,883,791 | 28.802 |
+| 14,13,12 | 22,422,307 | 1,572,909 | 4,272,562,706 | 211.236 |
+
+For the threshold run, take the least of the three boards after
+minimizing each over the eight square symmetries. Put that board in
+Z in its minimizing orientation. The other two keys are at least its
+key. Reversal of z fixes Z pointwise and orients X. For prescribed
+sizes, assign the sizes to Z, X, Y in order. Orient Z by reversing
+x and y independently, then X by reversing z. Avoid swapping x and y
+since their required sizes can differ. In both cases take all triples
+agreeing on their three common lines. Ties can duplicate work.
+
+Both perpendicular-plane exclusions extend to larger sets. Keep the
+union of the offending planes (at most 42 points) and delete elsewhere
+until 75 remain. This would contradict the corresponding exclusion.
+Neither result rules out broadly balanced plane counts.
+
+### Completion and soundness
+
+All three drivers use `orthogonal.cpp` and the planar routines from
+`central.cpp`. For a chosen point m in the middle layer and p in
+another layer, 2m−p is already excluded by the secant calculation.
+The extra information here is that the full contents of three crossing
+planes are fixed, including absent points.
+
+* Use z as the stack coordinate. Every layer outside Z has a fixed row
+  and column. Forbid all other cells on those lines. Check triples and
+  exclude secants of the fixed union both within and across heights.
+  A line spans either one height or three distinct heights.
+* For each possible addition, precompute the bans it produces with
+  all fixed points at other heights. When adding a board, also ban
+  secants between its new points and previous additions. These cover
+  all cross-height triples independent of the order of the layers.
+* In each open layer compute the maximum legal additions to the fixed
+  points within the available mask. A thread-local cache checks the
+  entire mask and the job number within the thread. A collision causes
+  recomputation. A layer of capacity zero can be closed immediately.
+  If the sum of capacities falls short, stop. Otherwise choose a layer
+  with few available cells. Enumerate every legal board between the
+  remaining target less all other capacities and the layer's capacity,
+  capped at the remaining target. Reaching the target leaves all other
+  layers at their fixed contents. Check every result from its coordinates.
+
+### Build and controls
+
+    mkdir -p build/a7/orth
+    for n in 3 5 7; do
+        clang++ -O3 -mcpu=native -std=c++17 -pthread -DN=$n a7/orthogonal.cpp -o build/a7/orth/o$n
+        clang++ -O3 -mcpu=native -std=c++17 -pthread -DN=$n a7/heart.cpp -o build/a7/orth/h$n
+        clang++ -O3 -mcpu=native -std=c++17 -pthread -DN=$n a7/central_sizes.cpp -o build/a7/orth/z$n
+    done
+    python3 -m a7.test_orthogonal
+
+The full runs and log audit use the following paths.
+
+    build/a7/orth/o7 75 10 1 0 > build/a7/orth/full75.log
+    build/a7/orth/h7 75 13 10 1 0 > build/a7/orth/heart13.log
+    build/a7/orth/z7 75 14 14 12 10 1 0 > build/a7/orth/full-14-14-12.log
+    build/a7/orth/z7 75 14 14 11 10 1 0 > build/a7/orth/full-14-14-11.log
+    build/a7/orth/z7 75 14 13 12 10 1 0 > build/a7/orth/full-14-13-12.log
+    python3 -m a7.audit_orthogonal
+
+The audit reconstructed the full boards independently by walking
+primitive directions, matched every height group's representative
+count, checked the coverage of size triples of sum ≥ 39 and verified
+the completed log summaries. It does not independently replay the
+completion trees.
+
+The controls use build/a7/slices and build/a7/rectangles as references.
+Group known solutions by their exact three central planes and complete
+each distinct union. This recovered the two sets of 16 at n = 3 in
+5 nodes and all 4,898 sets of 40 at n = 5 from 1,265 unions in 191,560
+nodes. The three-full-plane enumeration expanded to 2 and 144 sets
+respectively. The central minimum-size test recovered 2 sets at
+threshold 4 and 26 at threshold 8. Exact sizes (4,4,4) and (8,8,7)
+recovered 2 and 48 sets. All comparisons use actual coordinates.
+Fixing x = 3, y = 1, z = 5 from results/n7.txt recovered exactly the
+known 74 in 154,097 nodes, with all remaining cells searched freely.
+
+### Timing pilots only
+
+The final two arguments are stride and per-job node limit. Only 1 and
+0 respectively give an exhaustive search. The driver labels every
+other combination PILOT. Initial estimates used the following commands.
+
+    build/a7/orth/o7 75 10 18 5000000
+    build/a7/orth/h7 75 13 10 32 1000000
+    build/a7/orth/z7 75 14 13 12 6 256 300000
+    build/a7/orth/z7 75 14 14 11 6 256 300000
+    build/a7/orth/z7 75 14 14 12 6 256 300000
+
+At heights 000 the first pilot visited 18,541,905 nodes in 2.461 s
+with two cutoffs. The threshold pilot visited 20,277,379 nodes in
+1.430 s. The exact-size pilots visited 17,789,358, 1,696,486 and
+42,197 nodes in 2.357, 0.276 and 0.014 s respectively. The first had
+three cutoffs. These times include some CPU contention.
+
+## Plane sizes and row counts under the ceiling 11
+
+**Verified by construction.** All 21 coordinate planes can simultaneously
+avoid triples for every possible plane-size profile of a 75 under this
+ceiling. This only covers lines with a zero direction component.
+
+Along each axis there are 77 − 75 = 2 missing points. Record their plane
+indices i ≤ j, repeated for a 9 (type A), distinct for two 10s (type B).
+Reversal sends the pair to (6−j,6−i), so keep i+j ≤ 6. This leaves 16
+of the 28 pairs. Sorting the three pairs under axis permutations gives
+C(18,3) = 816 representatives of 21,952 labelled profiles.
+
+One witness per representative is in a7/profile_masks.txt, in cases()
+order, bit 49x+7y+z. The independent checker (0.8 s) tests every triple
+in each plane by collinearity, all sizes, asymmetry and the bound of 9
+on each central 5×5 square. **None is a legal 75.** Each breaks between
+29 and 62 distinct oblique lines.
+
+**Exact counts.** margins.cpp groups legal plane boards by their ordered
+row and column sums. Every pair of vectors in {0,1,2}^7 with the indicated
+sum occurs.
+
+| Size | Boards | Pairs | Boards per pair | Seconds |
+|---|---:|---:|---:|---:|
+| 9 | 29,554,396 | 266² | 12–2,650 | 0.381 |
+| 10 | 16,533,504 | 161² | 12–3,677 | 0.222 |
+| 11 | 4,399,596 | 77² | 35–5,312 | 0.089 |
+
+For fixed labelled sizes along two axes, test_margins.py counts possible
+7×7 matrices of line counts along the third. It tries each row and caches
+by sorted remaining column sums. AA gives 7,569,651,900, AB 9,324,476,700
+and BB 11,454,443,520. These count abstract matrices only.
+
+**Exact reconstruction for specified inputs.** row_lift.cpp takes all
+three matrices, generates plane boards with those margins, and removes
+boards without matching point masks along shared lines until stable.
+It branches on a smallest unresolved plane list and checks obliques at
+the leaves. Each of the 816 tested matrix triples forces exactly one
+arrangement before checking obliques. This uniqueness is sample-specific.
+
+| Input | Matrix triples | DFS nodes | Before obliques | Legal | Test seconds |
+|---|---:|---:|---:|---:|---:|
+| n=3, size 16 | 1 | 3 | 2 | 2 | 0.293 |
+| n=5, size 40 | 4,873 | 5,019 | 4,946 | 4,898 | 7.078 |
+| results/n7.txt | 1 | 1 | 1 | 1 | 0.026 |
+| Plane witnesses | 816 | 44,262 | 816 | 0 | 15.217 |
+
+Run from the root with build/a7/slices and build/a7/rectangles available
+for the small reference sets.
+
+```sh
+mkdir -p build/a7/margins
+d=build/a7/margins
+for n in 3 5 7; do
+  clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/margins.cpp -o $d/m$n
+  clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/row_lift.cpp -o $d/l$n
+  $d/m$n
+done
+python3 -m a7.profile_check
+python3 -m a7.test_margins
+```
+
+**Heuristic only.** The longer walk found all 816 plane witnesses in
+2,146,930,176 steps (37.85 s, 10 threads). With one restart budget of
+1.5 million steps per profile, the 2,121 coordinate-plane lines gave
+353/816 successes (997,128,059 steps, 17.29 s). Adding the 244 lines
+with absolute primitive step (1,1,1) gave 0/816 at the same budget
+(1,224,000,000 steps, 18.91 s). This excludes no profile. Try propagating
+those diagonals before fixing all row counts.
+
+```sh
+d=build/a7/margins
+clang++ -std=c++17 -O3 -mcpu=native -pthread a7/profile_walk.cpp -o $d/walk
+python3 -m a7.profile_check prepare
+$d/walk $d/lines0 2000000 36 10 < $d/jobs > $d/answers
+# Optional regeneration replaces a7/profile_masks.txt
+python3 -m a7.profile_check pack
+$d/walk $d/lines0 1500000 1 10 < $d/jobs > $d/matched_plain
+$d/walk $d/lines1 1500000 1 10 < $d/jobs > $d/probe111_all
+```
+
+## Diagonal propagation with two projections
+
+**Scope.** Each test fixes the row and column totals of some parallel
+planes. A finished empty tree excludes those exact totals, even if the
+remaining planes are unrestricted. No entire plane-size profile has
+been excluded by this test. The inputs are drawn from the 816 constructed
+witnesses above, one per profile, with no claim of random sampling.
+
+two_views.cpp enumerates each plane by rows. The row and column totals
+come from the input point list, whose precise positions are
+then forgotten. Each row has at most two points. Its pairs are confined
+to that row, and every pair from different rows bans its entire line in
+future rows. The search selects the plane with fewest surviving boards.
+Each pair of selected planes bans the intersections of their secants
+with every open plane. Thus the number of surviving boards bounds the
+remaining choices, and zero proves failure. Mode 0 keeps only secants
+with a constant coordinate, mode 1 adds the 244 body diagonal lines,
+and mode 2 keeps all. A cross-plane triple has three distinct heights
+and is detected when its last plane is assigned. Truncating the input
+to a slab sets other planes empty, which is sound for exclusion by
+restricting any proposed solution to that slab.
+
+    mkdir -p build/a7/views
+    for n in 3 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/two_views.cpp -o build/a7/views/v$n
+    done
+    python3 -m a7.test_views
+    python3 -m a7.slab_views
+
+**Exact controls.** Mode 2 with no limit compared the actual output
+sets to the references. Side 3 gave both 16s from one input in 6 nodes
+(0.28 s), side 5 all 4,898 sets of 40 from 4,861 inputs in 3,261,205
+nodes (8.16 s), and the projections of results/n7.txt gave only that
+74 in 243,579 nodes (0.83 s).
+
+**Pilots.** Eight workers. The 51 inputs are indices 0,16,...,800.
+The first three runs have identical budgets. One mode 0 tree and ten
+first-four trees finished with solutions to their respective relaxations.
+All other finished trees were empty. A cutoff gives no exclusion.
+Times include varying CPU contention.
+
+| Planes | Mode | Inputs | Limit each | Finished empty | Cut off | Nodes | Seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 0 | 51 | 100000 | 0 | 50 | 5,061,439 | 1.01 |
+| All | 1 | 51 | 100000 | 5 | 46 | 4,879,459 | 1.16 |
+| All | 2 | 51 | 100000 | 14 | 37 | 4,391,769 | 1.60 |
+| All | 2 | 816 | 500000 | 493 | 323 | 241,701,971 | 60.89 |
+| First 4 | 2 | 51 | 200004 | 2 | 39 | 9,023,134 | 1.03 |
+| First 5 | 2 | 51 | 200005 | 12 | 39 | 9,126,890 | 1.88 |
+| First 6 | 2 | 51 | 200006 | 17 | 34 | 8,565,828 | 2.89 |
+| First 5 | 2 | 51 | 5000000 | 43 | 8 | 75,896,755 | 14.11 |
+| Chosen 5 | 2 | 816 | 500005 | 644 | 172 | 160,666,262 | 16.83 |
+
+For the two impossible four-plane inputs, these are the ordered
+row/column sums for x = 0 through 3.
+
+    480 (18,536 nodes) 0202222/1022212 2222120/1112222 2221121/2120222 1121222/2221112
+    496 (76,491 nodes) 1222102/2012122 2112221/2222210 1211222/1121222 2121122/1211222
+
+slab_views.py minimizes the product of the five individual board counts
+over nine consecutive windows (three axes, three starts). Translate the
+chosen window to start at zero. This changes which projections are fixed.
+The chosen-window test and the full mode-2 test together found a
+contradiction on at least one projection choice for 746 distinct witness
+indices. This is evidence about how to order searches. There are billions
+of choices of even one projection for a single profile.
+
+## Dropping margins from the four-plane examples
+
+Throughout this section the target is 75 and **all 21 coordinate
+planes have at most 11 points**. This ceiling matters. The previous
+four-plane contradictions needed no assumptions outside their slabs.
+Indices below are zero-based in profile_masks.txt.
+
+With only the two vectors of line counts on each of x = 1,2,3 fixed,
+free_views.cpp excludes 480 and 496 in 1,356,345 partial nodes and
+862,535 completion nodes combined (0.56 s). All other planes are free.
+The driver generates boards by two_views.cpp and uses complete() from
+central.cpp to try every legal completion under the ceiling, including
+different plane sizes. A positive node budget is checked between
+completion trees and can overshoot. The two-plane-only timing pilot
+(mask 10, limit 2000000) cut off after 4 and 3 partial nodes plus
+2,633,734 and 2,163,078 completion nodes respectively in 2.79 s total.
+
+Next keep just one vector at x = 2, trying all 77 possibilities for
+the other one. loose_views.py uses a bipartite degree realization only
+to pass counts to the driver. Each trial starts afresh from the counts.
+All four runs finished with zero solutions.
+
+| Index | Retained at 2 | Partial nodes | Completion nodes | Seconds |
+|---|---|---:|---:|---:|
+| 480 | y | 38,973,374 | 24,254,724 | 2.85 |
+| 480 | z | 44,050,078 | 32,731,125 | 3.63 |
+| 496 | y | 83,051,678 | 61,950,563 | 5.56 |
+| 496 | z | 31,633,474 | 18,966,516 | 2.01 |
+
+For 623, middle_views.py went through all 77² pairs of middle vectors,
+with no solution in 208,587,627 partial and 60,404,800 completion nodes
+(8.28 s). Thus only the size 11 is needed at x = 2 in this example.
+
+    d=build/a7/views
+    mkdir -p "$d"
+    for n in 3 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/free_views.cpp -o $d/f$n
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DN=$n a7/bridge.cpp -o $d/b$n
+    done
+    python3 -m a7.test_free_views
+    python3 -m a7.loose_views
+    python3 -m a7.middle_views
+    python3 -m a7.test_bridge
+    clang++ -O3 -std=c++17 -mcpu=native a7/check_bridge.cpp -o $d/check
+    python3 -c 'from a7.test_bridge import *; print(data(7,[[(6-x,y,z) for x,y,z in load("results/n7.txt")[1]]]),end="")' > $d/reverse
+    $d/check < $d/reverse
+    python3 -c 'from a7.test_bridge import *; print(data(7,[s for i,(_,s) in enumerate(read(Path("a7/profile_masks.txt"))) if i in (480,496,623)]),end="")' > $d/examples
+    $d/b7 256 8 11 < $d/examples
+    $d/b7 1 8 11 < $d/examples
+    python3 -m a7.count_free_views
+
+Exact controls for free_views compared coordinates. Side 3 (mask 5)
+recovered both 16s in 7+6 nodes (0.30 s). Side 5 (mask 14) recovered
+all 4,898 sets of 40 from 2,331 inputs in 8,120,344+5,478,829 nodes
+(7.86 s). Side 7 (mask 109, ceiling 13) recovered exactly the known
+74 in 289,709+427 nodes (0.14 s).
+
+bridge.cpp loops over all legal boards of the specified two margins
+at x = 1 and x = 3, forbids their lattice midpoints and enumerates
+every remaining legal size-11 board at x = 2. Each resulting triple
+goes to the same completion routine. This covers all cross-plane lines
+of the initial triple because the heights are consecutive. Stride 256
+is a timing sample only, with 6,314,673, 10,818,284 and 282,369 nodes
+in 0.47, 0.57 and 0.02 s. Only stride 1 gives exhaustive results.
+
+check_bridge.cpp uses the reflected 74 as a positive control. It finds
+the two actual boards once each in the catalogues, finds their actual
+middle board once, then recovers the 74 from those three boards in
+33,332 nodes (0.41 s). An earlier stride-512 pilot with only margins
+at 1 and 3 and size at 2 on the 74 was interrupted for cost.
+
+The bridge controls compare actual output coordinates. With the heights
+shifted to 0,1,2 on side 3 there was one input, two triples and two
+nodes giving both 16s in 0.27 s. On side 5 there were 1,897 inputs,
+714,470,585 triples and 714,672,157 nodes giving all 4,898 sets of 40
+in 168.02 s.
+
+**Exact result.** Under the ceiling, if plane x = 2 has 11 points,
+none of these combinations of margins at x = 1 and x = 3 can occur
+in a 75. Each string gives counts at successive y or z values.
+No point positions or other margins are fixed.
+
+| Index | x = 1 y/z | x = 3 y/z | Outer board counts | Legal triples | Completion nodes | Seconds |
+|---|---|---|---:|---:|---:|---:|
+| 480 | 2222120/1112222 | 1121222/2221112 | 235 × 988 | 1,635,948,566 | 1,729,279,598 | 164.68 |
+| 496 | 2112221/2222210 | 2121122/1211222 | 236 × 2,209 | 2,809,415,478 | 2,891,215,015 | 166.46 |
+| 623 | 2122202/0221222 | 2211212/2222201 | 87 × 327 | 60,207,510 | 60,404,800 | 2.83 |
+
+All three stride-1 runs returned zero. For 623 the completion node
+count also agrees with the separate 77² searches above.
+
+**Counting the scope.** Consider only abstract pairs of 7×7 matrices of
+line totals along z and y respectively. Entries are 0 through 2, both
+matrices have the same x row sums, and all row and column sums are at
+most 11. Condition on x = 1,2,3 having 11 each and total size 75.
+There are four ways to place the remaining 9 or six ways to place two
+10s. For each choice, the two matrices can be counted independently.
+count_free_views.py fills rows, caching by sorted remaining column
+capacities. This preserves the number of labelled continuations by
+permuting the columns. It cross-checks the unrestricted denominator
+against the counts in test_margins.py. The word unrestricted here
+still assumes the stated three sizes and the ceiling.
+
+Reflections of y and z and exchanging those axes give 24 distinct
+ordered margin patterns across the three examples. These are disjoint
+because the two outer margins are fixed. Together they exclude
+1,051,035,968,485,011,408 of 808,744,496,836,461,064,034,400 pairs
+in this conditional space, about 1.30 per million.
+
+This counts abstract projection pairs only. Many of them could already
+be impossible for unrelated reasons. No fraction of actual solutions
+or running time follows from the fraction of projection pairs.
+
+## Shared empty lines
+
+See [CLAUDE_NEXT.md](CLAUDE_NEXT.md) for executable follow-up tasks.
+Assume a 75 with all coordinate planes of size at most 11. Study the
+central stack x=2,3,4 with 11 on each plane. If both outside boards
+omit the same row y=u and column z=v, each of those transverse planes
+has two empty x rows. Its size lies between 9 and 10, so each remaining
+x row is occupied and at least four of the five are doubles. This is
+a new case suggested by the earlier empty lines. The three earlier
+examples need not share their empty lines.
+
+voids.cpp enumerates every outer 11-board outside the two stripes.
+The other five doubled rows and five doubled columns on each board
+can lie anywhere among its six occupied rows and columns. The operator
+exchanging x=2 and x=4 is reflection in x=3. When u=v simultaneous
+transposition of both boards is also available. Use the least ordered
+pair in each orbit. For b boards and t symmetric boards the expected
+pair counts are b(b+1)/2 for u≠v and (b²+2b+t²)/4 for u=v, by counting
+fixed points of the identity, exchange, transpose and their product.
+No symmetry of a solution is assumed.
+
+For each pair early_rows.cpp mode 2 checks partial boards with one
+row left. Its domains overestimate what remains after completing that
+row. Every legal triple surviving the capacity tests goes to complete()
+in central.cpp. The cap of 11 applies in all directions. Only stride 1
+gives an exhaustive result. Use the following commands from the root.
+
+    d=build/a7/voids
+    mkdir -p "$d"
+    for n in 3 5 7; do
+        clang++ -std=c++17 -O3 -mcpu=native -pthread -DN=$n a7/voids.cpp -o $d/new$n && mv $d/new$n $d/v$n
+    done
+    python3 -m a7.test_voids
+    $d/v7 1 1 1 8 11
+    $d/v7 0 1 1 8 11
+    $d/v7 0 0 1 8 11
+    python3 -m a7.audit_voids
+    python3 -m a7.count_voids
+
+The independent audit uses ordinary Python row subsets and collinearity
+tests to generate boards. Omitting a row and column in an 11 forces the
+other six rows to have five doubles and one single, likewise columns.
+The audit groups unordered pairs first, then counts pairs invariant
+under transpose for u=v. It matched all three board and orbit counts
+in 65,912, 47,087 and 52,907 row nodes respectively (0.12, 0.08 and
+0.10 s). It does not replay the middle or completion search.
+
+The controls fix the actual two outer boards and only the middle size
+and compare all output coordinates. They exercise the middle search
+and completion, bypassing the missing-stripe catalogue and quotient.
+The final comparison recovered both 16s from 2 inputs (8 middle nodes,
+2 completion nodes, 0.006 s), all 4,898 sets of 40 from 2,586 inputs
+(1,257,944 and 122,234 nodes, 0.42 s), and the known 74 from one
+input (254 and 34,407 nodes, 0.04 s). The side-seven control uses
+ceiling 13. An interrupted binary replacement run was discarded.
+
+**Timing samples only.** The optional fifth argument is the middle
+size, default 11. The stride-4093 pilots used four workers under load.
+Do fresh pilots before extrapolating. The first 11 pilots used eight.
+
+| u,v | Middle | Stride | Sampled | Middle DFS | Passed | Completion nodes | Seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1,1 | 11 | 251 | 12,096 | 18,026,392 | 1 | 11 | 0.106 |
+| 0,1 | 11 | 509 | 14,527 | 44,244,311 | 0 | 0 | 0.148 |
+| 0,0 | 11 | 509 | 15,700 | 124,718,511 | 0 | 0 | 0.422 |
+| 1,1 | 10 | 4093 | 743 | 4,032,471 | 0 | 0 | 0.145 |
+| 0,1 | 10 | 4093 | 1,798 | 21,550,961 | 0 | 0 | 0.261 |
+| 0,0 | 10 | 4093 | 1,944 | 55,555,623 | 0 | 0 | 0.638 |
+| 1,1 | 9 | 4093 | 743 | 10,219,341 | 7 | 28 | 0.310 |
+| 0,1 | 9 | 4093 | 1,798 | 51,299,667 | 0 | 0 | 0.685 |
+| 0,0 | 9 | 4093 | 1,944 | 123,257,521 | 0 | 0 | 1.468 |
+
+**Logged reruns of the middle-11 cases (exhaustive).** The earlier middle-11
+runs had no saved output, so Claude reran all three from a fresh build
+after `python3 -m a7.test_voids` passed (8/2/2, 1,257,944/122,234/4,898 and
+254/34,407/1 nodes and sets). Each exited 0 with DONE, the expected pair
+count and zero hits. Logs: build/a7/voids/m11-{11,01,00}.log.
+
+| u,v | Boards | Pairs | Middle DFS | Passed | Completion nodes | Hits | Seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1,1 | 3,466 | 3,005,218 | 4,360,885,464 | 35 | 3,599 | 0 | 18.6 |
+| 0,1 | 3,838 | 7,367,041 | 21,977,356,205 | 0 | 0 | 0 | 79.5 |
+| 0,0 | 5,664 | 8,023,380 | 64,324,084,954 | 0 | 0 | 0 | 225.9 |
+
+**Line capacity check (optional, `LINES=k`).** `early::Search::lines` runs
+with k middle rows left, before mode 2. It takes the domains used by
+check(): base minus the losses of the partial middle board, and m | free
+on x = 3. It caps each transverse y plane j by
+min(K, Σₓ min(2, |avail[x] ∩ row j|), Σ_z min(2, #x with (j,z) available)).
+Both sums count lines with at most two points each. A plane's points lie
+on its seven x-parallel lines and on its seven in-plane lines, so each sum
+bounds the plane. The caps must sum to the goal; repeat for z planes with
+columns. It needs no special-hole reasoning. It applies to any goal and
+ceiling, and it subsumes the special-row condition in CLAUDE_NEXT step 2
+(the row through the hole automatically gets two empty lines). Default
+k = 0 leaves the original code path unchanged. `KEEP=1` prints each
+surviving middle triple as three masks. Build the variant from the same
+sources as `l3`, `l5`, `l7`. Backups of the sources before this change are
+build/a7/voids/{early_rows,voids}.before-lines.cpp.
+
+Validation: the test_voids controls (both 16s, all 4,898 sets of 40, the
+known 74) pass with k = 1, 2, 3 and 4. With k = 2 the side-five middle DFS
+nodes drop from 1,257,944 to 1,015,144. At side seven, (1,1) with stride 257
+gives sorted KEEP lists identical to the original path (k unset).
+
+| Middle | Path | Middle DFS | Passed | Completion nodes | Line cuts | Seconds |
+|---:|---|---:|---:|---:|---:|---:|
+| 10 | original | 68,317,550 | 9 | 241 | – | 0.576 |
+| 10 | k = 3 | 20,563,771 | 9 | 241 | 2,851,978 | 0.319 |
+| 10 | k = 2 | 24,900,081 | 9 | 241 | 14,260,798 | 0.251 |
+| 9 | original | 171,375,675 | 160 | 2,756 | – | 1.971 |
+| 9 | k = 3 | 57,697,664 | 160 | 2,756 | 3,535,448 | 1.200 |
+| 9 | k = 2 | 51,511,947 | 160 | 2,756 | 26,195,711 | 0.888 |
+
+**(1,1) closed for every middle size (exhaustive).** With the ceiling 11 the
+centre plane has 9, 10 or 11 points (75 − 6×11 = 9). Runs used `LINES=2
+build/a7/voids/l7 1 1 1 8 m`, logs build/a7/voids/m{10,9}-11.log; both exited 0.
+
+| Middle | Pairs | Middle DFS | Line cuts | Passed | Completion nodes | Hits | Seconds |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 3,005,218 | 6,355,441,649 | 3,668,976,371 | 3,259 | 219,963 | 0 | 60.2 |
+| 9 | 3,005,218 | 13,122,849,121 | 6,745,447,129 | 51,112 | 848,759 | 0 | 244.2 |
+
+Result: no legal 75 with every coordinate plane at most 11 has two planes two
+steps apart, on either side of a central plane, that both omit the same row
+and the same column, each at distance one from the boundary. The same holds
+under all cube symmetries.
+
+Same runs for the other boundary holes (logs build/a7/voids/m{10,9}-{01,00}.log):
+
+| u,v | Middle | Pairs | Middle DFS | Line cuts | Passed | Completion nodes | Hits | Seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0,1 | 10 | 7,367,041 | 21,667,064,273 | 15,966,691,819 | 62 | 1,605 | 0 | 113.9 |
+| 0,1 | 9 | 7,367,041 | 40,468,134,744 | 27,219,856,221 | 2,151 | 23,708 | 0 | 361.3 |
+| 0,0 | 10 | 8,023,380 | 55,467,318,337 | 43,067,068,532 | 13 | 80 | 0 | 229.4 |
+| 0,0 | 9 | 8,023,380 | 89,816,960,491 | 69,118,372,165 | 209 | 1,261 | 0 | 3,771 CPU s (paused run) |
+
+All three boundary holes are closed for every middle size, so the case in
+CLAUDE_NEXT step 3 is closed. The (0,0) middle-9 run was paused with SIGSTOP
+and resumed. It exited 0 with DONE. Its printed 3034 s includes the pause.
+/usr/bin/time reported 205 s real and 3,771 s user. The real figure matches
+neither, so only the user time is recorded.
+
+**Result (exhaustive, no symmetry assumed).** Suppose a legal 75 has every
+coordinate plane at most 11. Suppose also that two planes two steps apart,
+on either side of a central plane, both omit the same row and the same
+column, each within one step of the transverse boundary. No such 75 exists.
+Cube symmetries carry this to every equivalent position.
+This does not settle 75.
+
+Step 4 prep (not yet timed): `DEPTH=k` moves the exact mode-2 check to k
+rows left (default 1). The controls pass with DEPTH=2 and DEPTH=3 with
+LINES=3 (binaries build/a7/voids/d3, d5, d7). Time it against DEPTH=1 on
+identical strides before using it. The deficit bookkeeping in step 4 is
+already implied by the line check, since caps summing to 75 under the
+ceiling 11 force the deficit pattern.
 
 ## Earlier work: the fractional 75
 
@@ -411,3 +1634,8 @@ These are evidence, not proof. Headers describe the methods and their limits.
 * `shadow.cpp` looks for large sets in general. At n = 7 it found many sets
   of 73 but missed the known 74, so it says nothing about 75.
 * Among 47 classes of sets with at least 73 points, 30 have no symmetry.
+
+### Exact results for shared empty lines
+Middle 11, stride 1, eight threads, zero hits for each completed search.
+* (1,1) 3,466 boards, 3,005,218 pairs, 4,360,885,464 middle nodes, 35 passed, 3,599 completion nodes, 17.951 s.
+* (0,1) 3,838 boards, 7,367,041 pairs, 21,977,356,205 middle nodes, none passed, 0 completion nodes, 82.587 s.
