@@ -2354,3 +2354,67 @@ vectors, including all ceiling-11 vectors. These counts give no
 probability measure on solutions. Even a single ordered 12/11 pair of
 sizes permits 471,860 × 4,399,596 board pairs. Use the lemma to select
 anchors or constrain the exceptional branch, never to discard it.
+
+## Cost of a progression split and secant-based ordering
+
+**Exact catalogue count.** For the 452,963 one-axis profiles admitting
+23 points on the ends and 33 including the midpoint, key the ends by
+their heights and sizes, modulo stack reversal. Allow reuse for any
+middle size. There are 31,632 profiles with a unique eligible key.
+They force 93 distinct keys, including all nine 11/12 keys. Summing the
+two planar catalogue sizes multiplied together over these keys gives
+22,804,467,416,352 raw ordered board pairs. Choosing the cheapest key
+per profile gives 99 keys costing 23,074,013,752,752 pairs. Thus a
+better choice of key alone can save at most 1.2% against that rule.
+This is a bound for a direct catalogue covering all labelled profiles
+in a preselected axis, before square symmetry or geometric checks.
+It is not a lower bound for a search selecting its axis adaptively
+or restricting boards by other constraints.
+
+    TIES=3 python3 -m a7.progression_cost > build/a7/ties3/cost.log 2> build/a7/ties3/cost.err
+
+The census took 0.57 s after repeating progressions.py controls. The
+board counts are from margins.cpp. The 1,036 exceptions cost extra.
+
+**Ordering pilot.** SHADOW=1 in budget.cpp biases the first choice
+after F and B towards planes that will block many cells in at least
+one remaining plane. If k new cells are selected from f available
+positions, and d of those positions block q by some secant with B,
+a uniform k-subset leaves q with probability C(f−d,k)/C(f,k).
+Take the least mean survival fraction across remaining nonempty
+domains and multiply the old cost score by its sixth power. This
+uses all integral spacings including midpoints. It ignores legality
+in this probability model and never removes a candidate. Default off.
+
+    d=build/a7/shadow_order
+    mkdir -p $d
+    for n in 3 4 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DN=$n a7/budget.cpp -o $d/b$n
+    done
+    export TIES=3 PRUNE=1 SPLIT=8 SHADOW=1
+    sed 's|build/a7/budget|build/a7/shadow_order|g; /        graph(n,sets)/d' a7/test_budget.py | python3 - >$d/control 2>$d/log
+    for seed in 67 71 89; do for j in 0 1; do
+        r=8
+        if [ "$seed" = 89 ]; then r=16; fi
+        f=$d/p-$seed-$j-3
+        $d/b7 75 12 $j $r $seed >$f 2>$f.err
+        python3 -m a7.budget_report $f
+    done; done
+
+Exact controls passed, including the known 74 trace. Nodes for 16/17
+were 8/3, for 28/29 were 686/37, for 40/41 were 7,317,006/971,177.
+The 41 proof used 5.3% fewer nodes than TIES=3 alone. All 4,898 sets
+of 40 matched the reference. Side seven below is sampling only.
+
+| Seed,J | Estimated adaptive nodes | Estimated branch seconds | Pilot s |
+|---|---:|---:|---:|
+| 67,0 | 6.15e15 | 3.87e10 | 0.467 |
+| 67,1 | 1.01e17 | 3.59e11 | 1.694 |
+| 71,0 | 1.19e16 | 5.23e10 | 0.537 |
+| 71,1 | 3.24e16 | 1.67e11 | 1.728 |
+| 89,0 | 9.98e15 | 1.09e11 | 0.549 |
+| 89,1 | 4.71e16 | 2.11e11 | 2.090 |
+
+Against the TIES=3 logs the combined J=0,1 estimate was about flat on
+67 and improved under 2× on 71 and 89. One pair accounts for 87.6%
+at (89,0). The 3× screening gate failed. Keep this switch off.

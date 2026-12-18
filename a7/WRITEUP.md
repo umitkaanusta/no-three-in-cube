@@ -63,6 +63,13 @@ midpoint leaves 1,036 exceptional profiles. These exceptions must be
 searched too. See [progressions.py](progressions.py) and “Dense
 arithmetic progressions at 75” in the handoff.
 
+**Cost limitation.** In a fixed direction, 31,632 profiles each force
+one choice of qualifying outer heights and sizes up to reversal.
+Together they require 93 catalogue entries covering 22.8 trillion raw
+board pairs before geometric checks. Choosing the cheapest pair per
+profile is already within 1.2% of this lower bound for the direct
+catalogue approach. See [progression_cost.py](progression_cost.py).
+
 ## 3. Proven exclusions for 75
 
 ### 3.1 No symmetric 75 (exhaustive)

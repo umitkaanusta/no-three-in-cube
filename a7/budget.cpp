@@ -45,6 +45,34 @@ struct Choices {
 // Expected number of v-boards if all v-subsets have the same chance
 // of being legal. This score is used solely to choose a branch.
 double choose[CELLS+1][2*N+1], density[2*N+1];
+// For a uniform k-subset of free[h], compute the mean remaining
+// fraction in each open plane after secants with the first x board.
+// The legal k-subsets need not be uniform. Used only for ordering.
+struct Shadow {
+    int hist[N][N][CELLS+1]{};
+    void build(const Node& u, const Mask free[],int open){
+        int a=first(u.done);
+        EACH(h,open) EACH(x,open^(1<<h)){
+            int count[CELLS]{};
+            EACH(i,free[h]){
+                Mask lost=0;
+                EACH(j,u.s[a]) lost|=proj[h][a][x][i][j];
+                EACH(q,lost&free[x])count[q]++;
+            }
+            EACH(q,free[x])hist[h][x][count[q]]++;
+        }
+    }
+    double factor(const Mask free[],int open,int h,int k)const{
+        int f=pop(free[h]);
+        double low=1;
+        EACH(x,open^(1<<h))if(free[x]){
+            double sum=0;
+            for(int d=0;d<=f-k;d++)sum+=hist[h][x][d]*choose[f-d][k];
+            low=min(low,sum/(choose[f][k]*pop(free[x])));
+        }
+        return pow(low,6);
+    }
+};
 void scores(){
     for(int i=0;i<=CELLS;i++){
         choose[i][0]=1;
@@ -71,6 +99,10 @@ bool branch(Node u,Choices& c,bool adaptive) {
     if(u.done==FULL)return true;
     int slack=accumulate(cap,cap+N,0)-goal;
     int open=FULL^u.done;
+    static const bool look=getenv("SHADOW")!=nullptr;
+    const bool use=look && pop(u.done)==1;
+    static thread_local Shadow shadow;
+    if(use){shadow=Shadow{};shadow.build(u,free,open);}
     EACH(i,open)u.xcap[i]=cap[i];
     // In the residual branch none of the previous top sizes occurred.
     // Each rejected size consumes one unit of slack.
@@ -80,6 +112,7 @@ bool branch(Node u,Choices& c,bool adaptive) {
         EACH(i,open) {
             int v=u.xcap[i],k=v-pop(u.s[i]);
             double score=choose[pop(free[i])][k]*density[v];
+            if(use)score*=shadow.factor(free,open,i,k);
             if(score<best){h=i;best=score;}
         }
         int v=u.xcap[h];
