@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Improved bounds for the no-three-in-line problem in three-dimensional grids"
+authors:
+  - family-names: Usta
+    given-names: Umit Kaan
+repository-code: "https://github.com/umitkaanusta/no-three-in-cube"
+license:
+  - MIT
+  - CC-BY-4.0
+preferred-citation:
+  type: article
+  title: "Improved bounds for the no-three-in-line problem in three-dimensional grids"
+  authors:
+    - family-names: Usta
+      given-names: Umit Kaan
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25362645"
+  url: "https://hexagonmath.org/2612.03406v1"
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.25362645"
+    - type: url
+      value: "https://hexagonmath.org/2612.03406v1"
