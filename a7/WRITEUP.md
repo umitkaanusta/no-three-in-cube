@@ -196,6 +196,12 @@ Each line is a dead end with its reason, so nobody repeats it.
 * **Pair moments plus plane distributions.** Lasserre level 2 with exact
   plane polytopes gives 29.11 at n = 4 (a(4) = 28) and the pair model alone
   48.6 at n = 5 ([lasserre_planes.py](lasserre_planes.py)).
+* **Fold search under an involution.** Searching orbit occupancy with
+  signed orientation propagation ([fold_search.cpp](fold_search.cpp))
+  prunes 150× to 10⁸× more than checking orientations at the leaves at
+  n = 7 (estimates). But the complete search is still about 10²⁵ nodes,
+  and a fixed core is cheap only above about 50 points. No argument
+  forces such a core: the proven bound is 10.
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.
