@@ -50,6 +50,19 @@ Facts used everywhere below. All are elementary.
   pairs of planes around them. This is the suspected reason that large
   sets avoid the middle (section 4).
 
+### Equally spaced planes (exact necessary condition)
+
+In each direction some three equally spaced planes hold at least 33
+points together. Count 012 and 456 twice each and 123, 345 and 036
+once each. The sum is 3 × 75 = 225, exceeding 7 × 32.
+
+Among 453,999 labelled one-axis size profiles, just 53 lack a pair
+of same-parity heights holding at least 23 points together. None of
+those 53 has a full plane. Requiring 23 outside and 33 including the
+midpoint leaves 1,036 exceptional profiles. These exceptions must be
+searched too. See [progressions.py](progressions.py) and “Dense
+arithmetic progressions at 75” in the handoff.
+
 ## 3. Proven exclusions for 75
 
 ### 3.1 No symmetric 75 (exhaustive)

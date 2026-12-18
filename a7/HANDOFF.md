@@ -2308,3 +2308,49 @@ Retain the flag for comparison. Next target the residual J=1 cost by
 stratifying the v=M, depth(b)=depth(J) samples into the two board
 orderings before descent. This avoids spending probes on rejected pairs
 and tests whether the apparent effect is dominated by a rare surviving F.
+
+## Dense arithmetic progressions at 75 (exact profile lemma)
+
+In **each direction** write p[i] for the sizes. Some equally spaced
+triple has sum at least 33. Count 012 and 456 twice apiece and 123,
+345 and 036 once apiece. Each index appears three times, so the
+seven sums total 225, above 7 × 32. This uses no plane ceiling.
+
+An extra condition makes the two outer boards cheaper to enumerate.
+Ask for a pair of the same index parity with sum at least 23. If
+none exists, write a group's largest size as 11+d when it exceeds 11.
+Every other member is then at most 11−d. A parity group of length L
+therefore loses at least (L−2)d from 11L. Groups without a large
+member also have nonnegative loss. The two losses sum to 2. Thus
+there is no 14. A 13 must be odd-indexed, forcing the other odd sizes
+to be 9 and all four even sizes to be 11. For an even-indexed 12
+the other evens are 10 and all odds 11. For an odd-indexed 12 either
+the other odds are 9,10 and the evens all 11, or the other odds are
+10,10 with one even 10 and three even 11s. Including the 28 ceiling-11
+profiles gives 3 + 4 + 6 + 12 + 28 = 53 labelled exceptions.
+
+**Exact census.** For each profile take the best triple sum over
+same-parity pairs reaching 23 and their respective midpoints. None
+means no such pair. The maximum here is for one axis only.
+
+| Maximum | None | 31 | 32 | ≥33 |
+|---|---:|---:|---:|---:|
+| 11 | 28 | 0 | 0 | 0 |
+| 12 | 22 | 7 | 76 | 4,872 |
+| 13 | 3 | 21 | 256 | 69,132 |
+| 14 | 0 | 55 | 568 | 378,959 |
+
+    TIES=3 python3 -m a7.progressions > build/a7/ties3/census.log 2> build/a7/ties3/census.err
+
+453,999 vectors in 0.96 s, checked against C(29,6) − 7 C(14,6) by
+counting deficits from 14. The first run caught an off-by-one in
+a hardcoded expected total, replaced by this formula. The controls
+repeated the TIES=3 small searches above and checked the profile and
+triple generators against direct enumeration at both targets for
+n=3,4,5. The known 74 has best qualifying sums 35,33,33.
+
+A split requiring both 23 outside and 33 total has 1,036 exceptional
+vectors, including all ceiling-11 vectors. These counts give no
+probability measure on solutions. Even a single ordered 12/11 pair of
+sizes permits 471,860 × 4,399,596 board pairs. Use the lemma to select
+anchors or constrain the exceptional branch, never to discard it.
