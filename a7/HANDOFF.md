@@ -2418,3 +2418,109 @@ of 40 matched the reference. Side seven below is sampling only.
 Against the TIES=3 logs the combined J=0,1 estimate was about flat on
 67 and improved under 2× on 71 and 89. One pair accounts for 87.6%
 at (89,0). The 3× screening gate failed. Keep this switch off.
+
+## Global tests: secant meetings and involution orbits
+
+Commit d6a903a records the earlier progression work. The two pilots
+here use the TIES=3 controls. Build the control binaries from the repo
+root if missing. No side-seven exclusion is claimed.
+
+    mkdir -p build/a7/ties3 build/a7/meeting
+    for n in 3 4 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DN=$n a7/budget.cpp -o build/a7/ties3/b$n
+    done
+    TIES=3 python3 -m a7.secant_meetings >build/a7/meeting/check.log 2>build/a7/meeting/check.err
+    TIES=3 python3 -m a7.fold_pilot >build/a7/meeting/fold2.log 2>build/a7/meeting/fold2.err
+
+Both drivers reran all exact TIES=3 controls. DFS nodes for targets
+16/17 were 8/3, for 28/29 were 733/37, and for 40/41 were
+7,467,274/1,025,377. Both recovered the two 16s, fourteen 28s and
+4,898 sets of 40 (matching rectangles.cpp by coordinates) and no set
+one point larger. They verify the saved 74. Times below exclude these
+reference searches.
+
+### Integer secant collision inequality (exact, weak on controls)
+
+Let b(h) count lines through h holding two selected points other than
+h. This vanishes on selected points. In any cell class write B for
+the sum of b, C for the sum of binom(b,2), H for the number of holes.
+For each positive integer r,
+
+    H binom(r+1,2) >= r B - C.
+
+At each hole the difference is (b-r)(b-r-1)/2. Two different lines
+meeting at h determine a unique plane. Thus C counts four-point
+configurations that can be charged to individual planes, including
+oblique planes, with no ambiguity. This goes beyond third moments.
+
+For diagnostics maximize the lower bound on H over r, first on the
+whole cube and then separately on each cell orbit of the cube group.
+The gap is actual holes minus this real lower bound, before rounding.
+At n=3,4,5 the global gaps were respectively 0.5, 2–2.4, 6.9–18.87.
+Splitting by orbits gives 0, 0–0.67, 0–8.5. Only two of the 4,898
+side-five optima had an orbit gap below one. The saved 74 gives
+B=1,635, C=4,687, global gap 526/21 and orbit gap 182503/13860.
+Times for n=3,4,5,7 were 0.001, 0.003, 0.165, 0.053 s. These are
+values on known sets, not bounds on the gap for an unknown 75.
+
+### Recovering orientations of occupied orbits (exact conditional result)
+
+Choose any nonidentity order-two cube symmetry g. Specify the occupancy
+count of each orbit of g, including its fixed cells. Write I for the
+selected fixed cells and all points in doubly occupied pairs. A
+singly occupied pair has one unknown bit. Both S and gS must be legal.
+An occupied core point and two singletons on a line force exactly one
+of those two sites to be selected. Three singleton sites on a line
+must not all have the same occupancy. These relations are global even
+when the set itself has no symmetry.
+
+For this diagnostic name each bit by whether its pair flips relative
+to the supplied legal solution. The binary rule then equates two flip
+bits. For a triple, if the two sites with equal original occupancy
+are already constrained to flip together, the third must flip with
+them too. Iterate merges until stable. This is a necessary condition
+only. When one component remains, the two legal orientations S and gS
+exhaust the possibilities. With c components there are at most 2^c
+orientations.
+
+One representative per cube orbit, all 19 order-two maps except those
+fixing that set. Count (representative,g) pairs equally, not weighted
+by orbit size. The columns give the number collapsing to one component.
+The last two columns are samples using the exact core and a shuffled
+floor(2/3) of the singly occupied pairs with seed 17. Medians are the
+upper middle order statistic. The run times are 0.001, 0.013, 2.26
+and 0.225 seconds respectively.
+
+| n | Pairs tested | Binary only | After closure | Partial median bits | Partial median groups |
+|---|---:|---:|---:|---:|---:|
+| 3 | 10 | 10 | 10 | 2 | 1 |
+| 4 | 36 | 12 | 16 | 18 | 18 |
+| 5 | 2217 | 589 | 1919 | 14 | 3 |
+| 7 | 18 | 0 | 18 | 38 | 4 |
+
+**Saved 74 only.** For all 18 maps changing it, the orbit counts
+determine the set up to g. There were 44–68 singletons and 2–46
+components before triple propagation. In the partial sample, orient
+the largest component toward the witness, allowed by the global flip.
+Eliminate each unused pair whose two sites both lie on secants of
+this component and I. The median excess of remaining candidate pairs
+over the number still needed was six, range 0–82. The pilot knows the
+core and part of the support. It does not show those are cheap to find.
+
+**General overlap guarantee.** Every 75 shares at least ten points with
+some nonidentity product of coordinate reflections. For the group of
+eight such maps, including identity, sum |S intersect gS| over g.
+An orbit of size m with s selected points contributes 8s²/m. There
+are 27, 27, 9 and 1 orbits of sizes 8, 4, 2 and 1. The 75 cheapest
+marginal costs are 27 ones, 27 twos and 21 threes, totaling 144.
+Subtracting the identity leaves at least 69 over seven maps. The
+symmetry exclusion means none fixes a 75. This only guarantees a
+core of ten, not that the remaining orientations will collapse.
+
+**Next gate.** Build a signed union-find using canonical endpoints
+instead of witness-relative flips. Grow supports from a fixed core,
+testing candidate pairs for inconsistent cycles and checking triple
+relations incrementally. Compare with the identical support search
+deferring signs until the leaf. Check complete orientation lists
+against direct enumeration at small sides. Benchmark on wrong branches
+as well as witness prefixes before attempting any enumeration of cores.

@@ -128,6 +128,13 @@ lies in this regime.
 
 ### 3.5 Local results around the saved 74
 
+* For each of the 18 order-two cube symmetries g changing the saved 74,
+  the occupancy counts on its singleton and two-cell orbits determine
+  the set up to applying g. Collinear triples force all orientation
+  bits to flip together ([fold_pilot.py](fold_pilot.py)). This is
+  conditional on knowing the counts. Every hypothetical 75 overlaps
+  some nonidentity combination of coordinate reflections in at least
+  ten points, by the orbit count in “Global tests” in the handoff.
 * A 75 must omit witness points in at least 5 of the 8 colour classes of
   every copy of the saved 74 ([blocks.cpp](blocks.cpp), cross-checked by CP-SAT).
 * A fractional 75 that survived triple-level moment constraints was
