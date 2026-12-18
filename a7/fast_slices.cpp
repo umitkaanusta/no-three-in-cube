@@ -2,6 +2,7 @@
 // tabulate the largest legal subset of each mask by subset DP.
 // Usage as slices. For case 4 at odd target, AXIS selects a fixed
 // point by its distance from the nearer end of the axis (0..n/2).
+// DENSE=1 enables adaptive size branching in case 4.
 // SAMPLE and STRIDE are for timing only.
 #define SLICES_LIBRARY
 #include "slices.cpp"
@@ -146,6 +147,21 @@ struct Node {
 };
 #ifndef BACKBONE_LIBRARY
 double weight[29][29];
+bool dense;
+double score[13][25][8];
+void dense_setup() {
+    // Ordering only. Prefer dense boards and avoid large candidate lists.
+    for(int c=0;c<slices;c++) {
+        auto &l=layer[c];
+        for(int k=0;k<=l.len;k++) {
+            double f=double(l.len-k)/l.len, w=exp(0.08*l.len-0.15*k);
+            for(int v=0;v<=l.top;v+=2) {
+                score[c][k][v/2]=w*l.list[v].size();
+                w*=f*exp(-1.1);
+            }
+        }
+    }
+}
 struct Worker {
     Stack sol{};
     int fixed=0;
@@ -170,6 +186,24 @@ struct Worker {
         }
         int slack=sum-t.need;
         if(slack<0) return;
+        if(dense) {
+            // Partition completions by the actual size of slice c.
+            // Either fill it to its cap or reduce its cap by one pair.
+            // The second branch leaves it open and may pick another slice.
+            for(;;) {
+                int c=-1;
+                double best=1e100;
+                EACH(a,t.open) if(t.cap[a]) {
+                    double w=score[a][size(blocked[a])][t.cap[a]/2];
+                    if(w<best) best=w,c=a;
+                }
+                if(c<0) c=low(t.open); // only empty boards remain
+                expand(t,c,blocked[c],t.cap[c]);
+                if(slack<2 || t.cap[c]==0) return;
+                t.cap[c]-=2;
+                slack-=2;
+            }
+        }
         // Estimate the number of branches from the density of free cells.
         // Only the order depends on this estimate.
         double best=1e100;
@@ -185,14 +219,17 @@ struct Worker {
             w*=weight[l.len][size(blocked[d])];
             if(w<best) best=w,c=d;
         }
+        expand(t,c,blocked[c],max(0,t.cap[c]-slack));
+    }
+    void expand(Node &t,int c,Bits blocked,int minimum) {
         auto &l=layer[c];
         t.open^=1<<c;
         // Reuse the union of secants through each prospective orbit and
         // all previously selected orbits across siblings.
         Block add[28];
         Bits ready=0;
-        for(int v=t.cap[c];v>=max(0,t.cap[c]-slack);v--)
-            l.indexer[v].each(l.list[v],blocked[c],[&](Bits m) {
+        for(int v=t.cap[c];v>=minimum;v--)
+            l.indexer[v].each(l.list[v],blocked,[&](Bits m) {
                 if(control && size(t.open)>=3) {
                     bool ok=false;
                     for(auto &s:tests) ok|=s[c]==l.decode(m);
@@ -215,6 +252,7 @@ struct Worker {
                 }
                 visit(u);
             });
+        t.open|=1<<c;
     }
 };
 struct Task { State t; int a; };
@@ -258,6 +296,8 @@ int main(int argc,char **argv) {
         read_control(argv[6]);
         for(int i=0;i<4;i++) tests[i]=transform(witness,i);
     }
+    dense=type==4 && getenv("DENSE") && atoi(getenv("DENSE"))==1;
+    if(dense) dense_setup();
     int distance=-1;
     if(const char *d=getenv("AXIS")) {
         if(type!=4 || !(target%2) || !(n%2) || d[0]<'0' ||
@@ -314,12 +354,22 @@ int main(int argc,char **argv) {
             // Random offset within the list of possible second boards.
             // Only for estimating time. STRIDE=1 visits every board.
             unsigned skip=stride==1 ? 0 : mt19937(i+777)()%stride;
-            EACH(b,t.open) {
-                if(type==4 && int(b)!=widest(t)) continue;
+            // In dense mode take a fullest remaining board within
+            // three heights of the middle, breaking ties by index.
+            // Include the widest open plane even for a degenerate band.
+            int band=t.open;
+            if(type==4) {
+                band=1<<widest(t);
+                if(dense) EACH(c,t.open)
+                    if(abs(int(c)-(n-1))<=3) band|=1<<c;
+            }
+            EACH(b,band) {
                 // Reversal fixes the middle first board pointwise in case 5.
                 if(type==5 && 2*jobs[i].a==slices-1 && 2*int(b)>=slices) continue;
                 for(int v=0;v<=t.cap[b];v++) {
                     State u=t;
+                    if(dense) EACH(c,band) if(c!=b)
+                        u.cap[c]=min(u.cap[c],v-2*(c<b));
                     if(!restrict_size(u,b,v)) continue;
                     for(auto m:layer[b].list[v]) {
                         if(skip) {skip--; continue;}
