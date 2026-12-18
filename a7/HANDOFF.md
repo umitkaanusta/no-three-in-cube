@@ -1872,6 +1872,30 @@ with a 3 outside the plane look idle. Their lines have exactly 3 points,
 spaced 3 apart (coordinates 0, 3, 6 in the long direction). Concentrating
 the obstruction in a few line families is not possible.
 
+## Pair moments plus plane distributions (exact small cases, negative)
+
+[lasserre_planes.py](lasserre_planes.py) (scratch venv with cvxpy and Clarabel):
+* Pair moments: Lasserre level 2, M = [[1, x], [x, Y]] PSD.
+* 0 ≤ Y_pq ≤ x_p and x_p + x_q − Y_pq ≤ 1.
+* Every line not inside a coordinate plane: sum ≤ 2, also multiplied by
+  x_p and by 1 − x_p.
+* Every coordinate plane: a distribution over its legal boards whose cell
+  and pair marginals equal x and Y. Boards are added by column generation,
+  with all boards listed under `--full` and seeds from known sets under
+  `--seed FILE`.
+
+| n | pair model alone (`--noplanes`) | with plane distributions | a(n) |
+|---|---:|---:|---:|
+| 3 | 16.62 | 16.00 (full and column generation agree) | 16 |
+| 4 | 30.51 | 29.11 (full and column generation agree, 62 s) | 28 |
+| 5 | 48.60 | not finished | 40 |
+
+Planes close 1.4 of the 2.5 gap at n = 4 and cannot prove a(4) = 28. At
+n = 5 they would have to close 7.6 of an 8.6 gap to pass the gate of 41,
+so the run was stopped. Without seeds, column generation from the empty
+board stays at 0 for at least 6 rounds at n = 5, because boards of
+different planes must agree on shared lines.
+
 ## Earlier work: the fractional 75
 
 [TRIPLES](TRIPLES.md) describes a fractional 75, now excluded (see the last

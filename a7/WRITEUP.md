@@ -166,6 +166,9 @@ Each line is a dead end with its reason, so nobody repeats it.
 * **Proven facts as pruning.** Feeding the central-plane sum (≤ 38) and the
   three-full-planes exclusion into the stack search removed no node: the
   capacity of the other planes is never tight before a set is nearly complete.
+* **Pair moments plus plane distributions.** Lasserre level 2 with exact
+  plane polytopes gives 29.11 at n = 4 (a(4) = 28) and the pair model alone
+  48.6 at n = 5 ([lasserre_planes.py](lasserre_planes.py)).
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.
