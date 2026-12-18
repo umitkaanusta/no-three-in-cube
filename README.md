@@ -1,5 +1,9 @@
 # Improved bounds for the no-three-in-line problem in three-dimensional grids: a(9), a(10) and a(11)
 
+**Paper:** [hexagon:2612.03406](https://hexagonmath.org/2612.03406v1)
+([PDF](paper/2612.03406v1.pdf)) ·
+**DOI:** [10.5281/zenodo.25362645](https://doi.org/10.5281/zenodo.25362645)
+
 ## Summary
 
 We fit **117 points** in a 9 × 9 × 9 grid with no three on a line, one more than
@@ -218,4 +222,4 @@ checked the other constructions in Lean and revised the documentation.
 ## License
 
 [MIT](LICENSE) covers the code and Lean proofs. [CC BY 4.0](LICENSE-CC-BY-4.0)
-covers the point sets and text.
+covers the point sets, text and [paper](paper/2612.03406v1.pdf).
