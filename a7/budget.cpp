@@ -1,0 +1,239 @@
+// Global deficit branching after F and B. Usage: budget target M J
+// (exhaust all B), or budget target M J samples_per_stratum seed (paired pilot).
+#define PERP_LIBRARY
+#include "perpplane.cpp"
+#include <cmath>
+namespace budget {
+// TIES=1 selects the innermost fullest x plane B, then smaller x.
+// TIES=2 also requires F to be innermost among all global maxima.
+// TIES=3 breaks remaining F ties by smallest D4-normalized board.
+int ties,priority[N];
+int interior(int i){return min(i,N-1-i);}
+bool initialize(Node& u,Mask f,int J,int b,Mask B){
+    if(!startStack(u,f,J,b,B,priority))return false;
+    if(ties>=2){
+        if(pop(B)==M && interior(b)>interior(J))return false;
+        if(ties==3 && pop(B)==M && interior(b)==interior(J))
+            for(int op=0;op<8;op++)if(image(B,op)<f)return false;
+        for(int i=0;i<N;i++)if(interior(i)>interior(J)){
+            u.xcap[i]=min(u.xcap[i],M-1);
+            u.ycap[i]=M-1;
+        }
+        // Omitting the analogous z cap weakens the test and remains safe.
+        if(accumulate(u.xcap,u.xcap+N,0)<goal ||
+           accumulate(u.ycap,u.ycap+N,0)<goal)return false;
+    }
+    return true;
+}
+struct Band { size_t end; int h; Node before; };
+struct Choices {
+    vector<Mask> boards;
+    vector<Band> bands;
+    void add(int h,const Node& u) {
+        if (boards.size()>(bands.empty()?0:bands.back().end))
+            bands.push_back({boards.size(),h,u});
+    }
+    Node at(size_t index) const {
+        for(auto& b:bands) if(index<b.end) {
+            Node u=b.before;
+            u.s[b.h]=boards[index]; u.done |= 1<<b.h;
+            return u;
+        }
+        abort();
+    }
+};
+// Expected number of v-boards if all v-subsets have the same chance
+// of being legal. This score is used solely to choose a branch.
+double choose[CELLS+1][2*N+1], density[2*N+1];
+void scores(){
+    for(int i=0;i<=CELLS;i++){
+        choose[i][0]=1;
+        for(int j=1;j<=min(i,2*N);j++)choose[i][j]=choose[i-1][j]+choose[i-1][j-1];
+    }
+    for(int v=0;v<=2*N;v++){
+        if(N==7 && v<9) density[v]=pow(0.985,v*(v-1)*(v-2)/6);
+        else {
+            int num=0;
+            enumerate(0,v,[&](Mask){num++;return false;});
+            density[v]=num/choose[CELLS][v];
+        }
+    }
+}
+bool branch(Node u,Choices& c,bool adaptive) {
+    if(!adaptive){
+        int h=-1;
+        bool ok=children(u,h,&c.boards);
+        c.add(h,u);
+        return ok;
+    }
+    Mask free[N]; int cap[N];
+    if(test(u,free,cap)<3)return false;
+    if(u.done==FULL)return true;
+    int slack=accumulate(cap,cap+N,0)-goal;
+    int open=FULL^u.done;
+    EACH(i,open)u.xcap[i]=cap[i];
+    // In the residual branch none of the previous top sizes occurred.
+    // Each rejected size consumes one unit of slack.
+    while(slack>=0) {
+        int h=-1;
+        double best=1e99;
+        EACH(i,open) {
+            int v=u.xcap[i],k=v-pop(u.s[i]);
+            double score=choose[pop(free[i])][k]*density[v];
+            if(score<best){h=i;best=score;}
+        }
+        int v=u.xcap[h];
+        partialS(u,free,h,v,1,c.boards);
+        c.add(h,u);
+        if(v==pop(u.s[h]))break;
+        u.xcap[h]--; slack--;
+    }
+    return true;
+}
+void exact(const Node& u,long long& nodes,long long& hits){
+    nodes++;
+    Choices c;
+    if(!branch(u,c,true))return;
+    if(u.done==FULL){
+        if(verify(u.s)==goal) {
+            string line="SET";
+            for(int x=0;x<N;x++)EACH(i,u.s[x])
+                line+=" "+to_string(x)+to_string(i/N)+to_string(i%N);
+            puts(line.c_str()); hits++;
+        }
+        return;
+    }
+    for(size_t i=0;i<c.boards.size();i++)exact(c.at(i),nodes,hits);
+}
+// Split once at a broad fanout. Children are contiguous by plane/size
+// in the adaptive tree. Pick one child uniformly per interval, weighting
+// by that interval's actual length (including any rounding remainder).
+void descend(Node u,bool mode,mt19937_64 &rng,int split,double w,double &nodes,double &secs){
+    for(;;){
+        nodes+=w;
+        auto t0=chrono::steady_clock::now();
+        Choices c;
+        branch(u,c,mode);
+        secs+=w*chrono::duration<double>(chrono::steady_clock::now()-t0).count();
+        if(c.boards.empty())break;
+        size_t size=c.boards.size();
+        if(split>1 && size>=64){
+            for(int i=0;i<split;i++){
+                size_t lo=size*i/split,hi=size*(i+1)/split;
+                size_t j=uniform_int_distribution<size_t>(lo,hi-1)(rng);
+                descend(c.at(j),mode,rng,1,w*(hi-lo),nodes,secs);
+            }
+            return;
+        }
+        w*=size;
+        u=c.at(uniform_int_distribution<size_t>(0,size-1)(rng));
+    }
+}
+}
+int main(int argc,char **argv){
+    using namespace budget;
+    if(argc!=4 && argc!=6)return 1;
+    goal=atoi(argv[1]); M=atoi(argv[2]); int J=atoi(argv[3]);
+    int samples=argc==6?atoi(argv[4]):0,seed=argc==6?atoi(argv[5]):0;
+    int split=getenv("SPLIT")?atoi(getenv("SPLIT")):1;
+    if(split<1||split>64)return 1;
+    ties=getenv("TIES")?atoi(getenv("TIES")):0;
+    if(ties<0||ties>3)return 1;
+    for(int i=0;i<N;i++)for(int j=0;j<N;j++)
+        priority[i]+=ties ? make_pair(-interior(j),j)<make_pair(-interior(i),i) : j<i;
+    if(J<0||J>=(N+1)/2||M<1||M>2*N||goal<1||(argc==6 && samples<1))return 1;
+    setup(); scores();
+    // Trace the normalized witness from a supplied stack, without
+    // exploring its siblings. The caller supplies the x-major cell IDs.
+    if(getenv("TRACE_SET")){
+        Stack s{};
+        Mask f=0;
+        for(int i=0;i<goal;i++){
+            int id;
+            if(scanf("%d",&id)!=1||id<0||id>=N*CELLS)abort();
+            s[id/CELLS]|=bit(id%CELLS);
+            if(id/N%N==J)f|=bit(id/CELLS*N+id%N);
+        }
+        if(pop(f)!=M||!canonical(f)||verify(s)!=goal)abort();
+        int b=0;
+        for(int i=1;i<N;i++)if(make_pair(pop(s[i]),-priority[i])>make_pair(pop(s[b]),-priority[b]))b=i;
+        Node u;
+        if(!initialize(u,f,J,b,s[b]))abort();
+        while(u.done!=FULL){
+            Choices c;
+            branch(u,c,true);
+            size_t begin=0;
+            int found=0;
+            for(auto &band:c.bands){
+                bool covers=true;
+                for(int i=0;i<N;i++)if(pop(s[i])>band.before.xcap[i])covers=false;
+                if(covers)for(size_t i=begin;i<band.end;i++)if(c.boards[i]==s[band.h]){
+                    u=c.at(i);
+                    found++;
+                }
+                begin=band.end;
+            }
+            if(found!=1)abort();
+            printf("TRACE %d planes, %zu children, 1 matching\n",pop(u.done),c.boards.size());
+        }
+        if(u.s!=s)abort();
+        return 0;
+    }
+    vector<Mask> roots;
+    for(auto f:catalogue(M))if(canonical(f))roots.push_back(f);
+    auto start=chrono::steady_clock::now();
+    long long total=0,found=0;
+    for(int v=(goal+N-1)/N;v<=M;v++){
+        vector<Mask> lists[1<<N];
+        for(auto m:catalogue(v))lists[(m>>(N*J))&FULL].push_back(m);
+        for(int b=0;b<N;b++){
+            if(N*v-priority[b]<goal)continue;
+            if(ties>=2 && v==M && interior(b)>interior(J))continue;
+            vector<size_t> ends;
+            size_t width=0;
+            for(auto f:roots){
+                width+=lists[(f>>(N*b))&FULL].size();
+                ends.push_back(width);
+            }
+            if(!width)continue;
+            size_t reps=samples?size_t(samples):width;
+            vector<array<double,4>> results(samples);
+            atomic<size_t> cursor{0};
+            atomic<long long> nodes{0},hits{0};
+            vector<thread> pool;
+            for(int j=0;j<8;j++)pool.emplace_back([&]{
+                long long n=0,k=0;
+                for(size_t p;(p=cursor++)<reps;){
+                    unsigned long long key=((seed*100ull+v)*10+b)*1000003+p;
+                    size_t r=samples?mt19937_64(key)()%width:p;
+                    auto i=upper_bound(ends.begin(),ends.end(),r)-ends.begin();
+                    Mask f=roots[i];
+                    Mask B=lists[(f>>(N*b))&FULL][r-(i?ends[i-1]:0)];
+                    Node u;
+                    if(!initialize(u,f,J,b,B))continue;
+                    if(!samples)exact(u,n,k);
+                    else for(int l=0;l<2;l++){
+                        int a=l^(p&1);
+                        mt19937_64 rng(key+100000000003ull);
+                        descend(u,a,rng,split,1,results[p][2*a],results[p][2*a+1]);
+                    }
+                }
+                nodes+=n;hits+=k;
+            });
+            for(auto &w:pool)w.join();
+            total+=nodes;found+=hits;
+            if(samples){
+                for(int p=0;p<samples;p++){
+                    auto &r=results[p];
+                    printf("P %d %d %d %d %d %zu %.9g %.9g %.9g %.9g\n",M,J,seed,v,b,width,r[0],r[1],r[2],r[3]);
+                }
+                fflush(stdout);
+            }
+        }
+    }
+#ifdef REUSE
+    fprintf(stderr,"reuse %lld queries %lld positive %lld negative\n",Memo::calls.load(),Memo::yes.load(),Memo::no.load());
+#endif
+    printf("%s %d %d %d %lld nodes %lld hits %.3fs\n",samples?"PROBE":"DONE",goal,M,J,total,found,
+           chrono::duration<double>(chrono::steady_clock::now()-start).count());
+}

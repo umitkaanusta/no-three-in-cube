@@ -99,7 +99,13 @@ int test(const Node &u, Mask free[N], int cap[N]) {
 // point of m and a fixed point of a third plane; the exact largest boards
 // (containing their fixed points, capped by xcap) must still reach the goal.
 // Upper bounds only, so no completion is lost.
+#ifdef REUSE
+#include "reuse.hpp"
+#endif
 void partialS(const Node &u, const Mask freeAll[N], int h, int v, int depth, vector<Mask> &out) {
+#ifdef REUSE
+    Memo memo[N];
+#endif
     static thread_local Stack loss[CELLS];
     int open = (FULL ^ u.done) & ~(1 << h), base = v - goal;
     for (int x = 0; x < N; x++) if (u.done >> x & 1) base += pop(u.s[x]);
@@ -120,7 +126,11 @@ void partialS(const Node &u, const Mask freeAll[N], int h, int v, int depth, vec
             EACH(i, m & ~u.s[h]) b &= ~loss[i][x];
             avail[x] = b | u.s[x];
             int c = u.xcap[x];
+#ifdef REUSE
+            left -= c - memo[x].get(u.s[x], b, c, max(pop(u.s[x]), c - left));
+#else
             left -= c - capacity(u.s[x], b, c, max(pop(u.s[x]), c - left));
+#endif
             if (left < 0) return false;
         }
         if (!lines) return true;
@@ -257,13 +267,14 @@ bool start(Node &u, Mask A, int a, int j, Mask P) {
 // x plane (earliest on ties) at height b, size v >= ceil(goal/N), agreeing with
 // F on the line x = b, y = J. Other x planes get at most v (v-1 before b).
 vector<Mask> byRowJ[1 << N];  // x-plane boards (cells N*y+z), keyed by row y = J
-bool startStack(Node &u, Mask F, int J, int b, Mask B) {
+bool startStack(Node &u, Mask F, int J, int b, Mask B, const int *priority=nullptr) {
     u = Node{};
     u.J = J;
     int v = pop(B), sum = v;
     for (int t = 0; t < N; t++) {
         u.ycap[t] = M;
-        u.xcap[t] = t == b ? v : min(M, v - (t < b));
+        bool earlier=priority ? priority[t]<priority[b] : t<b;
+        u.xcap[t] = t == b ? v : min(M, v - earlier);
         if (t != b) sum += u.xcap[t];
     }
     if (sum < goal) return false;
@@ -279,6 +290,7 @@ bool startStack(Node &u, Mask F, int J, int b, Mask B) {
 }  // namespace pp
 using namespace pp;
 
+#ifndef PERP_LIBRARY
 int main(int argc, char **argv) {
     if (argc < 5) return 2;
     string mode = argv[1];
@@ -387,3 +399,4 @@ int main(int argc, char **argv) {
     }
     return 2;
 }
+#endif

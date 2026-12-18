@@ -176,6 +176,12 @@ Each line is a dead end with its reason, so nobody repeats it.
   both outer boards, and only the "no middle board fits" part is monotone,
   which is rare (34,828 of 4.4 million). Reusable cores would require the
   search to be rewritten.
+* **Forcing a full plane by small moves (exact controls).** At side five,
+  206 of the 4,898 optimal sets cannot reach a full plane through any chain
+  of one- or two-point replacements preserving size and legality. Even
+  among asymmetric starts, 48 need at least one move changing 11 points.
+  The saved 74 has no legal one- or two-point replacement. These tests
+  leave open a structural theorem specific to a 75.
 
 ## 6. Cost of an exhaustive proof (estimates)
 
@@ -206,6 +212,47 @@ gave nothing more.
 For scale: the ceiling-11 case is about 30 CPU-years with the earlier
 central-triple tools, and the full problem with naive layer search is
 about 10¹⁷ tests.
+
+### Adaptive deficit branching (promising pilot)
+
+After fixing F and the fullest perpendicular plane B, compute the
+capacities of all open slices. Try filling one slice to its cap. If it
+falls short, lower that cap by one and reconsider **which** slice to
+try next. Each such rejection spends one unit of the global slack.
+Choose the cheapest estimated board list at each step. This transfers
+the adaptive idea from the symmetry search to arbitrary sets.
+
+**Exact control.** At side five, excluding 41 took 2,195,834 nodes
+versus 10,274,821 for the previous perpendicular stack with PRUNE=1.
+Both recover all 4,898 sets of 40.
+
+**Sampling only.** On matching starting boards at M=14, J=0 and 1,
+the estimated branch time improved by at least 3× on both seeds.
+The same held on one seed at M=13. One path contributed 91% of one
+estimate. The table above therefore remains a cost map of the earlier
+algorithms.
+
+**M=12 follow-up (sampling only).** Splitting each broad probe into
+eight paths kept the estimated adaptive advantage above 3× at all four
+heights on two seeds. Individual starting pairs still accounted for
+11–45% of estimated adaptive time, well above the 5% target. Heights
+0 and 1 together accounted for over 90% on both seeds. Sample more
+distinct starting pairs there before budgeting a full run.
+
+Reusing feasible boards and failed capacity checks skipped 79–81% of
+the tested capacity calls. Most hits were feasible boards. The measured
+pilot runs more than doubled in speed, but weighted estimates of the
+adaptive tree improved by much less. See “Size 12, split estimates and
+capacity reuse” in the handoff.
+
+**Choosing among tied maxima.** Prioritizing the innermost largest
+plane, then the smallest board mask up to square symmetry, and taking
+the innermost fullest perpendicular plane (TIES=3) further reduced the
+exact side-five exclusion to 1,025,377 nodes. This changes which
+orientation represents a set. At M=12 a fresh pilot estimated a 3.2×
+gain across all heights, but the gain at height 1 was below 3× and a
+single start supplied 62% of its estimate. See “Prioritizing interior
+maxima” in the handoff. The original tie rules remain the default.
 
 ## 7. Open questions and idea seeds
 
@@ -244,5 +291,6 @@ Useful starting points for new ideas, roughly from most to least concrete.
 | [early_rows.cpp](early_rows.cpp), [inner.cpp](inner.cpp), [voids.cpp](voids.cpp) | ceiling-11 searches |
 | [margins.cpp](margins.cpp), [row_lift.cpp](row_lift.cpp), [two_views.cpp](two_views.cpp), [free_views.cpp](free_views.cpp), [bridge.cpp](bridge.cpp) | projections and margins |
 | [maxplane.cpp](maxplane.cpp), [perpplane.cpp](perpplane.cpp) | largest-plane split and cost estimates |
+| [budget.cpp](budget.cpp), [test_budget.py](test_budget.py), [budget_report.py](budget_report.py) | adaptive branching, exchange distances and stratified probes |
 | [face.cpp](face.cpp) | layers behind a full face (negative) |
 | [rectangles.cpp](rectangles.cpp) | fast exact n = 5 search (all 4,898 sets of 40) |
