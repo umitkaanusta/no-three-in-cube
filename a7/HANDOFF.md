@@ -2565,10 +2565,48 @@ the core fixed, propagation removes 0.6% of nodes.
 | edge-turn | 90.3M, 42.5 s | 250M, 22.9 s | 14.8M, 6.35 s | 44.2M, 3.56 s |
 | point | 156M, 63.2 s | 440M, 42.9 s | 30.3M, 11.2 s | 96.4M, 7.92 s |
 
-Node ratio 2.1–6.4x, wall time 1.0–2x **slower** for eager. Gate (10x
-nodes and 3x wall) **fails**. In both modes nearly every leaf whose
+Node ratio 2.1–6.4x, wall time 1.0–2x **slower** for eager at n=4.
+This does **not** carry over to n=7 (next subsection): side-four lines
+hold at most four cells, so the orientation rules rarely bite. In both modes nearly every leaf whose
 support reaches the target has no legal orientation (n=3 x-reflection
 deferred: 6 of 7 leaves; n=4 x-reflection eager: 64,339 of 64,342), so propagation
 alone does not decide the orientations either. Direction pruned by the
-user on 18 Dec 2026. Suggested pivot: force properties of the occupied
-pairs before searching them.
+user on 18 Dec 2026 on the n=4 numbers; the n=7 pilot below reverses
+the gate verdict but not the overall conclusion.
+
+### n=7 pilot and the large-core pivot (sampling only)
+
+    PYTHONPATH=. python3 a7/fold_cores.py 200        # support cost vs core size
+    # complete fold search: mode full, PROBES=300 SEED=11 (build/a7/fold/full7.log)
+    # per-node cost: LIMIT=3000000 (build/a7/fold/pernode.log)
+
+**Exact-core support search, target 75, Knuth estimates (200 probes,
+heavy tails).** Cores S & gS of the saved 74 under its 18
+non-stabilising involutions (6–30 points, 45–69 singletons): eager
+3.5e11–1.5e29 nodes, deferred 5.4e13–7.8e32, node ratio 150x to 1e8x.
+Per node eager costs 2x (diag-plane, core 30: 0.40 vs 0.19 us), 5x
+(plane, core 27) and 37x (point, core 6: 10.0 vs 0.27 us). Estimated
+wall gain 31–86x on those three. **The 10x/3x gate passes at n=7** as
+an estimate. Synthetic large cores from the stabiliser g0 with j
+doubles removed: core 72–58 cost 130–1,050 nodes, core 50 cost
+5.9e3–5.3e4, with no difference between modes.
+
+**Complete search (full mode, cores and supports together, one g per
+class, 300 probes):** eager 2.2e25 (plane), 1.8e26 (diag-plane), 2.0e28
+(face-turn), 2.2e31 (point), 2.0e30 (edge-turn) nodes; deferred
+6.6e32–3.1e36. Even the best is ~1e11 CPU-years against ~400 for the
+stack search (M=14). Propagation is strong, but the fold search's other
+pruning (cell order, axis-line bound) is far weaker.
+
+**Large cores in known optima (exact data).** Over all 19 involutions,
+each of the 4,176 asymmetric sets of 40 at n=5 has a core of at least
+25 (median class 36–38); 722 sets are symmetric. The saved 74's
+nonstabilising cores are at most 30. Only a core of 10 is proven for a
+75 (orbit count above).
+
+**Verdict.** A per-core support search is cheap only for cores of
+roughly 50 or more (about 1e4 nodes); at core 30 it is already about
+1e11 nodes per core, before counting cores. The pivot would need a
+proof that every 75 has an involution core of about 50, plus an
+enumeration of g-invariant legal cores of that size. Neither exists,
+and the counting argument gives 10. Not pursued further.
