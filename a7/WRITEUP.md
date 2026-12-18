@@ -156,6 +156,10 @@ Each line is a dead end with its reason, so nobody repeats it.
   26–28 points of 28 ([face.cpp](face.cpp), exact, 7 s). Every bound on two
   or three slices comes out loose. Contradictions appear only once most of
   the cube is involved.
+* **Vertical-plane LP.** Every line not parallel to z lies in a vertical plane.
+  Distributions over each plane's legal boards, agreeing on shared z-lines,
+  give 48 at n = 5 and the trivial 32 at n = 4. Planes that meet in one
+  line carry only pairwise information.
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.

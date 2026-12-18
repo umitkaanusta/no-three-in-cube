@@ -1756,6 +1756,30 @@ allow 27 and the rest 26. g(14) ranges over 11–14 and g(13) over 13–14. At s
 five every full face allows 18 of 20. A full face barely constrains the next
 two layers, so caps per pair of layers cannot drive the face case. Not pursued.
 
+## Vertical-plane LP (exact, negative)
+
+Every line not parallel to z lies in a vertical plane ax + by = c, whose
+legal sets are those of a k × n grid. The LP gives each vertical plane with
+≥ 3 base points a distribution over its legal boards, and requires the
+planes through each z-line to induce the same distribution of patterns on
+it (subsets of size ≤ 2). Whole-integer solutions are exactly the legal
+sets. It was solved by column generation in HiGHS, pricing by a scan over
+all legal boards.
+
+| n | planes | legal boards (k = 3, 4, 5) | LP bound | a(n) |
+|---|---:|---|---:|---:|
+| 3 | 8 | 230 | 16 | 16 |
+| 4 | 14 | 885, 4,812 | 32 (every cell ½) | 28 |
+| 5 | 32 | 2,689, 20,149, 109,536 | 48 (84 s) | 40 |
+
+It misses the gate of 41 at n = 5, and at n = 4 it reaches the trivial
+2n². Adding the planes that stand on the x- and y-axes cannot help at
+n = 4: each family accepts the all-½ solution, and the families meet only
+in cell averages. Planes that share one line carry only pairwise
+information, the same thing that left the two- and three-slice bounds
+loose. Scripts: build/a7/vplane/common.py and vlp.py (scratch venv with
+highspy, `vlp.py n`).
+
 ## Earlier work: the fractional 75
 
 [TRIPLES](TRIPLES.md) describes a fractional 75, now excluded (see the last
