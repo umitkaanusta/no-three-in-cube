@@ -1830,6 +1830,48 @@ well above 75 at the levels the search reaches, so neither the central plane
 nor a z cap of 13 is ever forced. Both facts bind only near complete sets.
 Log: build/a7/mp/val/est7.log. Source before: build/a7/mp/perpplane.before-central.cpp.
 
+## Which line families carry the obstruction (sampling, plus constructions)
+
+[line_families.py](line_families.py) runs ls.c with no symmetry on chosen
+direction classes (sorted absolute primitive steps), 10 seeds each.
+Dropping lines gives a relaxation, so a set found above the record is a
+real construction showing the dropped class is needed. Failing to find
+one is only sampling.
+
+    python3 -m a7.line_families 5 10 10 drop
+    python3 -m a7.line_families 7 60 10 drop
+    python3 -m a7.line_families 7 120 10 keep 001 011 012 013 023 111 112
+
+Side five (all lines: 40). Dropping (0,0,1), (0,1,1), (0,1,2) or (1,1,1)
+gives 56, 48, 42 and 42. Dropping (1,1,2) or (1,2,2) gives 40. Keeping
+only (0,0,1), (0,1,1), (0,1,2), (1,1,1) still gave 40. Dropping (1,1,1)
+or (0,1,2) from that set gives 42.
+
+Side seven (all lines: 73 and 74 in two runs; the 74 is the first found
+without imposed symmetry):
+
+| dropped class | lines | best |
+|---|---:|---:|
+| (0,0,1) | 147 | 104 |
+| (0,1,1) | 378 | 92 |
+| (0,1,2) | 924 | 80 |
+| (1,1,1) | 244 | 78 |
+| (1,1,2) | 708 | 75 |
+| (0,1,3), (0,2,3), (1,1,3), (1,2,2), (1,2,3) | | 74 |
+| (1,3,3), (2,2,3), (2,3,3) | | 73 |
+
+Kept sets: all in-plane classes plus (1,1,1) give 76. (0,0,1), (0,1,1),
+(0,1,2), (1,1,1), (1,1,2) give 78: (0,1,3) and (0,2,3) back each other
+up. All in-plane classes plus (1,1,1) and (1,1,2) give 75, breaking two
+(1,2,2), two (1,2,3) and one (2,3,3) line. Adding (1,2,2) gave 74 (8
+classes), breaking two (1,2,3) lines.
+
+So the obstruction is spread over at least 8 of the 13 classes: every
+in-plane class plus (1,1,1), (1,1,2) and (1,2,2). Only the five classes
+with a 3 outside the plane look idle. Their lines have exactly 3 points,
+spaced 3 apart (coordinates 0, 3, 6 in the long direction). Concentrating
+the obstruction in a few line families is not possible.
+
 ## Earlier work: the fractional 75
 
 [TRIPLES](TRIPLES.md) describes a fractional 75, now excluded (see the last
