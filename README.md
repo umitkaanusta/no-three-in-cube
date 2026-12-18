@@ -1,8 +1,11 @@
 # Improved bounds for the no-three-in-line problem in three-dimensional grids: a(9), a(10) and a(11)
 
-**Paper:** [hexagon:2612.03406](https://hexagonmath.org/2612.03406v1)
-([PDF](paper/2612.03406v1.pdf)) ·
-**DOI:** [10.5281/zenodo.25362645](https://doi.org/10.5281/zenodo.25362645)
+[![Paper](https://img.shields.io/badge/hexagon-2612.03406-b31b1b.svg)](https://hexagonmath.org/2612.03406v1)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25362645.svg)](https://doi.org/10.5281/zenodo.25362645)
+[![PDF](https://img.shields.io/badge/PDF-in_repo-red.svg)](paper/2612.03406v1.pdf)
+[![Lean](https://img.shields.io/badge/Lean-4.24.0-blue.svg)](lean/README.md)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
+[![Text: CC BY 4.0](https://img.shields.io/badge/text_%26_data-CC_BY_4.0-lightgrey.svg)](LICENSE-CC-BY-4.0)
 
 ## Summary
 
