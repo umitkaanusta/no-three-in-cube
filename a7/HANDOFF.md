@@ -1559,6 +1559,203 @@ identical strides before using it. The deficit bookkeeping in step 4 is
 already implied by the line check, since caps summing to 75 under the
 ceiling 11 force the deficit pattern.
 
+## Cost map by the largest plane (estimates only)
+
+`maxplane.cpp` splits every legal set by its largest coordinate plane M over
+all three axes. Rotate a largest plane A into x, reflect so its height a is
+at most 3, and normalize A under the eight square symmetries. B is a fullest
+remaining x plane, earliest height on ties, so |B| ≥ ⌈(75 − M)/6⌉. Other x
+planes are capped by |B| (|B| − 1 before B), and every plane is capped by M.
+Then complete with the central.cpp tests (per-plane caps). No symmetry is
+assumed. `exhaust` is a complete search. `estimate` is Knuth's random-probe
+estimate of the same tree (nodes, and CPU seconds from timing each probed node).
+
+    mkdir -p build/a7/mp
+    for n in 3 5 7; do clang++ -std=c++17 -O3 -mcpu=native -pthread -DN=$n a7/maxplane.cpp -o build/a7/mp/m$n; done
+    build/a7/mp/m5 exhaust 41 M a 8          # M = 9, 10; a = 0, 1, 2
+    build/a7/mp/m5 exhaust 40 M a 8          # M = 8, 9, 10; a = 0, 1, 2
+    build/a7/mp/m7 estimate 75 M a 4000 7 10
+
+Validation at side five: 41 gives zero hits in all six (M, a) cases (3.6 s
+total). The 40 runs over all nine cases print 267 distinct sets whose orbits
+under the 48 cube symmetries are exactly the 4,898 known sets. The estimator
+on (41, M=9, a=0) gave 1.45e8 and 1.54e8 nodes with 20,000 probes against the
+exact 146,081,626. On (40, 9, 1) it gave 2.93e8 against 295,491,616. Its CPU
+seconds were about 1.4 times the measured total (21–23 against about 15).
+
+Side seven, goal 75, 4,000 probes each, CPU seconds (sampling only, wide spread):
+
+| M | a = 0 | a = 1 | a = 2 | a = 3 |
+|---:|---:|---:|---:|---:|
+| 14 (22 roots) | 4.3e12 | 3.0e11 | 2.1e9 | 9.9e10 |
+| 13 (1,954 roots) | 7.1e14 | 4.6e13 | 2.9e11 | 1.3e13 |
+| 12 (59,287 roots) | 5.0e15 | 3.2e14 | 1.1e13 | 1.0e15 |
+
+That is about 1.5e5 CPU-years for M = 14, 2.5e7 for M = 13 and 2e8 for M = 12.
+Almost every probe dies at depth 3 or 4: the cost is the number of third
+boards after one pair, times one test each. Height 2 for the largest plane
+is consistently about 100 times cheaper than heights 0 and 3. Even the cheapest
+case needs a reduction of at least 10³–10⁵ in the third-board step before an
+exhaustive run is realistic. M ≤ 11 was not estimated here; see the
+ceiling-11 notes.
+
+### Pruning partial boards in maxplane (`PRUNE=D`)
+
+With D rows of the next board left, `partial()` tests the partial board m
+(free = cells allowed in its unfilled rows). Every open parallel plane loses
+each cell on a secant through a point of m and a fixed point. Its row and
+column bound, capped by its per-plane cap, plus the fixed points and the
+target size v must reach 75. Each transverse plane is capped by
+min(M, its x-line bound, its in-plane line bound), and the caps must reach 75.
+These are upper bounds only. The default PRUNE=0 is the original enumeration.
+The source before this change is build/a7/mp/maxplane.before-prune.cpp.
+
+Side five, all six (M, a) cases of 41 (zero hits each time), totals:
+
+| PRUNE | Nodes | Seconds |
+|---:|---:|---:|
+| 0 | 234,329,866 | 3.76 |
+| 1 | 8,764,819 | 1.51 |
+| 2 | 44,505,579 | 1.46 |
+| 3 | 134,104,167 | 2.51 |
+
+For every depth 1–3 the nine 40 runs again give 267 sets whose orbits are
+exactly the 4,898 known sets.
+
+Side seven estimates (2,000 probes, CPU seconds, sampling only):
+
+| M, a | PRUNE 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| 14, 2 | 3.4e9 | 5.7e8 | 4.3e8 | 2.2e9 |
+| 14, 3 | 1.4e11 | 3.1e9 | 3.0e9 | 2.5e10 |
+| 13, 2 | 3.7e11 | 3.6e10 | 3.9e10 | 3.6e10 |
+
+A gain of 8–45 times. The cheapest piece (M = 14, a = 2) is still about
+4e8 CPU seconds, roughly 14 CPU-years before the 1.4 calibration. Not yet runnable.
+
+### Where the maxplane time goes, and the exact partial check (`EXACT=1`)
+
+The estimator now also splits CPU seconds by depth and counts which test
+rejects a node with three fixed planes. On (M = 14, a = 2, PRUNE = 1) almost
+all time is spent on third boards C: 1,977 of 2,000 probes end with three
+planes fixed. The rejections there were parallel 1,858, rows 66, columns 18,
+pass 38. So the exact capacity of the other x planes is what kills (A, B, C).
+`EXACT=1` adds that exact capacity (capacity() on each open plane's remaining
+cells, an upper bound) to the partial check.
+
+Side five with EXACT=1 PRUNE=1: 41 again gives zero hits (5,176,569 nodes, 1.49 s
+over the six cases). The 40 runs give 269 SET lines with 267 distinct sets,
+because sets with tied largest planes appear in two cases. Their orbits are
+exactly the 4,898 known sets.
+
+Side seven estimates with EXACT=1 PRUNE=1 (2,000 probes, CPU seconds):
+
+| M, a | Before pruning | PRUNE 1 | EXACT, PRUNE 1 |
+|---|---:|---:|---:|
+| 14, 0 | 4.3e12 | – | 8.7e10 |
+| 14, 1 | 3.0e11 | – | 1.6e10 |
+| 14, 2 | 3.4e9 | 5.7e8 | 3.6e8 |
+| 14, 3 | 1.4e11 | 3.1e9 | 1.8e9 |
+
+PRUNE 2–4 with EXACT were no better at (14, 2): 4.7e8, 9.0e8, 5.1e8.
+The whole M = 14 case drops from about 150,000 to about 3,300 CPU-years.
+The cheapest piece is about 11 CPU-years. The remaining cost is the
+number of (A, B) pairs (22 × 29.3M per height) times third-board work.
+Changing the order of later planes no longer helps much. Next, the second
+plane itself needs pruning, or a stronger reason to choose it.
+
+### Perpendicular second plane (negative, estimates only)
+
+`perpplane.cpp` keeps the largest plane A, but takes as second plane P a fullest
+y plane, earliest index on ties. P has at least ⌈75/7⌉ = 11 points and must
+agree with A on their common line. Its points fix row j in every other x plane.
+x and z planes are capped by M, y planes by |P| (|P| − 1 before P). The other x
+planes are filled around their fixed row with the central.cpp tests. Same
+`exhaust` and `estimate` interface as maxplane.
+
+    for n in 3 5 7; do clang++ -std=c++17 -O3 -mcpu=native -pthread -DN=$n a7/perpplane.cpp -o build/a7/mp/q$n; done
+
+Side five: 41 gives zero hits in all six cases (106,969,077 nodes, 4.16 s).
+The 40 runs give 269 lines and 267 distinct sets, whose orbits are exactly the
+4,898 known sets (36.8 s). `maxplane perp` counts the second-plane candidates:
+about 1.0–1.2 million per root, against 29.3 million under the parallel rule
+(M = 14, a = 0, 2, 3; M = 13, a = 2: 1.16 million against 24.9 million).
+
+Side seven, M = 14, 2,000 probes, no partial pruning: a = 2 gives 1.3e11 CPU
+seconds and a = 3 gives 1.1e11. Compare 3.4e9 and 1.4e11 for maxplane without
+pruning. Losing the caps from the second largest parallel plane costs more
+than the 25-fold narrower second level saves; time piles up at depth 4.
+Not pursued. The parallel rule with EXACT=1 PRUNE=1 stays the best order.
+
+### Stack perpendicular to the largest plane (`perpplane s…`, best so far)
+
+Rotate a largest plane F (size M) to the y plane J ≤ 3 and normalize it under
+the eight symmetries of its square. Then stack along x. B is a fullest x
+plane, earliest on ties, so |B| ≥ ⌈75/7⌉ = 11. It must contain exactly F's
+points on their common line. The other x planes are capped by |B| (|B| − 1
+before B), and every plane by M. Each open x plane already holds its points
+from F in row J and nothing else there. So secants through B and F block cells
+in every other x plane at once, and the parallel caps from B remain. With
+M = 14 every x plane meets F in two points. `PRUNE=D` checks a partial
+board with D rows left: every other open x plane loses the cells on secants
+through a new point and a fixed point of a third plane. Their exact largest
+boards (containing their fixed points, capped) must still reach 75.
+Sources before these changes: build/a7/mp/perpplane.before-{stack,prune}.cpp.
+
+    build/a7/mp/q5 sexhaust 41 M J 8      # M = 9, 10; J = 0, 1, 2
+    PRUNE=1 build/a7/mp/q7 sestimate 75 M J 2000 7 10
+
+Side five: 41 gives zero hits in all six cases (56,978,427 nodes, 2.13 s
+unpruned). With PRUNE 1, 2, 3: 10,274,821, 23,344,329 and 41,250,722 nodes;
+1.64, 1.69 and 2.02 s. The 40 runs, unpruned (12.5 s) and with PRUNE=1, give
+269 lines and 267 distinct sets, whose orbits are exactly the 4,898 known sets.
+
+Side seven, 2,000 probes, CPU seconds (sampling only). J is F's height:
+
+| M, J | Stack | Stack, PRUNE 1 | Stack, PRUNE 2 | Best earlier (maxplane EXACT) |
+|---|---:|---:|---:|---:|
+| 14, 0 | 1.6e11 | 3.8e9 | 5.6e9 | 8.7e10 |
+| 14, 1 | 2.4e10 | 8.6e9 | 5.7e10 | 1.6e10 |
+| 14, 2 | 1.9e9 | 2.1e8 | 3.9e8 | 3.6e8 |
+| 14, 3 | 3.3e8 | 1.4e8 | 9.3e7 | 1.8e9 |
+| 13, 0 | – | 2.8e11 | – | 7.1e14 (unpruned) |
+| 13, 1 | – | 1.9e12 | – | 4.6e13 (unpruned) |
+| 13, 2 | – | 4.2e10 | – | 2.9e11 (unpruned) |
+| 13, 3 | – | 1.1e10 | – | 1.3e13 (unpruned) |
+
+M = 14 in total is about 1.3e10 CPU seconds (about 400 CPU-years, from 3,300).
+M = 13 is about 2.2e12 (about 70,000 CPU-years, from about 25 million).
+J = 0 and 1 dominate now.
+
+Follow-ups on stack mode (estimates only, M = 14):
+
+* `TLINES=1` adds the transverse line caps of voids (y planes capped by ycap,
+  z planes by M) to the partial check. Side five still passes (41: zero hits,
+  9,903,275 nodes with PRUNE 1; 40: the 4,898 sets). At side seven the node
+  estimates are identical to PRUNE 1 alone (3.64e14, 9.81e14, 1.21e13, 8.27e12
+  at J = 0, 1, 2, 3). The exact parallel capacities already imply it. Off by default.
+* With PRUNE 1 at J = 0 (4,000 probes), nodes whose test runs with two complete
+  x planes: parallel failure 565, z planes 13, pass 1,466, and 1,011 of those
+  passes have no admissible next board. Time is spent at the following level.
+* `PRUNE2=k` sets the partial-check depth for the fourth board only:
+  k = 1, 2, 3 gave 3.3e9, 3.9e9 and 5.8e9 CPU seconds at J = 0. No gain.
+
+### Layers behind a full face (exact, negative)
+
+`face.cpp` takes each of the 22 canonical 14-point boards F on the face y = 0.
+Layers Y1, Y2 at y = 1, 2 interact with F only through r = 2q − p (p in F,
+q in Y1, r in Y2). Two points in one layer keep the line in that layer. It
+finds the largest |Y1| + |Y2| exactly, best first over |Y1| from 14 down, with
+capacity() on the cells left in Y2.
+
+    for n in 5 7; do clang++ -std=c++17 -O3 -mcpu=native -pthread -DN=$n a7/face.cpp -o build/a7/mp/face$n; done
+    build/a7/mp/face7 10        # 7.2 s
+
+Result: the maximum is 26–28 depending on F. Two faces allow 28 (14 + 14), six
+allow 27 and the rest 26. g(14) ranges over 11–14 and g(13) over 13–14. At side
+five every full face allows 18 of 20. A full face barely constrains the next
+two layers, so caps per pair of layers cannot drive the face case. Not pursued.
+
 ## Earlier work: the fractional 75
 
 [TRIPLES](TRIPLES.md) describes a fractional 75, now excluded (see the last
