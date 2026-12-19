@@ -99,6 +99,19 @@ of three 11-planes ([anchor_count.cpp](anchor_count.cpp)). This counts
 partial sets before testing completions. See “Mixed plane unions” in
 the handoff.
 
+**How many placements are needed under ceiling 11?** For a fixed
+pair of axes, allow the parallel pair in either direction. Reflect
+the single height and the parallel pair independently. This leaves
+48 placements. Using only the matrix of intersection line counts,
+**38 is the minimum** number of placements needed to guarantee one
+qualifying union. Optimizing instead for the number of board triples
+matching on shared rows gives a 41-placement list that saves 23.4%
+and still leaves 1.456 × 10¹⁸ triples before cross-plane checks.
+These optima are for the counting model. Requiring the three axis
+projections to come from the same points could give smaller lists.
+See [test_cover.py](test_cover.py) and “Optimal placement covers”
+in the handoff.
+
 ### Equally spaced planes (exact necessary condition)
 
 In each direction some three equally spaced planes hold at least 33

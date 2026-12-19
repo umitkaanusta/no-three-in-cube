@@ -2927,3 +2927,106 @@ the best qualifying size was 31 in 33 examples and 32 in the other
 783. The numbers of qualifying choices ranged from 24 to 105. All 816
 have oblique violations. They show that raising 31 to 32 for this
 large-plane rule would require more than coordinate-plane legality.
+
+## Optimal placement covers under ceiling 11
+
+**Scope.** Fix two axes. Choose one height i in one direction and
+two heights j < k in the other, allowing the roles of the axes to
+swap. All three planes must hold 11 and their union at least 31.
+Reflect independently to i ≤ 3 and j+k ≤ 6. This gives 4×12 = 48
+placements. A cover is a single list of placements guaranteed to
+supply at least one such choice for every allowed matrix of line
+counts. It can be used on any fixed pair of axes. The lower bounds
+below apply to that counting model. They do not assume its matrices
+have geometric realizations.
+
+**Upper bounds.** Keep any five of the planes of size 11 on each
+axis. Write d=2−occupancy in the 5×5 intersection. Its entries are
+0,1,2 and row and column sums are at most 3, the entire deficit
+of an 11-plane. The sum is at least seven by inclusion-exclusion
+(the remaining 2×2 has capacity eight). Reduce positive entries
+arbitrarily until the sum is exactly seven. A row and two columns
+qualify if the corresponding two entries sum to at least two.
+This test is monotone under restoring the deleted units. Repeat
+on the transpose.
+
+[cover.cpp](cover.cpp) adds seven units in nondecreasing cell order,
+allowing a repeat only up to two. It checks 1,379,200 matrices. The
+two omitted heights on either axis have 12 choices modulo reversal.
+Swapping axes also transposes the matrix, hence 78 unordered choices
+suffice. Both reported covers hit all 107,577,600 tests.
+
+**Lower bounds.** Retain only cases where the omitted heights on
+the two axes agree. For every distinct set of at most three qualifying
+placements retain one witness. These give 15 singleton, 615 pair and
+4,741 triple constraints. Python decodes each matrix and independently
+constructs a complete 7×7 line-count table. The high rows need a
+further eight deficit units in total. Split the remaining deficit of
+each row equally across the two low columns, alternating the odd
+units. Each low column receives four. Repeat for the high columns
+and leave the low-low deficits zero. The resulting table has five
+11s and two 10s on each axis. Recomputing all qualifying placements
+from the table gives exactly the witness mask. Even three pair tables
+sharing only plane totals could all use this same witness. Joint
+realization by a cube would impose additional conditions.
+
+[test_cover.py](test_cover.py) grows sets of omitted placements one
+bit at a time, discarding any set containing an entire witness mask.
+This leaves 29,704 candidate omission sets, with at most ten omissions.
+It maximizes the number skipped and separately the sum of skipped costs.
+Each resulting complement then passes the full upper-bound test. This
+certifies both optima even though the lower bound used only short masks.
+In particular the family cannot omit (0,0,1) on line counts alone. The
+first witness in build/a7/cover/masks forces just that placement.
+
+**Cost definition.** For one normalized height triple count legal
+11-boards F on x=i, B on y=j and C on y=k that match on both shared
+rows, with occupancies totaling at most two. For each F multiply the
+numbers of B and C with their required masks in row i. Sum over F.
+[cover_cost.cpp](cover_cost.cpp) uses a histogram of F's two rows.
+One count per normalized placement, no multiplicity for its other
+images and no further symmetry reduction. These counts precede tests
+of triples crossing the boards, duplicate avoidance and completion.
+They are not runtime estimates or counts of legal 31-point seeds.
+
+**Exact results.** Bits are indexed by 12i plus the zero-based index
+of (j,k) in lexicographic order with j<k and j+k≤6. A set bit means
+keep. The size optimum breaks ties by lower raw cost.
+
+| Selection | Mask | Placements | Raw board triples | Saved |
+|---|---|---:|---:|---:|
+| All | 0xffffffffffff | 48 | 1,900,862,992,363,955,902 | 0% |
+| Fewest placements | 0x4c7fff7ff5bf | 38 | 1,470,678,107,222,635,706 | 22.631% |
+| Least raw cost | 0xab5fff7ff7ff | 41 | 1,455,970,737,359,219,144 | 23.405% |
+
+    d=build/a7/cover
+    mkdir -p $d
+    clang++ -O3 -std=c++17 -mcpu=native a7/cover.cpp -o $d/cover
+    for n in 3 4 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/cover_cost.cpp -o $d/c$n
+    done
+    python3 -u -m a7.test_cover >$d/log 2>&1
+
+Logs log, masks and weights{3,4,5,7} in that directory. Uses the seeds
+controls above. The lower-bound pass took 0.0513 s for 16,550,400
+tests, with 0.2249 and 0.2209 s for the two full passes. Side-seven
+weights over the 4,399,596 boards took 0.1308 s. Total after controls
+2.3385 s. Exact controls recovered 2, 14, 4,898, excluded 17, 29, 41,
+matched the side-five reference coordinates and traced the saved 74.
+An independent Python board enumeration matched every small cost at
+(n,k)=(3,4),(4,6),(5,8). The 48-placement theorem is specific to
+75 points under ceiling 11, so neither small optima nor the 74 satisfy
+its hypotheses.
+
+**Saved inputs only.** For the 2,448 axis pairs in the 816 plane-only
+patterns, the 38-list retains 4–26 distinct placements and the 41-list
+retains 3–27. None of these witnesses is a legal 75.
+
+**Next lead.** The expensive face placement (0,0,1) is forced by an
+abstract table. Inspect its 5×5 witness and the other singleton masks.
+Test whether the same restrictions can hold simultaneously on three
+axes once the intersection lines must actually come from the same
+points. A useful first gate would be to rule out a forced placement
+across all its witnesses, or construct a plane-legal counterexample.
+Eliminating just one table cannot remove a placement. No new bound
+on a(7) follows from either cover.
