@@ -24,7 +24,7 @@ int equalmask(int k){
 }
 int ascents(int k){
     int m=0;
-    for(int j=0;j<18;j+=3)if(((k>>j)&7)<((k>>(j+3))&7))m|=1<<j;
+    for(int j=0;j<18;j+=3)if(((k>>j)&7)>((k>>(j+3))&7))m|=1<<j;
     return m;
 }
 bool visit(int d,int score,int upper,int tied,int sums,int last){

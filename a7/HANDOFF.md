@@ -4422,3 +4422,21 @@ above each optimum, and saved-74 trace passed. The new inequalities
 are for side seven only. Direct counts on the relaxed example and
 the saved 74 were 885 and 1662 respectively. These examples give
 no upper bound on the number of dense boxes in a legal 75.
+
+### Correction to the fast multiplicity verifier
+
+In 6c3a26d the packed column comparison in box_many.cpp was
+reversed relative to its row tie rule. The high octal digit reads
+first, so reject a larger LOW digit when column prefixes tie. This
+invalidates the old fast verifier's node counts above. The independent
+check_many used ordinary arrays with no row tie rule and was unaffected.
+Both bounds passed the corrected fast check with the commands above.
+
+    none   many   1 7 300 29235 164345 7743 138 0     .5311 s
+    nine   many   1 8 336 8076 102531 175536 7094 0   .7915 s
+
+The bug surfaced when testing a new, stronger claim about six shared
+points. The trial weights were refuted by a matrix of score 33 with
+no dense squares, rows 2220000 2002200 0000022 0000020 0000020
+0000002 0000002. The claim is withdrawn. This issue does not affect
+the independent proof of 118 and 177.
