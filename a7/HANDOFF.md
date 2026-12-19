@@ -3782,3 +3782,94 @@ Of the 73s:
 None contains the centre. The 14 nontrivial classes are in
 build/a7/lns/new73.txt. They have not been compared with the 47 earlier
 classes, whose file was not located.
+
+## Cost by target and largest plane (sampling only)
+
+Knuth estimates with the unchanged adaptive search, for every target
+from 84 down to 75. Build and run from the root (about 40 minutes):
+
+    mkdir -p build/a7/frontier
+    clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DN=7 a7/budget.cpp -o build/a7/frontier/b7
+    export TIES=3 PRUNE=1 SPLIT=8
+    build/a7/frontier/b7 GOAL M J 32 SEED > build/a7/frontier/p-GOAL-M-J-SEED
+    python3 a7/frontier_report.py build/a7/frontier
+
+All M from ⌈goal/7⌉ to 14, J = 0–3, seeds 89 and 97. Each cell gives
+budget-mode branch time summed over J, in CPU-years (seed 89 / seed 97).
+LNS walks shared the machine during part of the 75–78 runs.
+
+| Target | M=11 | M=12 | M=13 | M=14 | Total |
+|---|---:|---:|---:|---:|---:|
+| 84 | – | 0.0034 / 0.0027 | 0.0016 | 0.00004 | 0.005 |
+| 82 | – | 0.15 / 0.08 | 0.02–0.03 | 0.0004 | 0.11–0.17 |
+| 80 | – | 4.8 / 8.3 | 0.6–0.7 | 0.006 | 5.4–8.9 |
+| 78 | – | 397 / 202 | 20–22 | 0.2 | 222–420 |
+| 77 | 26 | 900 | 87 | 0.5–0.8 | 1,010 |
+| 76 | 524 / 284 | 3,260 / 4,800 | 366–411 | 3–4 | 4,200–5,450 |
+| 75 | 3,530 / 2,310 | 20,700 / 23,600 | 2,250–2,380 | 13 | 26,500–28,300 |
+
+The largest single probe supplied up to 62–66% of a cell (84 and 78 at
+M=12). Each cell may be off by a few times.
+
+* **Upper bounds are cheap down to about 82.** Excluding 84 is about
+  40 CPU-hours, 82 a few days on this machine, 80 about 7 CPU-years.
+  Every two points cost 30–50× more.
+* **At 75, M=12 is 80% of the total.** M=14 (13 CPU-years) and M=13
+  (about 2,300) are far below the earlier perpplane estimates (400 and
+  70,000), so adaptive branching helps much more there than the M=14
+  pilots showed.
+* **Ceiling 11 is not cheap with this search.** M=11 at 75 is about
+  3,000 CPU-years, only about 7× below M=12. The "30 CPU-years" for the
+  earlier central-triple tools in WRITEUP section 6 has no measurement
+  behind it in this notebook.
+
+## Ideas tested and dropped (19 Dec)
+
+* **Forced cells.** Intersecting all boards that still meet the slack
+  forces nothing while the slack is at least 1: a top board above the
+  floor stays admissible after deleting any optional cell. JOINT=32,
+  a stronger lookahead, saved 0.2% of nodes (above).
+* **Splitting M=12 by the number of 12-planes.** With k twelves in a
+  direction the other planes are short of all-11 by exactly 2+k. But
+  allowing one 12 per direction saves only 2× (hypothetical caps above),
+  and M=11 itself costs 3,000 CPU-years here, so rigidity does not make
+  pieces cheap. Viable only if the central-triple tools beat budget.cpp
+  by about 100× on rigid cases, which is unmeasured.
+* **Oblique-plane capacities.** Covered by the region-bound obstruction:
+  a planar section of m cells holds about 2m/7 > 0.219m points, so the
+  uniform fractional 75 satisfies every such inequality.
+* **Meet in the middle over half cubes.** Cross-half compatibility is two
+  forbidden masks, but the half catalogue is about 10²¹ (parallel planes
+  barely interact) and the join is orthogonal vectors.
+* **Secant coverage moments.** On the real 74 (exact): 2,701 pairs cover
+  all 269 empty cells with Σm = 1,635 and Σm² = 11,009. Cauchy–Schwarz
+  gives only 243 covered cells against the true 269.
+* **Blocking obligations from maximality.** Sound (a maximum set of size
+  75–84 would be inclusion-maximal), but slack. Fixing the first 2, 3,
+  4 x planes of the 74 leaves 8, 4, 0 unblocked empty cells in them
+  against 54, 44, 31 points to come. Every empty cell of the 74 is
+  blocked by at least two pairs.
+* **Literature.** No exact a(7) anywhere. Heule–Scheucher's empty
+  hexagon (h(6)=30, about 17,300 CPU-hours of SAT) owes its success to
+  the encoding. Kudriashov's SAT for n ≤ 6 is about 3,000–10,000× slower
+  than rectangles.cpp at n=5 even when split (PRIOR.md). Looney et al.
+  (arXiv 2608.06432) split Chvátal's conjecture on set inclusion with
+  isomorph banning: about 38× over plain SCIP, but it relies on 8!
+  relabelings, while the cube has 48 symmetries and budget.cpp already
+  branches on whole boards.
+
+## LNS from the other 73s (sampling, constructive)
+
+Same lns.py, 15 minutes per walk, DOWN=0.2, logs and catalogues in
+build/a7/lns12. Seeds are classes 3 and 6 (largest plane 12) and
+7, 8, 10, 11 (the far family) of build/a7/lns/new73.txt.
+
+* **From the two 73s without a 13-plane:** four walks, about 1,700
+  region solves. All reached 74, always the saved class. Those seeds are
+  three cells from the 74. All 47 classes of 73 visited were already in
+  the catalogue.
+* **From the far family:** four walks, 1,089 solves, 913 proven optimal.
+  Best 73 in every walk; 14 classes of 73 visited, 7 of them new.
+* **No 75 and no second 74.** The catalogue now holds one 74 and 63
+  classes of 73, in two groups: the 74's neighbourhood and a far family
+  of at least 14 classes that never reached 74.
