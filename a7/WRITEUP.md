@@ -338,6 +338,12 @@ Each line is a dead end with its reason, so nobody repeats it.
   unchanged cut 0 of 526 children, against 456 when re-solved. The
   shortage comes from new secants deleting cells, which is quadratic in
   the points. No fixed linear potential on lines sees it (see 7.1).
+* **Sibling nogoods.** About 95% of a depth-1 node's children pass every
+  test and die one level later ([nogood.cpp](nogood.cpp), sampling).
+  Immediate failures have minimized explanations of 6–7 of about 9 new
+  points, and learning them skips 2.5–4% of children at J=1. With one
+  level of lookahead, every explanation is the whole board. Deaths do
+  not share small causes under the existing bounds.
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.
@@ -439,7 +445,12 @@ Useful starting points for new ideas, roughly from most to least concrete.
    planes sum to at most 38. Can a sharper central bound (say ≤ 30) be proved,
    and would it force the profile structure strongly enough to make the
    remaining cases cheap?
-3. **The 12+ regime.** Every known 73 and 74 has a plane of 12 or 13. All of
+3. **The 12+ regime** (value tested for plane counts: low). Hypothetical
+   caps that allow just one 12 among the planes perpendicular to F save
+   about 2× in the M=12 tree. Caps on the other two directions save
+   nothing. The gap is about four orders of magnitude. See “What
+   plane-size structure would buy” in the handoff.
+   Original question: Every known 73 and 74 has a plane of 12 or 13. All of
    our proofs except 3.1–3.3 live in the ceiling-11 world. What
    structure does a 13-plane force on the perpendicular directions?
 4. **Pairwise colour structure.** Legality is pairwise across the 8 parity

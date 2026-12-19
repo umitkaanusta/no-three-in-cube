@@ -23,6 +23,19 @@ bool initialize(Node& u,Mask f,int J,int b,Mask B){
         if(accumulate(u.xcap,u.xcap+N,0)<goal ||
            accumulate(u.ycap,u.ycap+N,0)<goal)return false;
     }
+    // Hypothetical caps for value-of-information pilots only (unproven):
+    // HX caps x planes other than B, HY y planes other than F, HZ z planes.
+    static const int hx=getenv("HX")?atoi(getenv("HX")):0,
+        hy=getenv("HY")?atoi(getenv("HY")):0,hz=getenv("HZ")?atoi(getenv("HZ")):0;
+    if(hx||hy||hz){
+        for(int i=0;i<N;i++){
+            if(hx && i!=b)u.xcap[i]=min(u.xcap[i],hx);
+            if(hy && i!=J)u.ycap[i]=min(u.ycap[i],hy);
+        }
+        if(hz)u.zcap=min(u.zcap,hz);
+        if(accumulate(u.xcap,u.xcap+N,0)<goal ||
+           accumulate(u.ycap,u.ycap+N,0)<goal || N*u.zcap<goal)return false;
+    }
     return true;
 }
 struct Band { size_t end; int h; Node before; };
@@ -252,6 +265,7 @@ void descend(Node u,bool mode,mt19937_64 &rng,int split,double w,double &nodes,d
 #include "seeds.hpp"
 #endif
 }
+#ifndef BUDGET_LIBRARY
 int main(int argc,char **argv){
     using namespace budget;
 #ifdef SEEDS
@@ -378,3 +392,4 @@ int main(int argc,char **argv){
     printf("%s %d %d %d %lld nodes %lld hits %.3fs\n",samples?"PROBE":"DONE",goal,M,J,total,found,
            chrono::duration<double>(chrono::steady_clock::now()-start).count());
 }
+#endif

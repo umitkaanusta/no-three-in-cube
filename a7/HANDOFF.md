@@ -3567,3 +3567,110 @@ differences at k ≥ 26 are sampling noise. Proving a sharper central
 bound (open question 7.2) would not make the M=12 search affordable.
 **Lesson:** a structural theorem pays only if it constrains a node
 with two or three planes fixed. Global sums bind only near the leaves.
+
+### What plane-size structure would buy at M=12 (hypothetical caps, sampling only)
+
+budget.cpp reads unproven caps from the environment, used only for
+value-of-information pilots: HX caps the x planes other than B, HY the
+y planes other than F, and HZ the z planes. With these unset, the
+controls are unchanged, with node counts identical to ties3/control3.
+Runs used b7 75 12 J 32 seed, seeds 97 and 101, TIES=3 PRUNE=1 SPLIT=8.
+Logs are in build/a7/global/hyp.
+
+| Hypothesis | J=0 nodes | J=0 time | J=1 nodes | J=1 time |
+|---|---:|---:|---:|---:|
+| none | 1.31e16 | 3.74e10 | 9.95e16 | 5.12e11 |
+| HX=11 (B is the only 12 among x planes) | 5.73e15 | 2.67e10 | 5.24e16 | 2.53e11 |
+| HY=11 (F is the only 12 among y planes) | 1.31e16 | 3.77e10 | 9.85e16 | 5.60e11 |
+| HZ=11 (no 12 among z planes) | 1.28e16 | 3.61e10 | 9.81e16 | 5.14e11 |
+| all three | 5.73e15 | 2.87e10 | 5.24e16 | 2.42e11 |
+
+HX=10 or HY=10 excludes every start by arithmetic alone (12 + 6×10 < 75).
+
+Even the strongest of these unproven caps saves about 2×. The M=12
+estimate is about 5e11 CPU-seconds at J=1, roughly 16,000 CPU-years,
+so the gap is about four orders of magnitude. No theorem about how
+many planes reach 12 can close it. The saved 74 has two or three 12s
+per direction, so these caps are not even plausible for large sets.
+
+## Sibling nogoods at depth 1 (negative pilot, sampling only)
+
+Question: do the many sibling boards of an expensive depth-1 node die
+for shared small reasons, so that one learned explanation kills many?
+
+[nogood.cpp](nogood.cpp) reads depth-1 SNAP lines. budget.cpp now has a
+`BUDGET_LIBRARY` guard around main, so it can be included; nothing else
+changed. For each parent the tool:
+* rebuilds the node, and checks that the recomputed free cells, caps and
+  fanout equal the snapshot;
+* regenerates the children with the unchanged adaptive branch;
+* tests each child with a copy of pp::test that records the failing
+  plane and the shortage (cross-checked against pp::test, 0 mismatches).
+
+Families are the bands of Choices: one plane h, one size v, one
+pre-selection node.
+
+Oracle for a subset C of a board's new points: take the band's node, add
+C to plane h, leave h open with cap v (closed only if it then holds v
+points), and rerun test. test is monotone in the fixed points, so a
+rejection holds for every sibling containing C. Explanations are
+minimized greedily in three deletion orders (cell index, random, and
+ascending blocking count). Online learning processes each family in the
+original order, skipping boards whose bitset-index kill mask is set.
+`LOOKAHEAD=k` adds a one-level oracle: test fails, or every child of the
+complete adaptive branch of the rebuilt node fails test.
+
+The frozen sample is the 10 largest-fanout depth-1 parents from each of
+build/a7/global/s89-1, s97-1, s101-1 and s89-0, in
+build/a7/nogood/parents-*.snap.
+
+    d=build/a7/nogood; export PRUNE=1 TIES=3
+    clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE a7/nogood.cpp -o $d/ng7
+    CHECK=1 $d/ng7 12 500 1 < $d/parents-s89-1.snap > $d/phase1-s89-1.log
+    LOOKAHEAD=20 PASSBRANCH=0 $d/ng7 12 20 1 < $d/parents-s89-1.snap > $d/look-s89-1.log
+
+Each run of 10 parents took about 1–2 minutes.
+
+**Sampling only, M=12.** Totals per run of 10 parents. "Skipped" is
+online learning from immediate failures. Explanation sizes are the best
+of three orders over 500 failures per parent.
+
+| Run | Children | Pass test | Skipped | Explanation ≤5 / ≤6 | Child tests | Passing children's branches |
+|---|---:|---:|---:|---:|---:|---:|
+| 89, J=1 | 2,104,916 | 95.6% | 3.3% | about 23% / 50% | 10.1 s | about 404 s |
+| 97, J=1 | 2,004,524 | 94.4% | 4.1% | about 20% / 47% | 9.7 s | about 450 s |
+| 101, J=1 | 2,197,416 | 96.3% | 2.5% | about 17% / 42% | 11.3 s | about 494 s |
+| 89, J=0 | 1,177,788 | 86.7% | 10.0% | about 35% / 61% | 5.0 s | about 67 s |
+
+* Boards have 10–11 points, of which about 8.6 are new. Minimized
+  explanations peak at 6–7 points. The three orders give the same mean.
+* Each explanation takes about 27 oracle calls and about 0.1 ms.
+* All immediate failures are explained, since the oracle on the full
+  board equals test.
+* The online pass spends more capacity calls than it avoids, because
+  extraction costs more than the tests it skips.
+* The optimistic union of 500 sampled explanations covers 26–63% of the
+  *failures*, which are only 4–13% of the children.
+
+**One level of lookahead (small sample, 200 passing children per seed
+on seeds 89 and 101).** 75–90% die at the next level. Every minimized
+explanation is the whole new part of the board (8–11 points) and kills
+only itself. This is structural. With one point removed, plane h is one
+short, the original board reappears among the rebuilt node's children,
+and it passes test. A one-level oracle therefore can never reject a
+proper subset. Shrinking explanations would need two or more levels,
+at roughly 100× the cost per level.
+
+**Validation (exact).**
+* The n=3,4,5 controls of the rebuilt budget build are identical to
+  ties3/control3, and the 74 trace has one match at each step.
+* On 512 traced n=5 prefixes with known completions and the 6 prefixes
+  of the 74, CHECK=1 found 0 mismatches with pp::test and 0 killed
+  boards that pass test. So no learned explanation killed a completable
+  sibling.
+
+**Gate: fails** (below 30% candidate coverage at M=12, J=1). Siblings
+mostly survive test and die one level later. Their deaths do not
+decompose into small shared subsets under the existing bounds, so there
+are no families to eliminate together. Phases 2–3 were not pursued
+beyond the measurements above, and no online version was built.
