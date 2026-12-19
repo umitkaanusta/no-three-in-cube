@@ -36,10 +36,21 @@ bool initialize(Node& u,Mask f,int J,int b,Mask B){
         if(accumulate(u.xcap,u.xcap+N,0)<goal ||
            accumulate(u.ycap,u.ycap+N,0)<goal || N*u.zcap<goal)return false;
     }
+#ifdef AXES
+    u.closedY=1<<J;
+    fill(u.zlimits,u.zlimits+N,u.zcap);
+#endif
     return true;
 }
+#ifdef AXES
+extern double choose[CELLS+1][2*N+1],density[2*N+1];
+#include "axes.hpp"
+#endif
 struct Band { size_t end; int h; Node before; };
 struct Choices {
+#ifdef AXES
+    int axis=0;
+#endif
     vector<Mask> boards;
     vector<Band> bands;
     void add(int h,const Node& u) {
@@ -49,7 +60,11 @@ struct Choices {
     Node at(size_t index) const {
         for(auto& b:bands) if(index<b.end) {
             Node u=b.before;
+#ifdef AXES
+            place(u,axis,b.h,boards[index]);
+#else
             u.s[b.h]=boards[index]; u.done |= 1<<b.h;
+#endif
             return u;
         }
         abort();
@@ -150,6 +165,41 @@ bool branch(Node u,Choices& c,bool adaptive) {
 #if defined(JOINT) || defined(AFFINE)
     bool extra=adaptive;
     adaptive=true; // compare adaptive without/with the new test
+#endif
+#ifdef AXES
+    if(adaptive){
+        int caps[3][N];Stack available;
+        if(test(u,available.data(),caps[0],caps+1)<3)return false;
+        if(u.done==FULL)return true;
+        static const bool normalize=getenv("PER_POINT")!=nullptr;
+        static const bool parallel=getenv("PARALLEL_ONLY")!=nullptr;
+        AxisView views[3];
+        double best=1e99;
+        for(int d=0;d<3;d++){
+            if(parallel&&!closed(u,d))continue;
+            views[d].init(u,available,d,caps[d]);
+            double score=views[d].score(caps[d],normalize);
+            if(score<best)best=score,c.axis=d;
+        }
+        int d=c.axis;
+        const AxisView &v=views[d];
+        Node local;
+        local.s=v.fixed;local.done=closed(u,d);
+        local.zcap=2*N;
+        fill(local.ycap,local.ycap+N,2*N);
+        copy(caps[d],caps[d]+N,local.xcap);
+        for(int left=v.slack;left>=0;left--){
+            double cost;
+            int h=v.next(local.xcap,cost),k=local.xcap[h];
+            partialS(local,v.avail.data(),h,k,1,c.boards);
+            copy(local.xcap,local.xcap+N,limits(u,d));
+            c.add(h,u);
+            if(k==pop(local.s[h]))break;
+            local.xcap[h]--;
+        }
+        return true;
+    }
+    adaptive=true; // paired control: unchanged adaptive x stack
 #endif
     if(!adaptive){
         int h=-1;
@@ -312,15 +362,27 @@ int main(int argc,char **argv){
             int found=0;
             for(auto &band:c.bands){
                 bool covers=true;
-                for(int i=0;i<N;i++)if(pop(s[i])>band.before.xcap[i])covers=false;
-                if(covers)for(size_t i=begin;i<band.end;i++)if(c.boards[i]==s[band.h]){
+#ifdef AXES
+                Stack target=rotateView(s,c.axis);
+                int *bound=limits(band.before,c.axis);
+#else
+                const Stack &target=s;
+                int *bound=band.before.xcap;
+#endif
+                for(int i=0;i<N;i++)if(pop(target[i])>bound[i])covers=false;
+                if(covers)for(size_t i=begin;i<band.end;i++)if(c.boards[i]==target[band.h]){
                     u=c.at(i);
                     found++;
                 }
                 begin=band.end;
             }
             if(found!=1)abort();
+#ifdef AXES
+            printf("TRACE %c closed %d/%d/%d, %zu children, 1 matching\n",
+                   "xyz"[c.axis],pop(u.done),pop(u.closedY),pop(u.closedZ),c.boards.size());
+#else
             printf("TRACE %d planes, %zu children, 1 matching\n",pop(u.done),c.boards.size());
+#endif
         }
         if(u.s!=s)abort();
         return 0;

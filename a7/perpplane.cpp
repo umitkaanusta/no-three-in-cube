@@ -21,6 +21,9 @@
 namespace pp {
 int goal, M;
 struct Node {
+#ifdef AXES
+    int closedY=0, closedZ=0,zlimits[N]{};
+#endif
     Stack s{};       // all points chosen so far (complete planes and P's rows)
     int done = 0;    // x planes that are complete
     int J = 0;       // y index of P
@@ -36,12 +39,25 @@ bool allowed(const Node &u, int h, Mask &free) {
     if (ban & u.s[h]) return false;
     // J=-1 for arbitrary positive seeds with no closed y plane.
     free = ALL & ~ban & ~(u.J<0 ? Mask(0) : rowm[u.J]) & ~u.s[h];
+#ifdef AXES
+    EACH(j,u.closedY)free &= ~rowm[j];
+    EACH(j,u.closedZ)free &= ~colm[j];
+#endif
     EACH(p, u.s[h]) EACH(q, u.s[h] & (bit(p) - 1)) free &= ~line[p][q];
     return true;
 }
 atomic<long long> centralCuts{0};
 // Returns 3 if every test passes; fills free[] and cap[] for open planes.
-int test(const Node &u, Mask free[N], int cap[N]) {
+int test(const Node &u, Mask free[N], int cap[N]
+#ifdef AXES
+         ,int (*transverse)[N]=nullptr
+#endif
+         ) {
+#ifdef AXES
+    // Closing a transverse plane can add points to several x planes,
+    // even when the last such move marks the entire cube complete.
+    if(transverse)for(int h=0;h<N;h++)if(pop(u.s[h])>u.xcap[h])return 0;
+#endif
     int left = -goal;
     for (int h = 0; h < N; h++) left += (u.done >> h & 1) ? pop(u.s[h]) : u.xcap[h];
     if (left < 0) return 0;
@@ -76,13 +92,25 @@ int test(const Node &u, Mask free[N], int cap[N]) {
                 avail[j] |= bit(N * h + k);
             }
         }
+        auto ceiling=[&](int j){
+#ifdef AXES
+            if(axis && transverse)return u.zlimits[j];
+#endif
+            return axis ? u.zcap : u.ycap[j];
+        };
         int l = -goal;
-        for (int j = 0; j < N; j++) l += axis ? u.zcap : u.ycap[j];
+        for (int j = 0; j < N; j++) l += ceiling(j);
         for (int j = 0; j < N; j++) {
-            int c = axis ? u.zcap : u.ycap[j];
+            int c = ceiling(j);
+#ifdef AXES
+            if(transverse && pop(fixed[j])>c)return 1+axis;
+#endif
             Mask f = avail[j];
             EACH(p, fixed[j]) EACH(q, fixed[j] & (bit(p) - 1)) f &= ~line[p][q];
             tcap[j] = capacity(fixed[j], f, c, max(0, c - l));
+#ifdef AXES
+            if(transverse)transverse[axis][j]=tcap[j];
+#endif
             l -= c - tcap[j];
             if (l < 0) return 1 + axis;
         }

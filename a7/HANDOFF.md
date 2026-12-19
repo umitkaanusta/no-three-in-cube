@@ -3873,3 +3873,80 @@ build/a7/lns12. Seeds are classes 3 and 6 (largest plane 12) and
 * **No 75 and no second 74.** The catalogue now holds one 74 and 63
   classes of 73, in two groups: the 74's neighbourhood and a far family
   of at least 14 classes that never reached 74.
+
+## Switching the branching axis after F and B (negative pilot)
+
+**Local measurement.** axis_pilot.cpp replays positive-fanout SNAP
+records from the global experiment. It rotates the fixed cells and
+free masks, recalculates transverse capacities and counts all branches
+on each axis separately using partialS at depth 1. Every x count
+matched the snapshot. The summed minima use perfect hindsight for
+immediate fanout only. Unweighted samples, no subtree inference.
+
+    J depth prefixes        x          y         z       minimum
+    1   1       144    13831061   16552102   2104881    2013838
+    1   2       421      113117     138437     59813      22871
+    0   1        92     3902073    7183261   1146232     971731
+    0   2       105        6401      38842     18505       3286
+
+**Method.** -DAXES compares the original adaptive x mode in the first
+probe column to a fresh choice of axis at each node in the second.
+Exact runs use the new mode. The default build keeps its previous
+behavior. Keep fixed points in x coordinates. Closed y and z planes
+permanently forbid all their remaining cells. Carry the three axes'
+upper bounds through each move, including earlier misses in a band.
+On each axis the existing branch rule exhausts its slack by either
+attaining a cap or lowering it by one. Any completion must belong to
+a band before slack is exhausted. The axis choice affects ordering
+only. If any axis closes, all cells are determined. Check all caps
+and verify the final set. Use this build separately from other
+experimental modes such as SEEDS, SNAP, JOINT and AFFINE.
+
+Raw scores sum the old size estimates across bands. PER_POINT
+divides log(1+score) by the predicted mean number of new points
+(floored at one). PARALLEL_ONLY permits axes with an existing closed
+plane, which here means x or y. All environment switches use presence.
+
+    d=build/a7/switch
+    mkdir -p $d
+    clang++ -O3 -std=c++17 -mcpu=native -DREUSE a7/axis_pilot.cpp -o $d/pilot
+    for j in 1 0; do for s in 89 97 101; do
+        $d/pilot <build/a7/global/s$s-$j.snap >$d/a$s-$j
+    done; done
+    for n in 3 4 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DREUSE -DAXES -DN=$n a7/budget.cpp -o $d/b$n
+    done
+    export PRUNE=1 TIES=3 SPLIT=8
+    for m in raw norm parallel both; do
+        unset PER_POINT PARALLEL_ONLY
+        case $m in norm|both) export PER_POINT=1;; esac
+        case $m in parallel|both) export PARALLEL_ONLY=1;; esac
+        sed "s|build/a7/budget|$d|g; /        graph(n,sets)/d" a7/test_budget.py | python3 - >$d/control-$m 2>$d/check-$m.log
+        for s in 89 97 101; do
+            f=$d/$m-$s-1
+            $d/b7 75 12 1 64 $s >$f 2>$f.err
+        done
+    done
+    python3 -m a7.axis_report >$d/report
+
+**Exact controls.** Each variant found 2,14,4898 sets with side-five
+reference equality, no 17,29,41 and exactly one matching child at
+each step of the 74 trace. Raw and norm needed 17 decisions on the
+74, parallel and both 11, original x only 6. Disregard preliminary
+all-* and control logs from before the final transverse closure
+x-cap guard. The original build also compiled and reproduced 255354
+nodes at 41, M=9, J=0.
+
+**Knuth estimates only.** M=12 J=1, 1344 paired starts per variant.
+Exact side-five node counts then estimated side-seven tree nodes
+and branch seconds. Same x baseline node estimate 1.069e17.
+
+    mode       nodes40   nodes41    nodes75   x seconds   switch seconds
+    raw        6415813    779764    4.851e17   5.743e11     3.382e12
+    norm       6171181    770245    2.753e17   5.418e11     2.055e12
+    parallel   8384128   1082990    2.198e17   6.459e11     1.165e12
+    both       8216090   1068894    1.462e17   6.226e11     8.940e11
+
+Largest single probe shares 3.4–13.3%. No variant clears a 3x
+improvement gate. Smaller immediate fanout can mean deciding fewer
+fresh cells and requiring more steps. Keep x adaptive as default.

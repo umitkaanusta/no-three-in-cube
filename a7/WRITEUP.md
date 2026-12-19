@@ -429,6 +429,14 @@ gain across all heights, but the gain at height 1 was below 3× and a
 single start supplied 62% of its estimate. See “Prioritizing interior
 maxima” in the handoff. The original tie rules remain the default.
 
+**Changing axes dynamically (negative pilot).** At M=12, J=1, the
+first 144 sampled positive-fanout prefixes gave 13.83 million x
+children versus 2.10 million z children. Choosing the predicted
+cheapest axis at each step still raised estimated total branch time
+by 5.9×. The best of four variants was about 1.4× slower. The known
+74 trace took 11–17 decisions instead of six. See “Switching the
+branching axis” in the handoff. Keep the adaptive x stack.
+
 ## 7. Open questions and idea seeds
 
 Useful starting points for new ideas, roughly from most to least concrete.
