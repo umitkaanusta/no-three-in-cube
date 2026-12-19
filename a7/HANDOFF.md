@@ -3505,3 +3505,65 @@ was the tuning seed; 97 and 101 were held out.
 **Gate: fails.** J=1 carries 10–70× the time of J=0 and stays below 50%
 on both held-out seeds (0.26 and 0.11). No integer certificate was
 attempted, and no fast version was built. Not pursued.
+
+### Where the LP bound comes from (dual study, sampling only)
+
+[global_dual.py](global_dual.py) re-solves M2 at every snapshot of all
+six runs above. It splits the dual objective by constraint family and
+measures the bound with each family of plane caps removed. Values are
+the LP optimum minus R; negative means a cut.
+
+| Depth | Nodes | Full | No x caps | Lines and cliques only | Fractional cells |
+|---|---:|---:|---:|---:|---:|
+| 1 | 236 | +2 (0..6) | +6 (2.4..6) | +9.3 (3.2..13.1) | 165 of about 220 |
+| 2 | 526 | −1.9 (−6.1..3.1) | −1.4 | −1.1 (−6.1..4.6) | 116 |
+
+* At depth 1, 87–98% of the dual weight is on x plane caps, and the bound
+  equals R + slack.
+* At depth 2 the weight spreads out: axis lines 25%, x caps 19%, face
+  lines 18%, cliques 12%, the rest spread over other line families.
+* Line weights alone close about 10 units of gap per fixed plane.
+
+**A fixed weighting fails.** [global_static.py](global_static.py) takes
+three optimal duals of each depth-1 parent: lines only, without x caps,
+and everything. It applies each unchanged to the parent's depth-2 children.
+Charging each new point its coverage keeps the dual valid, so a child is
+cut when the bound falls below its R. Result: 0 of 526 children cut by
+any of the three, against 456 cut by re-solving. The shortage at depth 2
+comes from the new secants deleting free cells. That effect is quadratic
+in the chosen points. No linear potential computed at the parent captures
+it, which answers one form of open question 7.1 negatively.
+
+### Cheap direction counts (negative) and the value of a central bound
+
+**Direction counts (sampling only).** [global_direction.py](global_direction.py).
+For each of the primitive directions with steps up to 3, the lines of
+that direction partition the cube. Summing min(residual cap, free cells)
+over those lines bounds the new points. On the 526 depth-2 snapshots:
+* the best single direction leaves a median gap of +14, against −1.9
+  for the LP;
+* the best average of two directions cuts nothing either;
+* the best direction is almost always an axis (474 of 526 use z).
+
+The LP needs nearly every line direction at once. No counting shortcut
+reproduces its cuts.
+
+**What a sharper central bound would buy (hypothetical caps, sampling
+only).** `CENTRAL=k` in pp::test caps the three central planes together
+at k. Only k=38 is proven. Runs used b7 75 12 J 32 seed, seeds 97 and
+101, with TIES=3 PRUNE=1 SPLIT=8, via `python3 -m a7.budget_report`.
+Logs are in build/a7/global/central.
+
+| k | J=0 nodes | J=0 time | J=1 nodes | J=1 time |
+|---|---:|---:|---:|---:|
+| off | 1.31e16 | 4.02e10 | 9.95e16 | 5.16e11 |
+| 38 | 1.31e16 | 3.90e10 | 9.95e16 | 5.13e11 |
+| 30 | 1.31e16 | 3.87e10 | 9.98e16 | 5.98e11 |
+| 26 | 1.23e16 | 3.94e10 | 9.80e16 | 5.22e11 |
+| 22 | 9.29e15 | 2.55e10 | 8.37e16 | 4.66e11 |
+
+Even k=22 removes about 30% of nodes at J=0 and 16% at J=1. Time
+differences at k ≥ 26 are sampling noise. Proving a sharper central
+bound (open question 7.2) would not make the M=12 search affordable.
+**Lesson:** a structural theorem pays only if it constrains a node
+with two or three planes fixed. Global sums bind only near the leaves.

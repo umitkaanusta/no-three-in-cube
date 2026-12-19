@@ -332,6 +332,12 @@ Each line is a dead end with its reason, so nobody repeats it.
   anyway: 63–66% of child work at J=0 but 11–26% at the dominant J=1
   on held-out seeds, far below the 50% gate. Line caps do most of the
   cutting, and the LP costs more than the work it saves.
+  Its dual shows why. With two planes fixed the bound is just the plane
+  caps. Line weights alone close about 10 units of gap per fixed plane,
+  but only after re-solving. A parent's optimal line weights applied
+  unchanged cut 0 of 526 children, against 456 when re-solved. The
+  shortage comes from new secants deleting cells, which is quadratic in
+  the points. No fixed linear potential on lines sees it (see 7.1).
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.
@@ -425,7 +431,11 @@ Useful starting points for new ideas, roughly from most to least concrete.
    needs nearly all planes. Is there a quantity that can be computed slice by
    slice but only adds up to a contradiction globally, like a potential
    function or a weighting of lines?
-2. **Odd-centre structure.** The centre is always empty, and the central
+2. **Odd-centre structure** (value tested: low). A hypothetical cap of
+   22 on the three central planes removes only 16–30% of the estimated
+   M=12 tree. Caps of 30–38 change nothing. See “Cheap direction counts”
+   in the handoff.
+   Original question: The centre is always empty, and the central
    planes sum to at most 38. Can a sharper central bound (say ≤ 30) be proved,
    and would it force the profile structure strongly enough to make the
    remaining cases cheap?
