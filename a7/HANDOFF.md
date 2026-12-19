@@ -4440,3 +4440,217 @@ points. The trial weights were refuted by a matrix of score 33 with
 no dense squares, rows 2220000 2002200 0000022 0000020 0000020
 0000002 0000002. The claim is withdrawn. This issue does not affect
 the independent proof of 118 and 177.
+
+### Forced overlap of four occupied points under the nine ceiling
+
+**Exact.** Suppose an axis-legal 75 has no box of size ten or more.
+Pick any normal axis. There are two distinct nine-point boxes having
+the same triple on that axis and sharing at least four occupied points.
+The pair may depend on the axis.
+
+Use the slab and plane argument from “Counting overlapping dense boxes”
+with the 16 integer weights in test_box_neighbors.py. If no such pair
+occurs in a slab, the sum of its seven row weights is at most one.
+Indeed, enumerate rows by decreasing weight, lexicographic within ties,
+and sort columns lexicographically. Take the lex greatest matrix among
+those with rows ordered by weight to see that both orders are possible.
+The remaining score is at most the remaining row count times the next
+weight. For each 3×3 square of sum nine compare its common entries with
+each earlier dense square, summing the multiplicities. Both use the same
+normal levels, so this counts common occupied points exactly. A second
+check uses no lex ordering of equal-weight rows and labels each unit
+of multiplicity with a distinct bit. The plane minima from path/cycle
+and binary board enumerations agree and give at least 121525 over seven
+planes (smallest profile 10,10,11,11,11,11,11), contradicting 35×1.
+
+    d=build/a7/boxes
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/cluster-controls.log 2>&1
+    clang++ -O3 -std=c++17 -mcpu=native a7/box_neighbors.cpp -o $d/nb
+    clang++ -O3 -std=c++17 -mcpu=native a7/check_box_many.cpp -o $d/check_many
+    python3 -u -m a7.test_box_neighbors >$d/nb.log
+    python3 -m a7.test_box_many >$d/many-fixed2.log
+
+    program      nodes by depth                            seconds
+    nb -4        1 7 333 3673 14711 6500 221 1              .1294
+    check_many   1 7 334 9339 139521 717090 786192 22522   2.9668
+
+nb maximizes from zero and found score one. check_many (cap 9,
+scale 0) excluded scores above one and found a counterexample to
+zero. A leaf-only check hit its one-million node cutoff, so the final
+version checks prefixes. Small-cube counts 2/14/4898, none one higher,
+74 trace and 118/177 checks passed. The test includes the packed-order
+regression above. Exploratory row-weight LPs with nb -5 (five common
+points) and nb 3 (single-level swaps) reached objective zero. Neither
+proves anything about feasibility.
+
+### Recurrence of four-point overlaps under box ceiling nine
+
+**Exact.** In an axis-legal 75 with every 3×3×3 box holding at most
+nine, call a triple of x levels good if two distinct nine-point boxes
+using it share at least four occupied points. The same statements
+apply separately to y and z.
+
+* Every Fano system on the seven levels contains a good triple.
+* At least five triples are good. If exactly five, they are either
+  all triples through a fixed pair of levels, or the four triples
+  of a four-set together with its complementary triple.
+* Every level of size at most ten can be avoided by a good triple.
+  In the common-pair case both levels of the pair must have size ≥11.
+* Across the axes there are at least eight distinct unordered pairs of
+  boxes witnessing these overlaps. Each pair contributes to at most two
+  of the 15 required axis/triple incidences, since equality on all
+  three axes would make the two boxes identical.
+
+**Certificate.** Using test_box_recurrence.py's new integer row weights
+both slab checkers from the preceding section exclude a positive sum
+in a slab with no qualifying pair. For a fixed Fano system sum this
+inequality over its seven triples. In each perpendicular plane take
+the minimum over all 30 relabelings of the system for each graph type.
+Even allowing different relabelings on each plane gives ≥17778 at 75.
+Hence some slab in the system is good. Each triple hits six of the 30
+systems. Checking all five-triple covers gives 21 pair families and
+35 complementary splits. This classifies possible covers only.
+
+For deletion, retain 65 points after removing the light plane, discarding
+extras arbitrarily. Use all 20 triples on the remaining six levels.
+Each 6×7 plane is a 7×7 graph with one unused x level placed last.
+The weight sum is ≥43862. The resulting overlap persists on restoring
+discarded points, since each box already has nine points. Two different
+graph enumerations agree on all plane minima for both certificates.
+
+    d=build/a7/boxes
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/recur-controls.log 2>&1
+    # build nb and check_many as in the preceding section
+    python3 -m a7.test_box_recurrence | tee $d/rec.log
+
+    nb          1 8 329 3695 14050 5719 76 0             .0575 s
+    check_many  1 8 329 9322 134492 683945 756016 14540  2.8508 s
+
+Total 3.05 s. Regression 2/14/4898 and no 17/29/41, 74 trace passed.
+Exploratory weight LPs for six levels totaling 64 reached zero. A
+further trial restricting slab sizes to 31–33 hit its 200000 node
+cutoff. No exclusion at 64.
+
+### Coupling the two five-triple families through D (Attack 2)
+
+**Exact for the proposed relaxation only.** All AA, AB and BB pass
+the two-axis aggregate test. D[x,y] counts occupied z's. For x-family
+tests evaluate each column as an xz graph degree sequence. For y use
+the rows. For each degree vector minimize the sum of row weights less
+the slab bound over its graph realizations, independently for each
+certificate (recurrence and neighbors) and separately for each of the
+two bad-triple orbits as well as their union. Require nonpositive sums
+over seven planes for all twelve tests. Require A's two special levels
+to have at least 11. The following rows give witnesses.
+
+    AA and AB  1222221 2221211 1211112 1112122 2212121 2122122 2211112
+    BB         2112222 2210112 1222212 1122122 1222211 2221120 2221111
+
+The walk took 0,0,438 proposals (seed 1). Full signed residuals are
+printed by test_coupled_boxes. Both table constructions agree on all
+2187 vectors for each family. Witnesses need not lift to 3D.
+
+**Stronger necessary tests, sampling only.** For each bad triple,
+minimize its two costs separately over possible shared-endpoint
+counts at each plane. Then seek a nonnegative combination of all 60
+inequalities with strictly positive minimum. For each plane one
+multigraph must simultaneously supply all its costs. Enumerate the
+multigraphs using box_families.multigraphs (CC's uncommitted helper).
+Minimize the weighted residual over these choices and sum the seven
+minima. The first 40 updates use positive cumulative violations.
+Next try a GLOP cutting-plane search (100 rounds). Only reject on
+strict positivity rechecked with integer multipliers. A survivor
+can be a failure to find weights. No common z labeling is required
+across the planes. Neither a feasible cube nor a family exclusion follows.
+
+Each row below samples 5000 shuffles of e zeros, 23−2e ones and
+26+e twos, conditioned on the A size rule. Columns give survivors.
+
+    pair e   both aggregate  +orbits  +individual  +40 updates  +LP
+    AA   0       4838           4838       259         139        29
+    AA   2       4142           4142        47          12         0
+    AA   4       3050           3048         7           0         0
+    AB   0       2177           1946       110           1         0
+    AB   2        941            548         7           0         0
+    AB   4        317             57         0           0         0
+    BB   0        930            805        45           0         0
+    BB   2        130             63         2           0         0
+    BB   4         20              1         1           0         0
+
+Biased control: 100 positive matrices per case, all row and column
+totals 10 or 11, randomized via rectangle switches. Final survivors
+AA 82, AB 0, BB 0. Random results are not a search cost estimate.
+Next test B alone using the 60 individual inequalities, or prove
+a reusable B obstruction for all balanced degree vectors.
+
+    d=build/a7/coupled
+    mkdir -p $d
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/controls.log 2>&1
+    .venv/bin/python -u -m a7.test_coupled_boxes >$d/final
+    .venv/bin/python -u -m a7.coupled_balanced >$d/balanced
+    clang++ -std=c++17 -O3 -mcpu=native a7/coupled_walk.cpp -o $d/w
+    python3 -c 'from a7.coupled_boxes import *; [print(b,*v.values()) for v,b in certs]' >$d/weights
+    for f in AA AB BB; do $d/w $f 1 1000000 0 <$d/weights >$d/$f; done
+
+Times 12.69 s random suite, 7.86 s balanced suite including
+saved-74 plane membership checks. Standard controls 2/14/4898
+and zero above each plus 74 trace passed. Exploratory 3D annealing
+(one million proposals each, 0.63–0.66 CPU s per case) found no
+zero-penalty sample. This heuristic gives no exclusion.
+
+### Family B excluded and A needs seven shared sites (exact)
+
+Assume an axis-legal 75 with every box holding at most nine. Fix any
+normal axis. Use the two integer bad-slab inequalities checked in
+test_box_neighbors and test_box_recurrence. Enumerate all multisets of
+seven row types (h,q) passing both inequalities. The maximum sum of q
+for a given total T in this relaxation is
+
+    T = 0..24   floor(T/2)
+    T = 25..27  36-T
+    T = 28..33  35-T
+    T = 34      0
+
+No larger T passes. Write Q(T) for these caps. Draw an edge ij for
+each site in the projection occupied at heights i and j. Multiplicities
+are allowed. The axis cap gives at least 75−49=26 edges, degree at
+most the plane size, and exactly q internal edges in any height triple
+whose projected matrix contains q twos. Hence each bad triple t has
+at most Q(sum of sizes in t) internal edges.
+
+**B.** Sort sizes inside blocks of four and three. There are 42
+profiles totaling 75 with all mixed triples of size at most 34.
+Weight triples meeting the first block twice by 4 and the others
+by 3. Each internal edge gets weight 12 and each crossing edge 18.
+Thus 312+6c ≤ weighted sum of Q, where c counts crossing edges.
+Enumerate the surviving crossing multisets (94 total). Each internal
+edge is bounded by every mixed triple containing it after subtracting
+the specified crossing edges therein. Also bound internal totals by
+half the remaining degree sum per block. In every case the total is
+less than 26. B is impossible even on one axis.
+
+**A.** The two special planes have size ≥11 by the light-plane
+deletion lemma. Suppose their shared edge has multiplicity ≤6. Let c
+count crossing edges and r edges inside the other five. Need c+r≥20.
+Summing the mixed bad triples bounds 4c+2r, and summing the remaining
+bad triples bounds 3r. For 30 profiles, enumerate 8790 crossing
+multisets within these bounds. Start all ten internal edges at their
+individual maxima from mixed triples. Whenever an internal triple or
+vertex violates its bound, branch by decrementing one of its edges.
+Stop if c+r<20 or any entry goes negative. No feasible branch exists.
+Thus the special planes share at least seven projected sites.
+
+    d=build/a7/coupled
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/b-controls.log 2>&1
+    python3 -m a7.test_box_neighbors >$d/recheck-neighbors
+    python3 -m a7.test_box_recurrence >$d/recheck-recur
+    python3 -m a7.box_pair_budget >$d/budget.log
+    .venv/bin/python -m a7.test_box_pair_budget >$d/budget-test.log
+
+The direct proof took 0.34 s. Independent DP for Q and CP-SAT
+maximization over 21 edge counts gave at most 25 in both cases
+(A with special multiplicity ≤6, 1099 branches, B 890 branches,
+0.42 s total). Saved 74 projection identities passed on all axes.
+The small-cube regression returned 2/14/4898 and zero above each,
+and both slab certificates passed again. No conclusion about boxes
+of size ten or larger or the existence of a 75.

@@ -559,3 +559,40 @@ boxes of size ten and 114 collinear triples. In the restricted class
 containing nine full simultaneous shift orbits modulo seven, even
 after arbitrary independent relabelings, the maximum size avoiding
 ten is exactly 70 (see HANDOFF). No such core is known to be forced.
+
+### Forced overlap if no box reaches ten
+
+For any chosen axis, two distinct nine-point boxes must use the same
+three levels on that axis and share **at least four occupied points**.
+This assumes 75 points, axis caps and all box occupancies at most nine.
+The proof scores each slab with the integer weights in
+[test_box_neighbors.py](test_box_neighbors.py). Without such a pair
+the total over all 35 slabs is at most 35, while regrouping the same
+weights by perpendicular plane gives at least 121525. See “Forced
+overlap of four occupied points” in HANDOFF for both exhaustive checks.
+
+The overlap recurs. Under the same assumptions, **at least five triples
+of levels per axis** support such a pair. Every Fano system contains one,
+and a qualifying triple can avoid any one level of size at most ten.
+If exactly five qualify, either all contain a common pair of levels
+(both of size ≥11), or they consist of all four triples on four levels
+plus the complementary triple. Across all axes this forces at least
+eight distinct unordered pairs of overlapping boxes. See
+[test_box_recurrence.py](test_box_recurrence.py) and “Recurrence of
+four-point overlaps” in HANDOFF.
+
+### The split family is impossible (exact)
+
+Under the same nine-point box ceiling, **only the common-pair family
+can attain five qualifying triples on an axis**. Its two special planes
+must share at least seven occupied sites under projection. Thus the
+AB and BB cases of the two-axis pilot are both excluded.
+
+Count each doubled axis line as an edge between its two heights. A
+75 needs at least 26 edges. The two slab inequalities bound the number
+of internal edges in each nonqualifying triple as a function of its
+total size. In the split family these bounds together allow at most
+25 edges. The same holds in the common-pair family if its special
+edge has multiplicity at most six. See [box_pair_budget.py](box_pair_budget.py)
+for the solver-free proof and [test_box_pair_budget.py](test_box_pair_budget.py)
+for the independent integer check.
