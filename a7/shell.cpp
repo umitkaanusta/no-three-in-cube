@@ -145,9 +145,29 @@ void project(Mask a,Bans *out){
         }
     }
 }
+// For each first y board p, precompute which points on the other
+// y board make a triple with p and a given point on either x board.
+struct Reverse {
+    Mask hit[2][CELLS]{};
+    Reverse(const Board& p){
+        EACH(i,p.m)for(int j=0;j<CELLS;j++)for(int l=0;l<2;l++){
+            int x=h[0][l];
+            for(int y=0;y<N;y++){
+                Mask k=proj[h[1][0]][h[1][1]][y][i][j];
+                if(k&colm[x])hit[l][y*N+first(k)/N]|=bit(j);
+            }
+        }
+    }
+};
+bool reverseCheck;
 bool solve(int limit){
     prepare();
     if(!replay)precompute();
+    vector<Reverse> tables;
+    if(reverseCheck){
+        tables.reserve(pool[1][0].size());
+        for(auto &p:pool[1][0])tables.emplace_back(p);
+    }
     auto &x=chosen[0],&y=chosen[1],&z=chosen[2];
     for(auto &a:pool[0][0]){
         if(limit--==0){puts("LIMIT");return false;}
@@ -166,6 +186,12 @@ bool solve(int limit){
             if(secants){EACH(j,b.m)ban.merge(table[j]);}
             for(auto p:u){
                 if(p->m&ban.y[0])continue;
+                Mask reject=ban.y[1];
+                if(reverseCheck){
+                    auto &r=tables[p-pool[1][0].data()];
+                    EACH(i,a.m)reject|=r.hit[0][i];
+                    EACH(i,b.m)reject|=r.hit[1][i];
+                }
                 const Mask *support[7];
                 if(!replay)for(int k=0;k<len[2];k++){
                     int t=h[2][k];
@@ -180,17 +206,20 @@ bool solve(int limit){
                     }
                     EACH(jj,valid){
                         auto q=v[w*64+jj];
-                        if(q->m&ban.y[1])continue;
+                        if(q->m&reject)continue;
                         y[0]=p;y[1]=q;
                         nodes[4]++;
                         auto i=index4[2][0].find(need(2,0));
                         if(i==index4[2][0].end())continue;
                         auto j=index4[2][1].find(need(2,1));
                         if(j==index4[2][1].end())continue;
-                        for(auto s:i->second)for(auto t:j->second){
-                            if((s->m&ban.z[0])||(t->m&ban.z[1]))continue;
+                        for(auto s:i->second){
+                          if(s->m&ban.z[0])continue;
+                          for(auto t:j->second){
+                            if(t->m&ban.z[1])continue;
                             z[0]=s;z[1]=t;
                             if(fit(6))return true;
+                          }
                         }
                     }
                 }
@@ -199,9 +228,11 @@ bool solve(int limit){
     }
     return false;
 }
+#ifndef SHELL_AUDIT
 int main(int argc,char**argv){
     setup();
-    secants=getenv("SECANTS")!=nullptr;
+    reverseCheck=getenv("REVERSE")!=nullptr;
+    secants=reverseCheck||getenv("SECANTS")!=nullptr;
     if(argc==1){
         replay=true;
         int total=0;
@@ -293,3 +324,4 @@ int main(int argc,char**argv){
 #endif
     return 0;
 }
+#endif

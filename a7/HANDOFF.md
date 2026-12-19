@@ -3218,3 +3218,67 @@ First five x boards each, in the order above, reached 494, 17284076,
 0.2193, 0.2339 s. Logs include all depths. The two hardest samples
 both leave x=3 low. Try checking existence of a 10-point middle board
 avoiding all x-pair midpoints before matching y boards.
+
+### Sole (2,2,4) with high central planes
+
+**Exact.** Under ceiling 11, if (2,2,4) is the only qualifying
+placement across the three projections, at least one central plane
+has size 10. Equivalently the central sum in this case is at most 32.
+This leaves 36 of 56 mask triples open.
+
+Use the reversal-invariant classification above. Each axis has two
+low planes of size 10 and five high planes of size 11. Reversal of
+any one axis preserves the distinguished pair and permutes the
+unrestricted bijections on the other three high heights. If height
+3 is high, the representative extra masks are 11,41,42,73, giving
+20 unordered triples with repetition. Generate the full inner board
+domain separately for each axis, with no fixed bijection. Matching
+requires all 15 high boards to agree on their shared lines.
+
+REVERSE=1 includes SECANTS and adds a reciprocal check. For each
+first y board p and each cell on either x board, tabulate all cells
+on the second y board forming a triple with that x cell and some
+point in p. The x cell must be off the two y planes. OR these masks
+over both x boards and reject any second y board meeting the union.
+Also skip the second z loop when the first z board is already banned.
+
+    d=build/a7/reverse
+    mkdir -p $d
+    for n in 7 3 4 5; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/shell.cpp -o $d/s$n
+    done
+    python3 -u -m a7.test_mirror >$d/controls.log 2>&1
+    for t in 35 67 11; do REVERSE=1 $d/s7 $t $t $t 0 5 2 4 >$d/sample$t; done
+    for t in 11 41 73 42; do REVERSE=1 $d/s7 $t $t $t 0 200 2 4 >$d/pilot$t; done
+    python3 -u -m a7.test_mirror 3 >$d/full.log 2>&1
+    clang++ -std=c++17 -O3 -mcpu=native a7/check_mirror.cpp -o $d/check
+    python3 -m a7.test_mirror audit
+
+**Validation.** Controls run via equivalent test_interior.validate
+with root set to build/a7/reverse and REVERSE=1. Exact counts 2,
+14,4898 and zero at 17,29,41. Reference agreement at five. Known
+74 trace passed. All 4915 replays and corrupted negatives passed.
+The audit checks every single-point reverse table entry by integer
+interpolation and verifies all 300 domain sizes by line sums using
+the same legal-board enumerator. All 20 logs passed.
+
+**Exhaustive.** Logs fullA-B-C, three workers. All cases exhausted
+in 122.6615 summed solver seconds. Depths 2 through 15 total
+704392960 0 2246563 0 1434133 65 63 18 0 0 0 0 0 0.
+No partial assignment even reached ten planes.
+
+**Pilots only.** At limit 5 the 35,67,11 diagonal cases had
+1218827,354446,2 shells in 0.3828,0.3162,0.2240 s respectively.
+For 35 the previous 17284076 shells took 1.2750 s. Setup is included.
+The 200-board pilots on the four central masks took 0.36–0.46 s each.
+No extrapolation to the low-centre cases is used for proof.
+
+The preliminary midpoint experiment was discarded as too slow.
+Temporary patch build/a7/mid/pilot.patch against fe8dce1, compiled
+as above for n=7. MIDDLE=1 build/a7/mid/s7 T T T 0 1 2 4 for T
+35,67,11 tested 13189,12784,5967 x pairs and rejected 6448,7879,4
+by asking for a legal central board avoiding x midpoints. For a low
+central board it required two points on each low-low line, since
+the high-high and two high-low blocks account for 7+8+8 deficits.
+Reached 1453448,658675,4 shells in 5.2705,3.7907,0.2125 s.
+This timing experiment was not validated or used for any exclusion.
