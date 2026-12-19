@@ -124,6 +124,15 @@ a sole placement across all axes. Dropping it from the optimized
 38-list would require also excluding combinations with omitted
 placements.
 
+Four more placements are each impossible as the sole placement
+under ceiling 11, namely (2,0,2), (2,0,4), (2,1,2) and (2,1,4).
+The same classification applies after renaming reversal pairs.
+At the actual heights, projecting lines through the x=2 and x=4
+boards onto the four selected transverse boards leaves zero complete
+15-board matches across 48 cases. These exclusions use oblique
+lines and allow mixtures of placements. See [test_interior.py](test_interior.py)
+and “Interior pairs and secants” in the handoff.
+
 ### Equally spaced planes (exact necessary condition)
 
 In each direction some three equally spaced planes hold at least 33

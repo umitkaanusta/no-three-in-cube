@@ -125,6 +125,26 @@ void precompute(){
         }
     }
 }
+// For each point on the second x plane, project all its secants
+// with the first x plane into the four perpendicular shell planes.
+struct Bans {
+    Mask y[2]{},z[2]{};
+    void merge(const Bans& b){
+        for(int i=0;i<2;i++)y[i]|=b.y[i],z[i]|=b.z[i];
+    }
+};
+bool secants;
+void project(Mask a,Bans *out){
+    for(int j=0;j<CELLS;j++)EACH(i,a)for(int x=0;x<N;x++){
+        EACH(k,proj[h[0][0]][h[0][1]][x][i][j]){
+            int y=k/N,z=k%N;
+            for(int l=0;l<2;l++){
+                if(y==h[1][l])out[j].y[l]|=bit(z*N+x);
+                if(z==h[2][l])out[j].z[l]|=bit(x*N+y);
+            }
+        }
+    }
+}
 bool solve(int limit){
     prepare();
     if(!replay)precompute();
@@ -132,6 +152,8 @@ bool solve(int limit){
     for(auto &a:pool[0][0]){
         if(limit--==0){puts("LIMIT");return false;}
         x[0]=&a;
+        Bans table[CELLS];
+        if(secants)project(a.m,table);
         for(auto &b:pool[0][1]){
             x[1]=&b;
             nodes[2]++;
@@ -139,7 +161,11 @@ bool solve(int limit){
             auto &v=index2[1][key(a.row[h[1][1]],b.row[h[1][1]])];
             if(v.empty())continue;
             int g=key(a.row[h[1][1]],b.row[h[1][1]]);
+            if(u.empty())continue;
+            Bans ban;
+            if(secants){EACH(j,b.m)ban.merge(table[j]);}
             for(auto p:u){
+                if(p->m&ban.y[0])continue;
                 const Mask *support[7];
                 if(!replay)for(int k=0;k<len[2];k++){
                     int t=h[2][k];
@@ -154,6 +180,7 @@ bool solve(int limit){
                     }
                     EACH(jj,valid){
                         auto q=v[w*64+jj];
+                        if(q->m&ban.y[1])continue;
                         y[0]=p;y[1]=q;
                         nodes[4]++;
                         auto i=index4[2][0].find(need(2,0));
@@ -161,6 +188,7 @@ bool solve(int limit){
                         auto j=index4[2][1].find(need(2,1));
                         if(j==index4[2][1].end())continue;
                         for(auto s:i->second)for(auto t:j->second){
+                            if((s->m&ban.z[0])||(t->m&ban.z[1]))continue;
                             z[0]=s;z[1]=t;
                             if(fit(6))return true;
                         }
@@ -173,6 +201,7 @@ bool solve(int limit){
 }
 int main(int argc,char**argv){
     setup();
+    secants=getenv("SECANTS")!=nullptr;
     if(argc==1){
         replay=true;
         int total=0;
@@ -193,16 +222,33 @@ int main(int argc,char**argv){
         return 0;
     }
 #if N==7
-    if(argc!=6)return 1;
-    for(int i=1;i<=3;i++)if(atoi(argv[i])<2||atoi(argv[i])>4)return 1;
+    if(argc!=6&&argc!=8)return 1;
+    int u=argc==8?atoi(argv[6]):0,v=argc==8?atoi(argv[7]):1;
+    if(u<0||u>=3||v<0||v>6||v==3||u==v)return 1;
+    bool symmetricPair=v==6-u;
+    int ends=(1<<u)|(1<<(6-u)),high[3]={};
     auto start=chrono::steady_clock::now();
     int flip=atoi(argv[4]);
     for(int d=0;d<3;d++){
         len[d]=5;
-        int a[]={0,6,1,5,atoi(argv[d+1])};
-        copy(a,a+5,h[d]);
+        int t=atoi(argv[d+1]);
+        // For a reversal-invariant pair pass a bitmask of the other
+        // three high heights on each axis. Their order is irrelevant.
+        if(symmetricPair){
+            if(t<0||t>FULL||(t&ends)||pop(t)!=3)return 1;
+            h[d][0]=u;h[d][1]=6-u;
+            int j=2;
+            EACH(k,t)h[d][j++]=k;
+        }else{
+            int a[]={u,6-u,v,6-v,t};
+            copy(a,a+5,h[d]);
+        }
+        for(int j=0;j<5;j++){
+            int k=h[d][j];
+            if(k<0||k>=7||(high[d]>>k&1))return 1;
+            high[d]|=1<<k;
+        }
     }
-    // Pair d,d+1 has aligned or crossed endpoints according to bit d.
     auto take=[&](Mask m){
         Board b(m);
         int deficit[2]={};
@@ -212,13 +258,24 @@ int main(int argc,char**argv){
         }
         for(int d=0;d<3;d++){
             int r=(d+1)%3,c=(d+2)%3;
-            int a=deficit[0]&(99|(1<<h[r][4])),v=deficit[1]&(99|(1<<h[c][4]));
+            int a=deficit[0]&high[r],w=deficit[1]&high[c];
+            if(symmetricPair){
+                // Non-shell planes have one deficit on each transverse
+                // high triple. Shared line checks enforce the bijections.
+                bool outer=a==ends&&w==ends;
+                bool inner=!(ends&(a|w))&&pop(a)==1&&pop(w)==1;
+                if(!outer&&!inner)continue;
+                bool ok=true;
+                for(int j=0;j<5;j++)if(!b.row[h[r][j]]||!b.col[h[c][j]])ok=false;
+                if(ok)for(int i=outer?0:2;i<(outer?2:5);i++)pool[d][i].push_back(b);
+                continue;
+            }
             auto want=[&](int axis,int edge,int i){
                 if(i==4)return 1<<h[axis][4];
                 int side=(i&1)^((flip>>edge)&1);
-                return i<2?(side?96:3):(side?64:1);
+                return (1<<h[axis][side])|(i<2?1<<h[axis][side+2]:0);
             };
-            for(int i=0;i<5;i++)if(a==want(r,d,i)&&v==want(c,c,i)){
+            for(int i=0;i<5;i++)if(a==want(r,d,i)&&w==want(c,c,i)){
                 bool ok=true;
                 for(int j=0;j<5;j++)if(!b.row[h[r][j]]||!b.col[h[c][j]])ok=false;
                 if(ok)pool[d][i].push_back(b);

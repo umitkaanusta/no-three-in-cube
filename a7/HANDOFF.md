@@ -3138,3 +3138,83 @@ The same endpoint argument applies after permuting reversal pairs,
 but board generation must use the actual heights. The costliest
 singleton (2,2,4) uses a reversal-invariant pair and needs a
 different classification of the other three high heights.
+
+### Interior pairs and secants under ceiling 11
+
+**Exact.** Four further placements cannot individually be the only
+qualifying placement across all three projections. They are (2,0,2),
+(2,0,4), (2,1,2), (2,1,4). Mixtures remain possible. These exclusions
+use oblique lines.
+
+For a singleton depth u and pair {u,v} up to reversal, with u,v in
+distinct noncentral reversal pairs, rename heights 0,6,1,5 in the
+face argument to u,6−u,v,6−v. This commutes with reversal and preserves
+the line-count argument. Only the classification uses renaming.
+Generate boards at their true heights. Sort the three remaining
+choices of extra height and use the same 12 cases as before.
+
+In [shell.cpp](shell.cpp) SECANTS=1 projects all lines between the
+two selected x boards onto the two y and two z boards. The existing
+proj table is checked against primitive steps in setup. The x planes
+are distinct and projections omit both x heights, so any occupied
+projected cell would give three distinct collinear points. No other
+new pruning. The default still tests coordinate planes only.
+
+    d=build/a7/interior
+    mkdir -p $d
+    for n in 7 3 4 5; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/shell.cpp -o $d/s$n
+    done
+    python3 -u -m a7.test_interior >$d/controls.log 2>&1
+    $d/s7 0 0 0 0 3 2 5 >$d/base0
+    python3 -u -m a7.test_interior 2 5 3 >$d/small.log
+    python3 -u -m a7.test_interior 2 5 100 >$d/pilot.log
+    for v in 5 1 0 6; do
+        python3 -u -m a7.test_interior 2 $v 100000 >$d/full2$v.log
+    done
+
+**Controls.** Exact seed checks again give 2,14,4898, no 17,29,41,
+side-five reference equality and the 74 trace. With secants, all
+4915 singleton-domain replays passed and their one-bit errors failed.
+These test matching separately from the specialized deficit filters.
+
+**Pilot only.** First three x boards of 25-0000, 18,486 pairs.
+Without secants 436,054 four-plane and 8,157,183 six-plane matches
+in 0.3288 s. With secants 2,578 and 566 in 0.2541 s including setup.
+The reduction in nodes is much larger than the time saving.
+
+**Exhaustive.** All 48 DONE. No 15-board matches. Raw logs in
+build/a7/interior/2V-HHHF-100000. Depth totals 2 through 15 were
+876392874 0 25917035 0 22728868 45234 31654 10907 2136 642 18 0 0 0.
+
+    v   x pairs     four planes  six planes  solver seconds
+    0   179072754    1499629       871575     11.1036
+    6   301007526    3092194      1347990     18.8361
+    1   121265778    6077427      4097816      8.0576
+    5   275046816   15247785     16411487     16.9573
+
+**Pilot only, (2,2,4) remains open.** Added a separate mode for
+v=6−u after those runs. Again r=c=5 and D=7. Both distinguished
+rows must use both distinguished columns, so the 2 by 2 block is
+all ones. Remaining deficits form a permutation on the three other
+high heights. Allow any single deficit on each such triple in each
+inner board. Matching shared lines enforces the permutations, avoiding
+216 explicit branches. The first three arguments are now bitmasks
+of extra heights. Independent reversals give six possible masks per
+axis up to reflection and 56 unordered triples. Only sampled the six
+diagonal cases. Recompiled into build/a7/mirror as above.
+
+    d=build/a7/mirror
+    SECANTS=1 python3 -u -c "from a7 import test_interior as t; t.root=t.Path('$d'); t.validate()" >$d/controls.log 2>&1
+    SECANTS=1 $d/s7 0 0 0 0 100 2 5
+    for t in 11 35 67 41 73 42; do
+        SECANTS=1 $d/s7 $t $t $t 0 5 2 4 >$d/sample$t
+    done
+
+Same controls passed and 25-0000 repeated all pilot depth counts at
+limit 100. Mirror mode has no independent specialized validation yet.
+First five x boards each, in the order above, reached 494, 17284076,
+4420791, 7921, 834, 631 shells in 0.2195, 1.2750, 0.6785, 0.2199,
+0.2193, 0.2339 s. Logs include all depths. The two hardest samples
+both leave x=3 low. Try checking existence of a 10-point middle board
+avoiding all x-pair midpoints before matching y boards.
