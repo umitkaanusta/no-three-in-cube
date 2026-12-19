@@ -3674,3 +3674,55 @@ mostly survive test and die one level later. Their deaths do not
 decompose into small shared subsets under the existing bounds, so there
 are no families to eliminate together. Phases 2–3 were not pursued
 beyond the measurements above, and no online version was built.
+
+## Which ceiling-11 exclusion to prove next (cover payoff, exact counting model)
+
+[cover_payoff.py](cover_payoff.py) with build/a7/rank/cover (a fresh
+build of cover.cpp). T(X) denotes a hypothetical theorem: no ceiling-11
+75 has all its qualifying placements, over all three axis pairs, inside
+X. Only T({p}) is proven, for the six sole placements (0,0,1), (2,0,2),
+(2,0,4), (2,1,2), (2,1,4) and (2,2,4).
+
+Given T(X), an omitted set O is sound when every trimmed table whose
+hit mask lies inside O also lies inside X. The argument is the one in
+"A 40-placement cover": a real union outside X gives a trimmed table
+containing it. Optimize over the 5,371 short witness masks, then check
+the optimum on all 107,577,600 tables; "verified" means that check passed.
+
+**Omitting two sole-excluded placements together is not justified.** A
+75 could have e1 as its only placement on one axis pair and e2 on
+another, so neither would be sole across all axes. The 40-cover omits
+just (2,2,4), which is sound.
+
+**Dropping one placement from the 40-cover** (each run took 0.4 s).
+Every one of the 40 has blocking tables: hit masks that the cover meets
+only at p but that also contain omitted placements. Counts range from
+129 (for (0,1,2), (0,1,4), (1,0,2), (1,0,4)) to 10,022 (for (2,2,3)).
+No placement can leave the cover via a sole exclusion alone.
+Logs are in build/a7/rank/drop*.
+
+**Cost of the best cover, as a fraction of all 48 placements' raw cost.**
+
+| Hypothesis | Kept | Cost | Verified |
+|---|---:|---:|---|
+| none | 41 | 0.7660 | yes |
+| T({(2,2,4)}), proven | 40 | 0.7179 | yes |
+| T({p}) for each of the other five, proven | 41 | 0.7660 | yes |
+| T(E), all mixtures of the six (unproven) | 40 | 0.7179 | yes |
+| T(E ∪ {q}) for any further q (unproven) | 40 | 0.7179 | yes |
+| T(every placement with single height 2) | 36 | 0.6647 | yes |
+| T(every placement with single height 3) | 36 | 0.6055 | yes |
+| T(every placement with a fixed pair), each pair | 40–41 | ≥0.7179 | yes |
+| T(single height 0 or 1, or E plus all height 0) | 34–37 | – | no |
+
+Short-mask optima that fail the full check are optimistic, so their
+costs are omitted.
+
+**Conclusion.** Sole and small-set exclusions have plateaued. Even all
+mixtures of the six proven placements, or any single extra placement,
+leave the cover at 40 and 71.8% of the raw cost. The cover is now
+bound by tables with two or three placements among the other
+placements. The best structured hypothesis tried, a whole height class
+(12 placements), would save another 15% of a catalogue of about 1e18
+raw board triples. This counting route cannot bring ceiling 11 within
+exhaustive reach; it would need conditions that also cut those triples.
