@@ -93,7 +93,47 @@ void scores(){
 #ifdef AFFINE
 #include "affine.hpp"
 #endif
+#ifdef SNAP
+// -DSNAP with SNAP=path: append one line per adaptive node that passed
+// test, is not terminal and has positive fanout. Only reads the node.
+thread_local double snapW=1;
+thread_local long snapParent=-1,snapLast=-1,snapProbe=-1;
+thread_local bool snapOn=false;
+atomic<long> snapIds{0};
+mutex snapIo;
+void snapshot(const Node &u,const Mask free[],const int cap[],int slack,size_t fanout){
+    static FILE *out=getenv("SNAP")?fopen(getenv("SNAP"),"a"):nullptr;
+    if(!out)return;
+    long id=snapIds++;
+    snapLast=id;
+    string t="SNAP "+to_string(id)+" "+to_string(snapParent)+" "+to_string(snapProbe)+" "+
+        to_string(pop(u.done))+" "+to_string(fanout)+" "+to_string(goal)+" "+to_string(u.J)+" "+
+        to_string(slack)+" "+to_string(u.done)+" "+to_string(u.zcap);
+    char w[40];snprintf(w,sizeof w," %.17g",snapW);t+=w;
+    auto put=[&](const char *tag,auto get){t+=" ";t+=tag;for(int x=0;x<N;x++)t+=" "+to_string(get(x));};
+    put("S",[&](int x){return (unsigned long long)u.s[x];});
+    put("F",[&](int x){return (unsigned long long)free[x];});
+    put("C",[&](int x){return cap[x];});
+    put("X",[&](int x){return u.xcap[x];});
+    put("Y",[&](int x){return u.ycap[x];});
+    lock_guard<mutex> g(snapIo);
+    fprintf(out,"%s\n",t.c_str());
+    fflush(out);
+}
+#endif
+#ifdef SNAP
+void snapTime(long id,long parent,int depth,double w,double dt){
+    static FILE *out=getenv("SNAP")?fopen(getenv("SNAP"),"a"):nullptr;
+    if(!out)return;
+    lock_guard<mutex> g(snapIo);
+    fprintf(out,"TIME %ld %ld %ld %d %.17g %.9g\n",id,parent,snapProbe,depth,w,dt);
+    fflush(out);
+}
+#endif
 bool branch(Node u,Choices& c,bool adaptive) {
+#ifdef SNAP
+    snapLast=-1;
+#endif
 #if defined(JOINT) || defined(AFFINE)
     bool extra=adaptive;
     adaptive=true; // compare adaptive without/with the new test
@@ -114,6 +154,11 @@ bool branch(Node u,Choices& c,bool adaptive) {
 #endif
 #ifdef AFFINE
     if(extra && !affine(u,free,cap))return false;
+#endif
+#ifdef SNAP
+    Mask snapFree[N];int snapCap[N];
+    copy(free,free+N,snapFree);copy(cap,cap+N,snapCap);
+    const Node snapNode=u;const int snapSlack=slack;const size_t snapBefore=c.boards.size();
 #endif
     static const bool look=getenv("SHADOW")!=nullptr;
     const bool use=look && pop(u.done)==1;
@@ -137,6 +182,9 @@ bool branch(Node u,Choices& c,bool adaptive) {
         if(v==pop(u.s[h]))break;
         u.xcap[h]--; slack--;
     }
+#ifdef SNAP
+    if(snapOn && c.boards.size()>snapBefore)snapshot(snapNode,snapFree,snapCap,snapSlack,c.boards.size()-snapBefore);
+#endif
     return true;
 }
 void exact(const Node& u,long long& nodes,long long& hits){
@@ -158,18 +206,34 @@ void exact(const Node& u,long long& nodes,long long& hits){
 // in the adaptive tree. Pick one child uniformly per interval, weighting
 // by that interval's actual length (including any rounding remainder).
 void descend(Node u,bool mode,mt19937_64 &rng,int split,double w,double &nodes,double &secs){
+#ifdef SNAP
+    long par=snapParent;
+#endif
     for(;;){
         nodes+=w;
+#ifdef SNAP
+        snapOn=mode;snapW=w;snapParent=par;
+#endif
         auto t0=chrono::steady_clock::now();
         Choices c;
         branch(u,c,mode);
-        secs+=w*chrono::duration<double>(chrono::steady_clock::now()-t0).count();
+        double dt=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
+#ifdef SNAP
+        // Every adaptive node, snapshot or not: its weighted branch time.
+        if(mode)snapTime(snapLast,par,pop(u.done),w,dt);
+        if(mode && snapLast>=0)par=snapLast;
+        snapOn=false;
+#endif
+        secs+=w*dt;
         if(c.boards.empty())break;
         size_t size=c.boards.size();
         if(split>1 && size>=64){
             for(int i=0;i<split;i++){
                 size_t lo=size*i/split,hi=size*(i+1)/split;
                 size_t j=uniform_int_distribution<size_t>(lo,hi-1)(rng);
+#ifdef SNAP
+                snapParent=par;
+#endif
 #if defined(JOINT) || defined(AFFINE)
                 // A cut in one interval must not change sibling samples.
                 mt19937_64 child(rng());
@@ -222,7 +286,14 @@ int main(int argc,char **argv){
         if(!initialize(u,f,J,b,s[b]))abort();
         while(u.done!=FULL){
             Choices c;
+#ifdef SNAP
+            snapOn=true;snapW=1;
+#endif
             branch(u,c,true);
+#ifdef SNAP
+            snapOn=false;
+            if(snapLast>=0)snapParent=snapLast;
+#endif
             size_t begin=0;
             int found=0;
             for(auto &band:c.bands){
@@ -276,6 +347,9 @@ int main(int argc,char **argv){
                     else for(int l=0;l<2;l++){
                         int a=l^(p&1);
                         mt19937_64 rng(key+100000000003ull);
+#ifdef SNAP
+                        snapProbe=(long)p*1000+v*10+b;snapParent=-1;
+#endif
                         descend(u,a,rng,split,1,results[p][2*a],results[p][2*a+1]);
                     }
                 }

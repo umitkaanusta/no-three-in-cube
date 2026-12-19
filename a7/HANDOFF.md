@@ -3427,3 +3427,81 @@ Thus with free choice of axes, 40 placements suffice at raw catalogue
 cost 1364719972346273780 instead of 1455970737359219144, saving
 28.205% over all 48. This is a count before cross-plane tests.
 No runtime gain or optimality in the geometric model is claimed.
+
+## Global shortage from a fixed prefix (CC_GLOBAL.md, negative pilot)
+
+Question: once a prefix S is fixed, does one LP over all free cells,
+paid for in all 21 coordinate planes at once, kill nodes a branching
+level earlier? Variables v ∈ [0,1] on the free cells V; target R = goal − |S|.
+
+* M1: plane caps of all 21 planes, plus the residual capacity 2 − |L∩S|
+  of every geometric line L. A line with one fixed point is a clique,
+  so all conflict-graph edges are included.
+* M2: M1 plus triangles of the conflict graph whose edges lie on three
+  different lines, extended greedily to cliques (all if ≤ 20,000, then
+  separation for up to five rounds).
+* M13: M1 plus complete board distributions in every plane whose list
+  of boards (fixed points included, sizes max(fixed, c − s)..c) has at
+  most 512 entries.
+* M123: everything.
+
+Code. `budget.cpp -DSNAP` with `SNAP=file` appends a SNAP line (S, free,
+caps, depth, slack, parent, Knuth weight, fanout) for every adaptive
+node that passes test and has children, plus a TIME line for every
+adaptive node. It only reads state. [global.cpp](global.cpp) gives exact
+caps and board lists. [global_lp.py](global_lp.py) runs GLOP from the
+project .venv (ortools). [global_report.py](global_report.py) weights
+each probe by stratum width / samples × Knuth weight and counts only
+the topmost cut on each path.
+
+Exact controls. With the dump on, the n=3,4,5 controls pass, and node
+counts are identical to build/a7/ties3/control3. Known completions
+satisfy every model constraint and appear in every complete list:
+* the saved 74 at all 6 trace prefixes, goal 74;
+* 128 traced sets of 40 at n=5, 512 prefixes;
+* every traced set at n=3 and n=4.
+
+The trace script was scratch: run b{n} with goal, M and J, then rerun
+each SET with TRACE_SET=1 and SNAP, then run lists{n} and global_lp.py
+with --set.
+
+    d=build/a7/global; export TIES=3 PRUNE=1 SPLIT=8
+    for n in 3 4 5 7; do clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DSNAP -DN=$n a7/budget.cpp -o $d/b$n; done
+    clang++ -O3 -std=c++17 -mcpu=native -pthread a7/global.cpp -o $d/lists
+    for seed in 89 97 101; do for j in 0 1; do f=$d/s$seed-$j
+      SNAP=$f.snap $d/b7 75 12 $j 8 $seed > $d/p$seed-$j
+      $d/lists < $f.snap > $f.lists
+      PYTHONPATH=. .venv/bin/python a7/global_lp.py 7 $f.snap $f.lists > $d/lp$seed-$j.log
+      python3 a7/global_report.py $d/p$seed-$j $f.snap $d/lp$seed-$j.log
+    done; done
+
+Sampling took 0.4–1.9 s per run and produced 61–197 snapshots. Every
+snapshot has five or six open x planes, and no sampled path survives
+past depth 3. All snapshots were evaluated; none was censored. The LP
+pilot took about 15 s per seed.
+
+**Sampling only.** Each entry gives the weighted fraction of child work
+cut by M1 / M123, then the share of branch time saved by M123. Seed 89
+was the tuning seed; 97 and 101 were held out.
+
+| Seed | J=0 | J=1 |
+|---|---|---|
+| 89 | 0.62 / 0.74, time 0.75 | 0.21 / 0.28, time 0.25 |
+| 97 | 0.61 / 0.63, time 0.81 | 0.16 / 0.26, time 0.31 |
+| 101 | 0.51 / 0.66, time 0.65 | 0.06 / 0.11, time 0.07 |
+
+* **No depth-1 node was cut** (0 of 30–49 per run). There the LP only
+  restates the plane caps (optimum R + slack). All cuts are at depth 2,
+  on nodes whose children all die at depth 3.
+* **Line caps alone (M1) give most of the cut.** Distributions added
+  nearly nothing. Only 4 cuts over all runs needed both cliques and
+  distributions.
+* **Truncation is not the cause.** Most early lists exceed 512 boards.
+  On the 8 costliest uncut J=1 nodes of each held-out seed, raising the
+  limit to 4096 newly cut 1 of 16.
+* **The LP costs far more than it saves.** Python/GLOP LP time was 19–243×
+  the whole weighted branch time.
+
+**Gate: fails.** J=1 carries 10–70× the time of J=0 and stays below 50%
+on both held-out seeds (0.26 and 0.11). No integer certificate was
+attempted, and no fast version was built. Not pursued.

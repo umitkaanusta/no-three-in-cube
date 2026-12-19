@@ -324,6 +324,14 @@ Each line is a dead end with its reason, so nobody repeats it.
   n = 7 (estimates). But the complete search is still about 10²⁵ nodes,
   and a fixed core is cheap only above about 50 points. No argument
   forces such a core: the proven bound is 10.
+* **Global LP on a fixed prefix.** One LP over all free cells with every
+  plane cap, every residual line capacity, conflict cliques across
+  different fixed witnesses and complete plane board lists
+  ([global_lp.py](global_lp.py), sampling only). It never cuts a
+  depth-1 node. It cuts only depth-2 nodes whose children all die
+  anyway: 63–66% of child work at J=0 but 11–26% at the dominant J=1
+  on held-out seeds, far below the 50% gate. Line caps do most of the
+  cutting, and the LP costs more than the work it saves.
 * **Counting and statistical physics.** Wang–Landau reproduces n = 5 but
   overestimates near the maximum. Midpoint, direction and incidence counting
   are all slack by large factors.
