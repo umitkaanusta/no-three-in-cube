@@ -189,6 +189,15 @@ Case 4 was the hard one. It was split by axis position, with pieces
 taking 921, 1,575, 543 and 37 s (10 threads). Source: [fast_slices.cpp](fast_slices.cpp)
 (`DENSE=1`), [test_dense.py](test_dense.py). Handoff: "Current work".
 
+**Sharp overlap guarantees.** Some two distinct images of a legal
+75 must share at least 16 points. Some involution must give an
+overlap of at least 12. These follow from orbit counting and a joint
+integer minimization over the 19 involutions. Both numbers are sharp
+for asymmetric 75-point sets when collinearity is ignored. Explicit
+examples satisfying just the axis-line caps give maxima of 17 and
+13 respectively. See [overlap_examples.txt](overlap_examples.txt)
+and “Joint overlap of all 48 images” in the handoff.
+
 ### 3.2 Three full planes, one per axis (exhaustive)
 
 **No 75 has a 14-point plane perpendicular to each of the three axes.**
@@ -333,7 +342,7 @@ Each line is a dead end with its reason, so nobody repeats it.
   prunes 150× to 10⁸× more than checking orientations at the leaves at
   n = 7 (estimates). But the complete search is still about 10²⁵ nodes,
   and a fixed core is cheap only above about 50 points. No argument
-  forces such a core: the proven bound is 10.
+  forces such a core: the joint involution bound is 12.
 * **Global LP on a fixed prefix.** One LP over all free cells with every
   plane cap, every residual line capacity, conflict cliques across
   different fixed witnesses and complete plane board lists

@@ -4030,3 +4030,91 @@ axis and 8 on two. The other 654 lack this move, which does not
 prove uniqueness. Geometry often resolves large margin ambiguity,
 but two fixed matrices still cost billions of choices apiece per
 labelled size profile. No estimate of a practical global proof yet.
+
+## Joint overlap of all 48 images (sharp for arbitrary 75s)
+
+**Exact.** Write A(g)=|S ∩ gS|. For any 75 cells of the 7-cube,
+max A(g) over nonidentity maps is at least 16, and over the 19
+order-two maps it is at least 12. Both lower bounds are attained
+separately by asymmetric sets if collinearity is ignored. For a
+legal 75 the symmetry theorem ensures every nonidentity image is
+distinct. Pair overlaps among its 48 images are exactly A(g) with
+multiplicities, since |gS ∩ hS| = A(g⁻¹h).
+
+**All maps.** In a cell orbit of size m with s selected points,
+the sum over the group including identity receives 48s²/m by
+orbit-stabilizer. The 75 smallest increments 48(2i+1)/m over all
+orbits and 0≤i<m sum to 797. Removing the identity gives 722 across
+47 maps, hence at least 16 for one.
+
+**Involutions.** Let C be the sum of A(g) over all 19 involutions.
+Costs add across cell orbits. Minimize C−5s locally, including the
+contribution of fixed points. For size at most 24 orbit_cost.cpp
+visits every subset, adding the fixed count and twice the number
+of maps to earlier selected points when a point enters. The latter
+factor is exact because each map is self-inverse. Identical cost
+matrices are evaluated once. The complete table is
+
+    size        1    6    8   12    24   48
+    copies      1    3    3    3     9    1
+    min C−5s    0    0   −2   −2   −12  −41
+
+For the size-48 orbit, absolute coordinates relative to the centre
+are a permutation of 1,2,3. Six blocks of eight signs result.
+Within each block the seven pure sign changes give s(s−1), hence
+s(s−6) after subtracting 5s. The remaining twelve maps transpose
+two positions and have equal sign multipliers on those positions.
+Two blocks interact only across opposite permutation parities.
+A pair contributes twice precisely when the products of signs in
+the swapped positions agree. orbit_sum.py checks every multiplicity
+directly on all 48² ordered cell pairs. A block's four antipodal
+pairs have counts 0,1,2. These 81 states suffice since global sign
+reversal preserves every sign product. orbit_generic.cpp tries
+81³ choices on the even blocks and minimizes each odd block
+independently over 81 states. This yields −41. Consequently
+C ≥ 5×75−161 = 214 > 19×11. The exact computation took 0.233 s
+including the generic orbit. The preliminary 201 bound in the same
+log discards edges between the six sign blocks. The earlier sign
+subgroup bound was 10.
+
+**Sharpness and scope.** overlap_examples.txt contains four explicit
+sets. Each has 48 distinct images and violates collinearity. The
+independent Python checker tests all 1128 image pairs and the
+involution overlaps. The first and third examples attain 16 and 12,
+respectively. The second and fourth obey all axis-line caps and
+achieve 17 and 13 respectively, giving upper bounds on what the
+axis-cap relaxation could guarantee. No claim of optimality for that
+relaxation. The search for examples was heuristic, existence is
+checked by direct calculation. The walks used seed 89 except seed 8
+for the involution example at 12. See final-walk for steps and times.
+
+**Diagnostic only.** The smaller subgroup fixing one coordinate
+direction has cell orbits of at most 16. orbit48.py tabulates local
+line-legal subsets and tries a weighted combination of five types
+of involution, rounding suggested LP weights and reevaluating the
+inequality with integers. Side seven gave 9.8571 before taking the
+ceiling, in 0.989 s. A coordinate sweep on the preliminary full
+group bound also gave no improvement (weights log). Neither LP nor
+weight tuning is used for the sharp bounds.
+
+    d=build/a7/orbit48
+    mkdir -p $d
+    for pair in orbit_cost:cost orbit_generic:generic overlap_walk:walk; do
+        clang++ -std=c++17 -O3 -mcpu=native a7/${pair%:*}.cpp -o $d/${pair#*:}
+    done
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/base.log 2>&1
+    .venv/bin/python -m a7.orbit48 >$d/lp
+    .venv/bin/python -m a7.orbit_sum >$d/joint
+    .venv/bin/python -m a7.test_overlap_walk >$d/final-walk
+    TIES=3 PRUNE=1 .venv/bin/python -u -m a7.test_orbit48 >$d/final-check 2>&1
+
+**Controls.** Repeated exact counts 2,14,4898 and no 17,29,41,
+side-five reference equality and the 74 trace. Checked the orbit
+identities and bounds on all small optima, the 74 and all 816
+plane-only witnesses. Per dataset the minimum of the maximum overlap
+(all nonidentity maps, involutions) was (16,16), (28,28), (25,25),
+(74,74), (25,23) respectively. Times 0.011,0.326,3.347,1.224,2.153 s
+including the local bound computations. The saved 74 has a reflection
+so its maximum includes a stabilizer. The plane-only examples already
+obey every coordinate-plane rule. One has maximum involution overlap
+23, well below the roughly 50 needed by the earlier fold pilot.
