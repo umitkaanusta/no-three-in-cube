@@ -133,10 +133,10 @@ boards onto the four selected transverse boards leaves zero complete
 lines and allow mixtures of placements. See [test_interior.py](test_interior.py)
 and “Interior pairs and secants” in the handoff.
 
-If (2,2,4) alone qualifies under ceiling 11, **at least one central
-plane has size 10**. All 20 cases with three high central planes
-failed six-plane matching and extension. The remaining 36 cases
-are open. See [test_mirror.py](test_mirror.py) and “Sole (2,2,4)”
+If (2,2,4) alone qualifies under ceiling 11, **at least two central
+planes have size 10**. The three central sizes sum to at most 31.
+All 40 cases with two or three high central planes failed six-plane
+matching and extension. The remaining 16 cases are open. See [test_mirror.py](test_mirror.py) and “Sole (2,2,4)”
 in the handoff.
 
 ### Equally spaced planes (exact necessary condition)

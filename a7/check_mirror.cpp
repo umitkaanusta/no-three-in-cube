@@ -18,27 +18,27 @@ int main(){
             assert(hit==bool(table.hit[l][k]&bit(j)));
         }
     }
-    int masks[]={11,41,42,73};
-    long long count[4][4][2]={};
+    int masks[]={11,35,41,42,67,73};
+    long long count[6][6][2]={};
     enumerate(0,11,[&](Mask m){
         int lines[2][7]={};
         EACH(i,m){lines[0][i/7]++;lines[1][i%7]++;}
-        int type[2][4]={};
+        int type[2][6]={};
         for(int d=0;d<2;d++){
             auto a=lines[d];
             if(a[2]!=a[4])return false;
-            for(int k=0;k<4;k++){
+            for(int k=0;k<6;k++){
                 int sum=0;
                 EACH(i,masks[k])sum+=a[i];
                 if(a[2]==1&&sum==6)type[d][k]=1;
                 if(a[2]==2&&sum==5)type[d][k]=2;
             }
         }
-        for(int i=0;i<4;i++)for(int j=0;j<4;j++)
+        for(int i=0;i<6;i++)for(int j=0;j<6;j++)
             if(type[0][i]&&type[0][i]==type[1][j])
                 count[i][j][type[0][i]-1]++;
         return false;
     });
-    for(int i=0;i<4;i++)for(int j=0;j<4;j++)
+    for(int i=0;i<6;i++)for(int j=0;j<6;j++)
         printf("%d %d %lld %lld\n",masks[i],masks[j],count[i][j][0],count[i][j][1]);
 }

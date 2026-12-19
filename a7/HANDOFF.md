@@ -3282,3 +3282,43 @@ central board it required two points on each low-low line, since
 the high-high and two high-low blocks account for 7+8+8 deficits.
 Reached 1453448,658675,4 shells in 5.2705,3.7907,0.2125 s.
 This timing experiment was not validated or used for any exclusion.
+
+### Sole (2,2,4) with exactly one low central plane
+
+Same ceiling-11 and sole-placement hypotheses as above. A central
+plane is low when it holds 10 points. The two extra masks without
+the middle bit, 35 and 67, are the two possible types up to reversal.
+Put the one low central plane on the x axis. The remaining two axes
+give an unordered pair from 11,41,42,73, hence 20 cases. The solver
+is unchanged from 6e22a74. The driver and domain audit now handle
+both low and high masks.
+
+**Order pilot only.** For the first 80 x boards, masks 35 11 11
+in that order and the two other positions of 35 took 0.3667, 0.3599,
+0.4290 s, reaching 100973, 14723, 14526 shells. Low x minimizes the
+x pair count and gave a similar sample time to low y. For two low
+planes, 35 35 11, 35 11 35, 11 35 35 took 0.6004, 0.7417, 0.7570 s,
+reaching 1680991, 1778683, 676646 shells. No two-low conclusion.
+Logs in build/a7/mixed/orders.log with counts by depth.
+
+    d=build/a7/mixed
+    mkdir -p $d
+    cp build/a7/reverse/s7 $d/s7
+    # For each mask triple A B C above
+    REVERSE=1 $d/s7 A B C 0 80 2 4
+    clang++ -std=c++17 -O3 -mcpu=native a7/check_mirror.cpp -o $d/check
+    python3 -u -m a7.test_mirror >$d/controls.log 2>&1
+    python3 -m a7.test_mirror audit
+    python3 -u -m a7.test_mirror 3 1 >$d/full.log 2>&1
+    python3 -m a7.test_mirror audit 1
+
+**Exact.** All 20 cases finished with no matches. Logs fullA-B-C.
+Three workers, 279.5751 summed solver seconds, depth totals 2–15
+711556950 0 43862660 0 233295532 13115 11234 10282 3643 178 2 0 0 0.
+The separate line-sum audit checked all 300 domain sizes and the
+pair and terminal counts. Previous 20 logs passed their audit again.
+Controls repeated 2,14,4898 and no 17,29,41 plus the 74 replay.
+
+Together with the three-high result, at least two central planes
+must have size 10 under these hypotheses, so their three sizes sum
+to at most 31. The 12 two-low and 4 three-low cases remain open.
