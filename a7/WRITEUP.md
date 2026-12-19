@@ -66,6 +66,34 @@ still has about 14.9 billion legal nine-point seeds before extension
 checks. See “Forced nine-point box” in the handoff, [slab_box.cpp](slab_box.cpp)
 and [box_check.cpp](box_check.cpp).
 
+### How many dense boxes are forced? (exact)
+
+Call a Cartesian product of three levels on each axis dense if it
+holds at least nine points. Every axis-legal 75 has **at least 118
+distinct dense boxes**. If no box holds ten or more, **at least 177**
+hold exactly nine. In the latter case some occupied point lies in at
+least 22 of them, by counting incidences (177 × 9 > 21 × 75).
+The boxes can overlap.
+
+For each triple of x levels, project its points onto yz, keeping
+multiplicities. Let N count dense 3×3 submatrices. For each row take
+its sum h and number q of entries equal to two. The integer weights
+in [test_box_many.py](test_box_many.py) give two inequalities,
+verified separately by [box_many.cpp](box_many.cpp) and
+[check_box_many.cpp](check_box_many.cpp).
+
+* For arbitrary projections the first weights satisfy Σ w(h,q) ≤ N − 2.
+* When every 3×3 sum is at most nine the second weights satisfy
+  Σ w(h,q) ≤ 1000 N + 4.
+
+Summing over all 35 x triples counts each dense box once. Regrouping
+the row weights by y instead, each y-plane is a bipartite graph of
+maximum degree two on its seven x and seven z levels. Enumerating
+paths and cycles and minimizing over seven plane sizes totaling 75
+bounds the two weight sums below by 48 and 176601. This gives
+48 + 70 = 118 and ceil((176601 − 140)/1000) = 177. See “Counting
+overlapping dense boxes” in HANDOFF for the verification details.
+
 ### A 31-point union in every pair of directions
 
 **Lemma.** Pick any two coordinate directions. Among their 14 planes,
@@ -521,3 +549,13 @@ Useful starting points for new ideas, roughly from most to least concrete.
 | [budget.cpp](budget.cpp), [test_budget.py](test_budget.py), [budget_report.py](budget_report.py) | adaptive branching, exchange distances and stratified probes |
 | [face.cpp](face.cpp) | layers behind a full face (negative) |
 | [rectangles.cpp](rectangles.cpp) | fast exact n = 5 search (all 4,898 sets of 40) |
+
+### Limit of the box argument with axis constraints alone
+
+The guaranteed maximum box occupancy for 75 points with only the
+axis-line caps is nine or ten. The upper side follows from
+`box_ten_example.txt`, checked by `test_box_shift.py`. It has 15
+boxes of size ten and 114 collinear triples. In the restricted class
+containing nine full simultaneous shift orbits modulo seven, even
+after arbitrary independent relabelings, the maximum size avoiding
+ten is exactly 70 (see HANDOFF). No such core is known to be forced.

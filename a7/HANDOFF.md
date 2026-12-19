@@ -4220,3 +4220,205 @@ strip profiles gave no positive separation at size 75. The LATIN=1
 variant of slab 33 allowed sum nine when the 3×3 submatrix is all
 ones. It retained 1274995 leaves, max q=4, in 0.5132 s. This test
 does not force a repeated projected pair inside the nine-point box.
+
+### Can axis caps alone force ten in a 3×3×3 box?
+
+**Exact witness.** box_ten_example.txt stores 75 cells as 49x+7y+z.
+Every axis line holds at most two, exactly 15 of the 42,875 boxes
+hold ten, and none holds more. Thus the largest box guaranteed by
+axis caps at 75 is either nine or ten. The example has 114 collinear
+triples, so it gives no lower bound for the original problem.
+
+**Heuristics.** box_walk.cpp minimizes the sum of positive excesses
+above nine, with axis caps hard in ordinary mode. Starting with the
+first plane-only pattern, seed 1 reached 23 at proposal 484851
+(1357 accepts, 500000 proposals, 1.60 CPU seconds). Restricting to
+25 cyclic coordinate-permutation orbits of size three, with penalty
+ten per excess axis point, reached 15 at proposal 834450 (zero-based,
+one million proposals, 14.04 CPU seconds). No exclusion from either.
+
+**Exact restricted search.** Assume a core consisting of nine or ten
+complete simultaneous shift orbits modulo seven. Each has the form
+(x,x+a,x+b) over all x. This is a condition on the relaxed problem
+only. Independent permutations of levels preserve axis and box caps,
+so this includes conjugates under relabeling. Two orbits share a,
+and translating y,z and rescaling all axes by the same nonzero field
+element normalizes them to (0,0),(0,1). The three axis caps are
+multiplicity limits of two on a,b,b−a. box_shift.cpp adds orbits in
+increasing index order after normalization, testing one box per
+simultaneous translation class (6125 representatives). Counts include
+possible duplicates up to further isomorphism.
+
+    orbits   DFS nodes by depth including root                     CPU s
+    10       1 1 1 35 580 5714 37218 151559 289062 132014 2256      .29
+     9       1 1 1 36 611 6300 42778 182100 363451 144436           .37
+
+box_extend.cpp checks cores pointwise against all boxes, takes all
+initially addable points (one test per shift orbit by invariance),
+then enumerates arbitrary increasing subsets, testing each cell
+individually. No invariance required after the core. No 10-orbit
+core allows even one extra cell (2256 roots, zero children, .47 s,
+target 75, each nonempty candidate list would have ≥7 points).
+Nine orbits with target 75 took 42.89 CPU seconds, nodes by depth
+144436 66536 351439 883370 885524 411621 104004 17078 0.
+Target 71 took 51.98 CPU seconds with nodes by depth
+144436 98392 554231 1395604 1428037 630034 171435 34205 0.
+Thus 70 is sharp with a nine-orbit core. No evidence that an
+arbitrary 75 must contain such a core.
+
+    d=build/a7/boxes
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/ten-controls.log 2>&1
+    for f in shift extend walk; do
+        clang++ -O3 -std=c++17 -mcpu=native a7/box_$f.cpp -o $d/$f
+    done
+    $d/shift 9 >$d/o9
+    $d/shift 10 >$d/o10
+    $d/extend 10 75 <$d/o10
+    $d/extend 9 75 <$d/o9
+    $d/extend 9 71 <$d/o9
+    python3 -m a7.test_box_shift
+    $d/walk 1 500000 <$d/start >$d/w1
+    CYCLIC=1 $d/walk 1 1000000 >$d/c1
+    python3 -m a7.test_box_shift
+
+The extension binary was named ext in the original run. Regression
+controls 2/14/4898, zero above each optimum, saved 74 trace passed.
+These fixed-seven tools solve a different relaxation. The independent
+Python test checks the saved 74 (maximum 12), the new 75 example,
+deletion consistency from ten orbits to nine and a positive extension
+from 63 to 70. The first test invocation creates the walk input.
+
+### Local repair of the 15 overfull boxes
+
+**Exact, specific to box_ten_example.txt.** Keep the axis caps, ignore
+oblique lines and minimize the sum over boxes of max(0, occupancy−9).
+The 75-point example scores 15. A swap removes an original point and
+adds a previously empty cell. Up to four simultaneous swaps cannot
+improve the score. Up to seven cannot attain zero. These statements
+give no exclusion outside this neighborhood.
+
+Direct bitmask unions of the 15 affected box indices show that 1 to
+5 deletions can hit at most 4,8,12,14,15 of them respectively, attained
+in each case. For larger exchanges, box_repair.cpp fixes one outside
+cell p and enumerates k-deletions allowing p. Each box or axis line
+requires deleting at least its original occupancy plus the indicator
+of containing p minus its cap. Branch on the first deleted member
+of an unsatisfied constraint, forbidding earlier choices. Disjoint
+remaining choice sets give an additive lower bound. Once all needs
+are met enumerate arbitrary remaining deletions. Group by deletion
+set, then test k-subsets of its individually addable cells for joint
+legality. Every feasible repair occurs because deleting any subset
+of the new points preserves legality. No capped runs used below.
+
+    k   DFS nodes   (deletion set,p)   distinct sets   max addable   groups >=k   joint nodes   seconds
+    5       84600                108              84              2            0             0     .0153
+    6      935601              20921           15027              7           19            48     .0631
+    7    13048425            1991106         1228740             14         1917          5692    1.0133
+
+box_trade.cpp independently loops over deletion sets. Marginal
+insertion cost counts boxes already at or above nine. This can only
+increase during additions and axis conflicts persist. Sort candidates
+by initial marginal and lower-bound each remaining cost by the current
+candidate's initial marginal, recomputing its own cost exactly until
+the budget is exceeded. Only strict improvements matter.
+
+    k   deletion sets   addition DFS nodes    marginal calls   seconds
+    1              75                   66             17688     .0010
+    2            2775                 2754            734076     .0331
+    3           67525                71052          18079132     .7571
+    4         1215450              1514950         326119966   16.8385
+
+    d=build/a7/boxes
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/repair-controls.log 2>&1
+    for f in repair trade; do
+        clang++ -O3 -std=c++17 -mcpu=native a7/box_$f.cpp -o $d/$f
+    done
+    for k in 5 6 7; do $d/repair $k 30000000 <a7/box_ten_example.txt; done | tee $d/repair.log
+    $d/trade 4 <a7/box_ten_example.txt | tee $d/trade4.log
+    $d/shift 10 >$d/o10
+    python3 -m a7.test_box_repair
+
+Regression counts 2,14,4898 and zero above each optimum, saved 74
+trace passed. The fixed-seven checks include a positive repair of
+the first 70-point shift example perturbed by exchanging cell 0 for
+5 (score 10 to zero), Python rescoring of returned improvements and
+a one-swap test on the saved 74 (340 to 267 under axis caps alone).
+
+### Counting overlapping dense boxes
+
+**Exact.** Every axis-legal 75 has at least 118 different Cartesian
+3×3×3 boxes of occupancy ≥9. If the maximum is nine, at least 177
+have occupancy nine. This only counts boxes, with unrestricted
+overlap. It does not force a ten. In the second case some occupied
+point belongs to at least ceil(177 × 9 / 75) = 22 such boxes.
+
+**Slab certificate.** Pick three x levels, project onto yz, count
+multiplicity. Entries are 0,1,2 and each row/column totals at most
+six. For each row, h is its total and q counts twos. For a matrix
+M write N(M) for the number of choices of three rows and three
+columns summing to at least nine. For weights in test_box_many.py
+the maximum of sum w(h,q) − scale N(M) is at most
+
+    unrestricted:  −2 at scale 1
+    all 3×3 sums ≤9: 4 at scale 1000.
+
+The weights were found experimentally by iterating a floating point
+LP over plane graphs and inequalities from violating slabs. The
+proof uses only fixed integers and does not require the optimization
+to be valid or optimal.
+
+**Why the search covers every matrix.** For each completed matrix
+order its rows greedily. Choose a row of largest current gain, its
+weight less scale times the number of dense squares it completes
+with any two earlier rows. These gains sum to the objective. The
+gain of a remaining row never increases as the prefix grows, since
+only new triples incur charges. Thus the selected gains are
+nonincreasing, even when negative. The current gain times the number
+of rows still to select (including this one) bounds the possible
+increase from here. Partial evaluation of penalties also gives a
+safe upper bound. The search only has to include this order, not
+recognize it uniquely.
+
+Column permutations preserve all gains, so sort columns decreasing
+lexicographically, enforced inside equal prefixes. For the first
+program choose the lexicographically greatest row-major matrix over
+all column permutations and greedy tie choices. If two consecutive
+gains tie, the second row was already an eligible maximizer before
+the first was chosen. A lexicographically greater second row would
+contradict this choice. The second program omits this tie rule and
+uses explicit column totals, with base-seven lookups for triples
+instead of packed octal rows. The programs share the marginal bound.
+
+**Global certificate.** Each dense box contributes once to sum N
+over all 35 x triples. Fix y and sum row weights for this y over
+the same triples. Each xz graph of maximum degree two is a disjoint
+union of paths, even cycles and unused vertices. Its components are
+covered by box_planes.graphs(7). For each x triple count selected
+edges h, with q equal to h minus the number of distinct z endpoints.
+Find minimum total weight per plane size. Independently enumerate
+binary boards with row and column sums at most two, ordering rows
+by degree then lexicographically and columns lexicographically
+(as above take the greatest row-major representative with degrees
+ordered). Both enumerations give identical minima at every size.
+Seven plane sizes totaling 75 give minima 48 and 176601 respectively.
+Hence sum N ≥ 48 + 2×35 or ≥ ceil((176601 − 4×35)/1000).
+
+    d=build/a7/boxes
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/many-controls.log 2>&1
+    clang++ -O3 -std=c++17 -mcpu=native a7/box_many.cpp -o $d/many
+    clang++ -O3 -std=c++17 -mcpu=native a7/check_box_many.cpp -o $d/check_many
+    python3 -u -m a7.test_box_many >$d/many.log
+
+    cap    program      nodes by depth 0..7                    DFS seconds
+    none   many          1 7 231 18162 76774 1732 18 0              .2454
+    none   check_many    1 7 303 31457 228294 29949 337 0          1.0031
+    nine   many          1 8 253 4970 56928 64300 1610 0            .3478
+    nine   check_many    1 8 337 8367 114064 234709 13425 0        1.2707
+
+The million-node per-depth stop was never hit. The full certificate
+test took 3.77 s and also checked deliberately false bounds with
+both programs. Small-cube regression counts 2,14,4898 with zero
+above each optimum, and saved-74 trace passed. The new inequalities
+are for side seven only. Direct counts on the relaxed example and
+the saved 74 were 885 and 1662 respectively. These examples give
+no upper bound on the number of dense boxes in a legal 75.
