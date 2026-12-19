@@ -3726,3 +3726,59 @@ placements. The best structured hypothesis tried, a whole height class
 (12 placements), would save another 15% of a catalogue of about 1e18
 raw board triples. This counting route cannot bring ceiling 11 within
 exhaustive reach; it would need conditions that also cut those triples.
+
+## Large-neighbourhood search around the saved 74 and 73 (sampling, constructive)
+
+[lns.py](lns.py) runs CP-SAT from the project .venv. Each step frees a
+structured region of about 60–130 cells and keeps the rest of the set
+fixed. Region types:
+* two adjacent planes;
+* three planes in any directions;
+* a sub-box;
+* a cube of radius 2 around a point;
+* two parity classes;
+* a plane plus the cells near 12 random points.
+
+The solver finds the most points the region can take, with no three
+collinear together with the fixed points. Each region is limited to 20 s
+on one core. Count dominates the random tie-breaking weights, which
+exceed 99 × the region size. Equal moves walk the plateau. `DOWN=p`
+drops a random point with probability p and forbids its cell for 10
+steps. Every accepted set is rechecked with verify.check. `CATALOG=file`
+saves each new class of size ≥ 73 visited, up to cube symmetry.
+
+Controls from greedy starts, 120 s, 4 walks each:
+* n=5 reached the optimum 40 in 2 of 4 walks;
+* n=6 reached only 51–54, against 64, with or without kicks.
+
+So the walk is weak from scratch on larger cubes. At n=7 it is used only
+near known large sets.
+
+    d=build/a7/lns
+    DOWN=0.2 PYTHONPATH=. .venv/bin/python a7/lns.py 7 SEEDFILE 75 900 RNG $d/found7.txt
+    CATALOG=$d/classes-$i.txt DOWN=0.2 PYTHONPATH=. .venv/bin/python a7/lns.py 7 SEEDFILE 75 900 RNG $d/found7.txt
+
+Seeds were results/n7.txt, build/hollow_n7_74.txt, build/cheat_n7_74.txt
+and build/cheat_n7_73.txt. All three 74 seeds are the same class.
+
+* **Pilot without kicks.** From the 74, the exact optimum of 33 of 33
+  regions was the 74 itself. No equal alternative existed, so the 74 is
+  locally rigid at this scale.
+* **Run 1.** Six walks on the 74 seeds, 15 minutes each. Two further walks
+  died at start because zsh arrays are 1-indexed. 2,576 region solves,
+  90% proven optimal; best 74.
+* **Run 2.** Eight walks, two per seed, 15 minutes each, 3,469 solves.
+  The 74 walks topped out at 74 and the 73 walks at 73.
+* **No set of 75 was found.**
+
+**Catalogue (run 2).** One 74 class (the saved one) and 56 classes of 73.
+Of the 73s:
+* 42 are the 74 minus a point.
+* 7 differ from the 74 in three cells (two removed, one added). Two of
+  these have largest plane 12, a 73 without a 13-plane.
+* 7 come from the 73 seed and differ from every image of the 74 in
+  87–95 cells. All have largest plane 13.
+
+None contains the centre. The 14 nontrivial classes are in
+build/a7/lns/new73.txt. They have not been compared with the 47 earlier
+classes, whose file was not located.
