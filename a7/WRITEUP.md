@@ -256,6 +256,16 @@ lies in this regime.
 * A fractional 75 that survived triple-level moment constraints was
   excluded by whole-plane distributions ([TRIPLES.md](TRIPLES.md)).
 
+**Two projections suffice for the saved 74.** Any two of its three
+axis-line count matrices uniquely determine the set even under
+coordinate-plane legality alone. With all slopes checked, one can
+keep only yz, the x plane sizes and xy outside the square
+x ∈ {0,1,6}, y ∈ {1,2,6}. All 25 possible square fillings together
+gave one solution. This is specific to the saved set. Among the
+816 coordinate-plane witnesses, at least 162 admit another
+plane-legal arrangement preserving a pair of projections by a
+four-cell switch. See “Erasing projection counts” in the handoff.
+
 ## 4. What large sets look like (data, not proof)
 
 From the 47 saved classes of 73 and 74, and the exact 4,898 sets of 40 at n = 5.

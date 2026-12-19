@@ -3950,3 +3950,83 @@ and branch seconds. Same x baseline node estimate 1.069e17.
 Largest single probe shares 3.4–13.3%. No variant clears a 3x
 improvement gate. Smaller immediate fanout can mean deciding fewer
 fresh cells and requiring more steps. Keep x adaptive as default.
+
+## Erasing projection counts (fixed inputs, 19 Dec)
+
+Counts xy, xz, yz are the numbers on the corresponding axis lines.
+partial_view.cpp fixes xy and xz, using two_views.cpp for the x
+domains and a mask of known yz totals. For each yz cell count
+supporting remaining planes. Fewer than the outstanding demand kills
+the prefix. Equality forces the cell on every supporting plane.
+Mode 0 checks coordinate planes only and 2 includes all slopes.
+
+    d=build/a7/partial
+    mkdir -p $d
+    for n in 3 4 5 7; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/partial_view.cpp -o $d/v$n
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/row_lift.cpp -o $d/l$n
+    done
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/base.log 2>&1
+    python3 -u -m a7.test_partial >$d/control 2>&1
+    TIES=3 PRUNE=1 python3 -u -m a7.test_partial_lift >$d/control-lift 2>&1
+    python3 -m a7.projection_witness >$d/erasures
+    python3 -m a7.test_partial_lift 16 1500 2 3 4 5 >$d/medium
+    python3 -m a7.test_partial_lift retry
+    python3 -m a7.projection_trades >$d/trades
+
+Requires the existing reference binaries and build/a7/views/v7
+from the two-view section. Exact baseline and seed checks gave
+2,14,4898 with reference equality, no 17,29,41, saved 74 trace.
+Both reconstruction engines match all known optimal sets grouped
+by their revealed counts. These are conditional reconstruction
+checks, not new upper bounds. At side five partial_view with
+0,8,25 third counts took 3261205,647406,292561 nodes and
+7.337,6.371,6.219 s. row_lift with a 2 by 2 hole took 5019 nodes
+in 0.931 s. Both recovered the 74. Early capped trials in first
+and quick were exploratory only (steps 128, limits 10000 and 250).
+
+**Exact for results/n7.txt.** Any two projections determine this
+74 even ignoring oblique lines. For stack axis x,y,z the coordinate
+plane checks took 5048669,830452,830746 nodes in 6.768,0.652,0.748 s.
+With all slopes 243579,129922,129922 nodes in 0.685,0.159,0.239 s.
+Each returned the original and no other set.
+
+Stronger erasure with all slopes: keep yz and the xy counts except
+y in {1,2,6} crossed with x in {0,1,6}. Keep x plane sizes. Forget
+xz entirely. The y totals follow from yz, so there are exactly 25
+ways to fill the missing square respecting both margins and line
+caps. The square was selected for high ambiguity. two_views uses
+only these counts, so its synthetic input need not itself be legal.
+All 25 searches completed, 12018259 nodes, 9.777 s, exactly the 74.
+
+**Fixed sample, no generalization.** row_lift.cpp partial mode
+enumerates every missing margin entry in 0..2, respecting the plane
+size from the opposite margin. It then runs the original shared-line
+mask propagation. On 51 plane-only witnesses indexed 0,16,...,800
+plus the saved 74 erase one square of yz per input. Row and column
+sets are seeded by index and not nested between sizes. Count
+coordinate-plane solutions before the final oblique check.
+
+    side   nodes (52 jobs)   seconds   unique   multiple   cut
+    2             2880        1.042      52        0         0
+    3             3645        1.736      51        1         0
+    4             4408        3.901      52        0         0
+    5            12125       13.390      48        1         3
+
+Retries 560,640,784 finished in 2478,4202,2013 nodes in 0.797,
+1.679,0.943 s. Thus 49 of the 51 plane witnesses and the 74 were
+unique with the 5 by 5 hole. The 51 holes had median 6950 possible
+matrix fillings from margins alone. Indices 112 and 640 each had
+two lifts. Independent partial_view mode 0 confirmed both (548538
+and 223301 nodes, 0.506 and 0.416 s). Each alternative changes four
+cells. No legal 75 in these searches.
+
+**Exact counterexamples to two-view uniqueness for plane-only sets.**
+Switching opposite occupied corners of a rectangle in one plane
+preserves both projections involving that plane's axis. Test every
+such switch for new in-plane triples, across all 816 witnesses.
+179 accepted switches in 0.804 s. 154 inputs admit a switch on one
+axis and 8 on two. The other 654 lack this move, which does not
+prove uniqueness. Geometry often resolves large margin ambiguity,
+but two fixed matrices still cost billions of choices apiece per
+labelled size profile. No estimate of a practical global proof yet.
