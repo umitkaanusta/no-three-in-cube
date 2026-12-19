@@ -4118,3 +4118,105 @@ including the local bound computations. The saved 74 has a reflection
 so its maximum includes a stabilizer. The plane-only examples already
 obey every coordinate-plane rule. One has maximum involution overlap
 23, well below the roughly 50 needed by the earlier fold pilot.
+
+## Forced nine-point box via a Fano plane
+
+**Exact.** Any 75 cells with at most two per axis line have the
+following property in each direction. Choose ANY seven triples of
+levels covering every pair once (a Fano plane). Some triple holds
+at least 31 points and contains at least nine points on a product
+of three levels in each coordinate. Levels need not be consecutive.
+Thus the normal heights can be chosen from a fixed short list, e.g.
+
+    014 025 036 123 156 246 345
+
+Also at least five different triples work in each direction: by
+permutation symmetry each of the 35 triples belongs to the same
+fraction 7/35 of labelled Fano systems. Every system is hit.
+
+**Local lemma.** Collapse three parallel planes into a 7×7 matrix.
+Entries are 0,1,2, row and column totals at most six. Let T be its
+sum and q the number of twos. If no 3×3 submatrix has sum ≥9 then
+
+    T          34 or more      33      32      31
+    max q      impossible       0       2       3
+
+Larger T reduces to 34 by deleting units. slab_box.cpp sorts rows
+by decreasing total, breaking ties by decreasing lexicographic
+order, and columns lexicographically. Among row-total-sorted
+representatives take the lexicographically greatest row-major
+matrix. It satisfies both orders. For each three rows their seven
+column totals have top three summing to at most eight. Thus the
+third largest is ≤2 and the total ≤16. Enumerate all ternary rows
+of each allowed sum, enforcing column capacity and the top-three
+test for each completed triple. LATIN must be unset.
+
+Independent box_check.cpp instead generates entries within columns,
+orders columns by total, and breaks row ties by identical prefixes.
+It stores the two largest earlier column sums on each of the 35 row
+triples. No top-16 or row-total-profile assumption. It searches
+directly for counterexamples to all four bounds. Assertions enabled.
+
+    T   first DFS nodes at depth 7    max q    seconds    second accepted prefixes   seconds
+    34             0                   -       .0014       1292                      .0058
+    33             3                   0       .0021       1297                      .0060
+    32           730                   2       .0053       3033                      .0132
+    31         19332                   3       .0186      28302                      .0880
+
+**Global step.** Each level appears in three triples, so the seven
+T sum to 225. Each double line parallel to the normal contributes
+to q exactly once because the two heights determine a unique triple.
+There are at least 75−49=26 double lines. If no triple works, all
+T≤33, and deficits 33−T total six. The deficits on the three triples
+through any level sum to 99−(75+2 times the level size), an even
+number. Hence at most one deficit is ≥3: two would both be three,
+and a level on just one would violate parity. If all deficits are
+≤2, sum q ≤ twice the deficit sum =12. With one larger deficit its
+q≤15 and the others together contribute ≤6. Both contradict 26.
+
+**Additional observation.** With free choice of the three normal
+heights one may demand T≥33. If the three largest sum to at most
+33, the third largest must be at least 11 since 33+4×10<75. Hence
+all three equal 11 and there are at least five 11s. Their 55 points
+cannot project disjointly onto 49 cells. Take two overlapping planes
+and a third 11. Now T=33 and q>0.
+
+**Embedding cost, exact.** Mark an x triple in the displayed list
+and arbitrary y and z triples. Counting nine-point subsets legal by
+themselves gives 14,895,420,196 marked seeds before further tests
+or symmetry reduction (21,897,472 recursion nodes across eight
+representatives, 0.11535 s solver time). A seed in multiple boxes
+can repeat. A collinear triple varies on each nonconstant axis
+through all three levels with the same ratio of successive gaps,
+possibly reversed. Reflect levels to put the shorter gap first,
+then only equality of ratios and whether the gaps coincide matter.
+test_box_embeddings.py groups triples accordingly and checks one
+returned seed per group. This count does not test extension to 31
+points in the slab or 75 globally. Direct enumeration is still large.
+
+    d=build/a7/boxes
+    mkdir -p $d
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/controls.log 2>&1
+    clang++ -O3 -std=c++17 -mcpu=native a7/slab_box.cpp -o $d/slab
+    clang++ -O3 -std=c++17 -mcpu=native a7/box_check.cpp -o $d/verify
+    clang++ -O3 -std=c++17 -mcpu=native a7/box_embeddings.cpp -o $d/embeddings
+    python3 -m a7.test_slab_box >$d/check
+    $d/verify >$d/verify.log
+    python3 -m a7.test_box_embeddings >$d/embed
+
+**Controls and samples.** Exact seed suite 2,14,4898 and no 17,29,41,
+side-five reference equality and 74 trace. The slab lemma is specific
+to seven and cross-checked independently above. The saved 74's
+best qualifying boxes by axis were 11,12,11. On 816 plane-only
+examples, taking the weakest of the three maxima gave 10 (10),
+11 (499), 12 (253), 13 (50), 14 (4). This suggests testing ten
+but proves nothing beyond nine. Python check including census 1.414 s.
+
+**Exploration only.** box_patterns.cpp and box_lp.py with box_planes.py
+tested induced-box histograms, not used for the proof. Build the
+former as $d/patterns and run $d/patterns 10 >$d/list then
+.venv/bin/python -m a7.box_lp. For cap eight, 2107 types and 142
+strip profiles gave no positive separation at size 75. The LATIN=1
+variant of slab 33 allowed sum nine when the 3×3 submatrix is all
+ones. It retained 1274995 leaves, max q=4, in 0.5132 s. This test
+does not force a repeated projected pair inside the nine-point box.

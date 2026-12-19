@@ -50,6 +50,22 @@ Facts used everywhere below. All are elementary.
   pairs of planes around them. This is the suspected reason that large
   sets avoid the middle (section 4).
 
+### A forced nine-point box (exact)
+
+Every 75 contains at least nine points in a product of three levels
+per coordinate, using only the axis-line caps. The levels need not
+be consecutive. In each direction the three chosen parallel planes
+can be required to hold **at least 33 points** in total.
+
+Alternatively, prescribe any Fano system of seven triples of heights,
+for instance 014, 025, 036, 123, 156, 246, 345. One of those triples
+holds **at least 31 points** and contains such a box. The proof counts
+doubly occupied lines across the seven triples and uses two independent
+small enumerations of ternary matrices. The marked box catalogue
+still has about 14.9 billion legal nine-point seeds before extension
+checks. See “Forced nine-point box” in the handoff, [slab_box.cpp](slab_box.cpp)
+and [box_check.cpp](box_check.cpp).
+
 ### A 31-point union in every pair of directions
 
 **Lemma.** Pick any two coordinate directions. Among their 14 planes,
