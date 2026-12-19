@@ -149,17 +149,36 @@ void project(Mask a,Bans *out){
 // y board make a triple with p and a given point on either x board.
 struct Reverse {
     Mask hit[2][CELLS]{};
+    array<Mask,2> toZ[CELLS]{};
     Reverse(const Board& p){
         EACH(i,p.m)for(int j=0;j<CELLS;j++)for(int l=0;l<2;l++){
             int x=h[0][l];
             for(int y=0;y<N;y++){
                 Mask k=proj[h[1][0]][h[1][1]][y][i][j];
+                if(k&rowm[h[2][l]])toZ[j][l]|=bit((first(k)%N)*N+y);
                 if(k&colm[x])hit[l][y*N+first(k)/N]|=bit(j);
             }
         }
     }
 };
-bool reverseCheck;
+// Store a bit per board within each two-line group. Any forbidden
+// cell removes every board containing it from the candidate list.
+struct Group {
+    using Word=array<Mask,CELLS>;
+    vector<Word> contains;
+    void init(const List &boards){
+        contains.resize((boards.size()+63)/64);
+        for(size_t j=0;j<boards.size();j++){
+            EACH(i,boards[j]->m)contains[j/64][i]|=bit(j%64);
+        }
+    }
+    Mask filter(size_t w,Mask ban,size_t n)const{
+        Mask bad=0;
+        EACH(i,ban)bad|=contains[w][i];
+        return ~bad & (n>=64?~Mask(0):bit(n)-1);
+    }
+};
+bool packed,reverseCheck;
 bool solve(int limit){
     prepare();
     if(!replay)precompute();
@@ -167,6 +186,18 @@ bool solve(int limit){
     if(reverseCheck){
         tables.reserve(pool[1][0].size());
         for(auto &p:pool[1][0])tables.emplace_back(p);
+    }
+    vector<Group> groups[2];
+    vector<Mask> allowed;
+    if(packed){
+        for(int l=0;l<2;l++){
+            groups[l].resize(1<<(2*N));
+            for(int k=0;k<(1<<(2*N));k++){
+                auto &g=groups[l][k];
+                g.init(index2[l][k]);
+                if(allowed.size()<g.contains.size())allowed.resize(g.contains.size());
+            }
+        }
     }
     auto &x=chosen[0],&y=chosen[1],&z=chosen[2];
     for(auto &a:pool[0][0]){
@@ -184,7 +215,21 @@ bool solve(int limit){
             if(u.empty())continue;
             Bans ban;
             if(secants){EACH(j,b.m)ban.merge(table[j]);}
-            for(auto p:u){
+            if(packed){
+                Mask any=0;
+                for(size_t w=0;64*w<v.size();w++){
+                    allowed[w]=groups[1][g].filter(w,ban.y[1],v.size()-64*w);
+                    any|=allowed[w];
+                }
+                if(!any)continue;
+            }
+            int f=key(a.row[h[1][0]],b.row[h[1][0]]);
+            for(size_t base=0;base<u.size();base+=64){
+              size_t left=u.size()-base;
+              Mask candidates=packed?groups[0][f].filter(base/64,ban.y[0],left)
+                  :(left>=64?~Mask(0):bit(left)-1);
+              EACH(jp,candidates){
+                auto p=u[base+jp];
                 if(p->m&ban.y[0])continue;
                 Mask reject=ban.y[1];
                 if(reverseCheck){
@@ -201,7 +246,7 @@ bool solve(int limit){
                 for(size_t w=0;w*64<v.size();w++){
                     Mask valid=1;
                     if(!replay){
-                        valid=~Mask(0);
+                        valid=packed?allowed[w]:~Mask(0);
                         for(int k=0;k<len[2];k++)valid&=support[k][w];
                     }
                     EACH(jj,valid){
@@ -213,16 +258,25 @@ bool solve(int limit){
                         if(i==index4[2][0].end())continue;
                         auto j=index4[2][1].find(need(2,1));
                         if(j==index4[2][1].end())continue;
+                        Mask ban0=ban.z[0],ban1=ban.z[1];
+                        if(packed&&reverseCheck){
+                            auto &r=tables[p-pool[1][0].data()];
+                            EACH(k,q->m){
+                                ban0|=r.toZ[k][0];
+                                ban1|=r.toZ[k][1];
+                            }
+                        }
                         for(auto s:i->second){
-                          if(s->m&ban.z[0])continue;
+                          if(s->m&ban0)continue;
                           for(auto t:j->second){
-                            if(t->m&ban.z[1])continue;
+                            if(t->m&ban1)continue;
                             z[0]=s;z[1]=t;
                             if(fit(6))return true;
                           }
                         }
                     }
                 }
+              }
             }
         }
     }
@@ -231,6 +285,7 @@ bool solve(int limit){
 #ifndef SHELL_AUDIT
 int main(int argc,char**argv){
     setup();
+    packed=getenv("PACKED")!=nullptr;
     reverseCheck=getenv("REVERSE")!=nullptr;
     secants=reverseCheck||getenv("SECANTS")!=nullptr;
     if(argc==1){

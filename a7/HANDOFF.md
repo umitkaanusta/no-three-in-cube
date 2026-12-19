@@ -3322,3 +3322,108 @@ Controls repeated 2,14,4898 and no 17,29,41 plus the 74 replay.
 Together with the three-high result, at least two central planes
 must have size 10 under these hypotheses, so their three sizes sum
 to at most 31. The 12 two-low and 4 three-low cases remain open.
+
+### Sole (2,2,4) with two or three low central planes
+
+**Two low, exact.** Use an unordered pair from 35 and 67 on x,y,
+and any of 11,41,42,73 on z. These 12 cases used the existing
+REVERSE=1 executable from the previous mixed batch, four workers
+and a 240 s cap per case. Every run finished, including all
+1,004,389,500 pairs. Depth totals 2 to 15 in 598.9129 summed solver
+seconds (build/a7/mixed/two.log and fullA-B-C) were
+1004389500 0 247025641 0 4040036727 469145 435006 305051 81364 19439 917 40 48 0.
+The domain and completion audit passed. Thus if this placement
+alone qualifies under ceiling 11, all central planes must have 10.
+
+    python3 -u -m a7.test_mirror 4 2 >build/a7/mixed/two.log 2>&1
+    python3 -m a7.test_mirror audit 2
+
+**Three low.** The last four cases are the unordered triples from
+35 and 67. PACKED=1 groups y boards by the two required x lines.
+For each cell store a bitset of boards containing it. OR the sets
+for every cell blocked by the x pair to delete those boards in bulk.
+With REVERSE=1 also project secants through the two y boards into
+both z planes. A projected point is accepted as a ban only off
+both y planes, exactly as in the x pair check.
+
+    d=build/a7/packed
+    mkdir -p $d
+    for n in 7 3 4 5; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/shell.cpp -o $d/s$n
+    done
+    clang++ -std=c++17 -O3 -mcpu=native a7/check_mirror.cpp -o $d/check
+    PACKED=1 python3 -u -m a7.test_mirror >$d/controls.log 2>&1
+    python3 -u -m a7.test_mirror 4 3 >$d/three.log 2>&1
+    python3 -m a7.test_mirror audit 3
+
+**Controls.** Seed controls 2,14,4898 and none at 17,29,41,
+side-five reference equality and known 74. Packed matching passed
+all 4915 replays and their corrupted negatives. The audit directly
+checks both projection tables by integer interpolation for every
+possible input triple. It also checks the packed filter for no ban
+and every single banned cell on every outer domain, including the
+final partial word of each group. Unions follow by bitwise OR.
+
+**Pilots only.** For T=35,67 use REVERSE=1 with arguments
+T T T 0 40 2 4. Baseline logs build/a7/mixed/oldT, bitset-only
+intermediate build/a7/packed/newT and final build/a7/packed/yzT.
+The latter two used PACKED=1. Baseline and bitsets agreed at every
+depth, reaching 18783539 and 4303856 shells in 1.1231/1.0428 and
+0.9426/0.8029 s respectively. Adding y secants reduced those counts
+to 368565 and 62885 in 0.8063 and 0.8023 s. Setup and concurrent
+runs affect timings.
+
+**Three low, exact.** All four processes finished within the 600 s
+individual cap, four workers, 656.0564 summed solver seconds.
+Depths 2 through 15 in build/a7/packed/fullA-B-C total
+670565874 0 843826115 0 422777675 1077495 929796 594889 161639 27705 2922 146 8 4.
+The original driver asserted zero terminal matches after writing
+each log, so three.log reports an assertion for 35-35-35. All four
+complete logs were retained. The updated driver reconstructs each
+match cell by cell, requires agreement on all overlaps and checks
+for a collinear triple with verify.collinear. See three-audit.log.
+The two 70-point matches contain (0,0,0),(1,1,1),(4,4,4). The two
+69-point matches contain (0,0,0),(1,1,1),(5,5,5). None can extend.
+Re-audited the 20+20+12+4 logs with the updated driver.
+
+    for l in 0 1 2 3; do python3 -m a7.test_mirror audit $l; done
+
+**Consequence.** Under ceiling 11 the sole placement (2,2,4) is
+impossible. This is the sixth individual sole placement excluded.
+
+### A 40-placement cover allowing a choice of axes
+
+**Exact.** Remove bit 0x800000000 for (2,2,4) from the 41-placement
+cost optimum. The smaller list misses 126 trimmed tables, but the
+complete hit mask of each is exactly that bit. This includes pairs
+with different high heights. Repeated the original 38 and 41 checks
+and reproduced the 5371 short masks byte for byte.
+
+    d=build/a7/packed
+    clang++ -std=c++17 -O3 -mcpu=native a7/cover.cpp -o $d/cover
+    $d/cover 0xab57ff7ff7ff 0x800000000
+    $d/cover 0xab57ff7ff7ff  # expected failure, 126 misses
+    $d/cover 0xab5fff7ff7ff
+    $d/cover 0x4c7fff7ff5bf
+
+The exception pass took 0.3585 s for 1379200 matrices and
+107577600 placements. Repeated test_cover with root redirected to
+build/a7/packed and c3,c4,c5,c7 copied from build/a7/cover.
+See cover-test.log, 3.258 s after controls. To reproduce with
+default paths rebuild cover in build/a7/cover and run
+python3 -m a7.test_cover.
+
+Why trimming works here: if an actual qualifying union outside
+(2,2,4) exists, select five high planes on each axis of its projection
+including that union. The resulting 5 by 5 deficit matrix has sum
+at least seven by the same intersection bound using 55+55 points
+and at most eight outside both families. Keep two deficit units
+witnessing that union and any five others. Every hit after trimming
+was present before trimming. This table cannot be one of the 126,
+so the reduced list hits the original projection. The sole-placement
+exclusion guarantees such a union on at least one axis pair.
+
+Thus with free choice of axes, 40 placements suffice at raw catalogue
+cost 1364719972346273780 instead of 1455970737359219144, saving
+28.205% over all 48. This is a count before cross-plane tests.
+No runtime gain or optimality in the geometric model is claimed.

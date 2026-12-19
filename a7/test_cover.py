@@ -121,7 +121,16 @@ if __name__=='__main__':
     start=monotonic()
     for n,k in [(3,4),(4,6),(5,8)]:
         weights(n,k)
-    covers=list(optimize(weights(7,11)))
+    costs=weights(7,11)
+    covers=list(optimize(costs))
+    # A missing placement in the reduced cover must be the sole hit.
+    # Excluding that pattern on all axes additionally requires shell.cpp.
+    sole=1<<locations.index((2,2,4))
+    reduced=covers[1]^sole
+    assert reduced==0xab57ff7ff7ff
+    exceptions=check_output([root/'cover',hex(reduced),hex(sole)],text=True,timeout=15)
+    assert exceptions.split()==['exception',hex(sole),'126']
+    print('reduced cost',sum(w for i,w in enumerate(costs) if reduced>>i&1))
     samples=[m for _,s in read(Path('a7/profile_masks.txt')) for m in patterns(s)]
     assert len(samples)==816*3
     for keep in covers:

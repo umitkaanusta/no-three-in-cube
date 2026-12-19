@@ -133,11 +133,20 @@ boards onto the four selected transverse boards leaves zero complete
 lines and allow mixtures of placements. See [test_interior.py](test_interior.py)
 and “Interior pairs and secants” in the handoff.
 
-If (2,2,4) alone qualifies under ceiling 11, **at least two central
-planes have size 10**. The three central sizes sum to at most 31.
-All 40 cases with two or three high central planes failed six-plane
-matching and extension. The remaining 16 cases are open. See [test_mirror.py](test_mirror.py) and “Sole (2,2,4)”
-in the handoff.
+**(2,2,4) is also impossible as the sole placement.** All 56
+cases finished. Only four arrangements matched all 15 high planes.
+Each already contained three points on the main diagonal. See
+[test_mirror.py](test_mirror.py) and “Sole (2,2,4)” in the handoff.
+
+**With free choice of axes, 40 placements suffice under ceiling 11.**
+Removing (2,2,4) from the 41-list leaves 126 missed tables out of
+107,577,600 in the trimmed counting model. Every missed table has
+only (2,2,4) as a hit. Any other qualifying union can be preserved
+when trimming to seven deficits, so the geometric exclusion above
+guarantees a hit on some axis pair. This reduces the raw catalogue
+to 1,364,719,972,346,273,780 triples, 28.2% below all 48 placements.
+The fixed-pair counting optimum remains unchanged. See “A 40-placement
+cover” in the handoff.
 
 ### Equally spaced planes (exact necessary condition)
 

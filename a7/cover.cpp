@@ -34,7 +34,10 @@ void setup(){
     }
 }
 long long matrices,placements,misses;
-Mask cover;
+// With a second mask, report every set of hits missing the cover.
+// Only an exact match to that exceptional mask is permitted.
+Mask cover,exceptionMask;
+map<Mask,long long> uncovered;
 map<Mask,pair<int,Five>> clauses;
 Five row{},col{},rs{},cs{};
 void record(){
@@ -47,7 +50,12 @@ void record(){
         }
         if(!m)abort();
         placements++;
-        if(cover)misses+=!(m&cover);
+        if(cover){
+            if(!(m&cover)){
+                if(exceptionMask)uncovered[m]++;
+                misses+=m!=exceptionMask;
+            }
+        }
         else if(__builtin_popcountll(m)<=3)clauses.try_emplace(m,a,row);
     }
 }
@@ -62,11 +70,13 @@ void visit(int start,int left){
     }
 }
 int main(int argc,char**argv){
-    if(argc>2)return 1;
-    if(argc==2 && !(cover=strtoull(argv[1],nullptr,0)))return 1;
+    if(argc>3)return 1;
+    if(argc==3 && !(exceptionMask=strtoull(argv[2],nullptr,0)))return 1;
+    if(argc>=2 && !(cover=strtoull(argv[1],nullptr,0)))return 1;
     setup();
     auto start=chrono::steady_clock::now();
     visit(0,7);
+    for(auto [m,num]:uncovered)printf("exception %#llx %lld\n",(unsigned long long)m,num);
     for(auto &[m,w]:clauses){
         printf("%llu %d",(unsigned long long)m,w.first);
         for(int v:w.second)printf(" %d",v);
