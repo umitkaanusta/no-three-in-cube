@@ -3022,7 +3022,7 @@ its hypotheses.
 patterns, the 38-list retains 4–26 distinct placements and the 41-list
 retains 3–27. None of these witnesses is a legal 75.
 
-**Next lead.** The expensive face placement (0,0,1) is forced by an
+**Next lead.** The face placement (0,0,1) is forced by an
 abstract table. Inspect its 5×5 witness and the other singleton masks.
 Test whether the same restrictions can hold simultaneously on three
 axes once the intersection lines must actually come from the same
@@ -3030,3 +3030,111 @@ points. A useful first gate would be to rule out a forced placement
 across all its witnesses, or construct a plane-legal counterexample.
 Eliminating just one table cannot remove a placement. No new bound
 on a(7) follows from either cover.
+
+### Simultaneous face placement on all three axis pairs
+
+**Reduction by hand.** Under ceiling 11, suppose every qualifying
+31-point triple of 11-planes has normalized placement (0,0,1).
+Take any two directions and all their 11-planes. With r rows and
+c columns of these planes the deficit matrix has sum D ≥ 3(r+c)−23,
+as in the union lemma. A 2 entry would qualify with every other
+column, impossible. Three 1s in a row would give three qualifying
+pairs, also impossible since only {0,1} and {5,6} are allowed.
+Only rows at heights 0 and 6 may have two 1s. Thus D ≤ r+2 and,
+by transposition, D ≤ c+2. Since r,c ≥ 5 we get r=c=5 and D=7.
+Both remaining planes in each direction have size 10.
+
+Endpoint rows each have two 1s and all three other rows have one.
+The same holds for columns. Endpoint rows cannot pick the same pair
+because column 1 or 5 would have two 1s. So each direction has high
+heights 0,6,1,5,h with h in {2,3,4}. For aligned endpoints the
+deficit pairs are (0,0),(0,1),(1,0),(6,6),(6,5),(5,6),(h,h')
+with h,h' the extra high heights. The other option reverses the
+endpoint matching, keeping the extra heights paired. This describes
+every high-high line on all three projections.
+
+Reversing an axis toggles its two incident matching bits and sends
+its extra height to 6−h. The desired common bit is the XOR of all
+three, so zero or two edges need toggling. In the latter case reverse
+their common axis. Permute axes to sort h and
+identify simultaneous reversal. Six height triples times two common
+bits remain.
+
+**Search.** [shell.cpp](shell.cpp) generates legal boards of size
+11 with these five specified row counts and five column counts.
+For each pair of x faces, look up both y faces matching their two
+shared lines, then both z faces matching all four shared lines.
+Every remaining high plane must match four face lines. Choose the
+shortest such list and check the shared lines with all previously
+chosen interior planes. All lookups include zeros. This necessary
+test ignores the six low planes and all oblique lines.
+
+The fast version indexes possible second y faces in bitsets. A bit
+must have at least one supporting board for each of the five z
+heights given the two x boards and first y board. This drops exactly
+the four-face prefixes that cannot fit some required z board. The
+Python checker [test_shell.py](test_shell.py) verifies all emitted
+15-board matches by integer cross products, then tries every filling
+of the eight uncovered cells of the right size. It checks sizes and
+planarity of the six low planes. A plane-only survivor would still
+need an oblique check.
+
+    d=build/a7/cover
+    for n in 3 4 5 7; do
+        clang++ -std=c++17 -O3 -mcpu=native -DN=$n a7/shell.cpp -o $d/s$n
+    done
+    python3 -u -m a7.test_shell >$d/pilot.log 2>&1
+    $d/s7 2 2 2 0 100000 >$d/aligned.log
+
+**Validation.** Exact seed controls recover 2, 14, 4,898 sets, match
+the side-five reference, find no 17, 29, 41, and trace the known 74.
+Replayed every one of these 4,915 sets as singleton board domains
+and rejected a one-bit corruption of each. Replay tests matching,
+not the specialized 7-board filters. The initial unfiltered search
+(log shell.log, first match per case, 60 s timeout at 2247) and
+the optimized run agree on the complete 2220 case at every depth
+from 7 to 15. Of 5,488,536 x pairs the initial run tried 3,677,672,709
+four-face matches and 1,499,653,356 six-face matches in 50.5466 s.
+The optimized pass tried 78,062,604 and 423,347,777 respectively
+in 13.9454 s. Both reached 84 nodes at depth 14 and zero at 15.
+
+**Pilot only.** First 110 x=0 boards per case, biased by board order.
+3,070,980 x pairs, 39,129,096 four-face matches, 291,546,355 six-face
+matches, 11 high-plane matches, zero fillings in 9.8242 s of solver
+time. Node fields in logs are depths 2 through 15, including zeros
+for depths 3 and 5 which the solver skips.
+
+**Exhaustive result.** No ceiling-11 configuration of 75 legal in
+every coordinate plane can have (0,0,1) as its sole qualifying
+placement across all axes. All 12 cases finished, including the
+11 run in a batch with three workers and a 120 s wall cap (81.524 s
+elapsed, no timeouts). Including 2220, summed solver time 243.286 s.
+64,421,984 x pairs, 1,470,531,196 supported quadruples,
+9,999,606,995 shells, 2,768 depth-14 nodes and 221 matches.
+Matches by case in order 222,223,224,233,234,333 were 0,5,8,0,2,0
+aligned and 78,12,0,0,116,0 crossed. All zero fillings.
+[check_shell.py](check_shell.py) independently reconstructed each
+match cell by cell. 68 had 68 points, 153 had 69. Each already
+contained a collinear triple before any filling, allowing all slopes.
+
+    PYTHONPATH=. python3 build/a7/cover/batch.py >build/a7/cover/batch.log 2>&1
+    python3 -m a7.check_shell >build/a7/cover/audit.log
+
+To reproduce from tracked sources after compiling as above, use
+the serial equivalent instead of the separate aligned and batch runs.
+
+    python3 -u -m a7.test_shell 100000 >build/a7/cover/full.log 2>&1
+    python3 -m a7.check_shell
+
+The serial driver saves completed logs as aligned.log and runHHHF,
+where F is 0 for aligned and 7 for crossed. Check for no LIMIT in
+full.log. Logs are in build/a7/cover. Only the counting model forces
+inclusion of (0,0,1) via a singleton witness. This result alone
+cannot remove it from either optimized cover, since a configuration
+could also have hits among placements omitted from that cover.
+The raw cost of (0,0,1) is 16,421,503,757,664,996, under 1% of
+the full cost. A higher-cost target is (2,1,4) at 59,292,713,407,209,402.
+The same endpoint argument applies after permuting reversal pairs,
+but board generation must use the actual heights. The costliest
+singleton (2,2,4) uses a reversal-invariant pair and needs a
+different classification of the other three high heights.

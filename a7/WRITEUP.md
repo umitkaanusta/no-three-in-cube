@@ -112,6 +112,18 @@ projections to come from the same points could give smaller lists.
 See [test_cover.py](test_cover.py) and “Optimal placement covers”
 in the handoff.
 
+**A gap between line counts and geometry.** Under ceiling 11, some
+qualifying union among the three axis pairs must have placement
+other than (0,0,1). Otherwise the five high heights on each axis
+would be 0,1,5,6 and one of 2,3,4. Their high-high line counts
+leave just 12 cases up to symmetry. Exhaustively matching the
+15 high planes gives 221 arrangements. None fills out to 75 even
+with coordinate-plane constraints alone. See [shell.cpp](shell.cpp)
+and “Simultaneous face placement” in the handoff. This rules out
+a sole placement across all axes. Dropping it from the optimized
+38-list would require also excluding combinations with omitted
+placements.
+
 ### Equally spaced planes (exact necessary condition)
 
 In each direction some three equally spaced planes hold at least 33
