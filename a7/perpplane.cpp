@@ -34,7 +34,8 @@ bool allowed(const Node &u, int h, Mask &free) {
     for (int x = 0; x < N; x++) if (x != h && u.s[x]) has |= 1 << x;
     Mask ban = forbidden(u.s, has, h);
     if (ban & u.s[h]) return false;
-    free = ALL & ~ban & ~rowm[u.J] & ~u.s[h];
+    // J=-1 for arbitrary positive seeds with no closed y plane.
+    free = ALL & ~ban & ~(u.J<0 ? Mask(0) : rowm[u.J]) & ~u.s[h];
     EACH(p, u.s[h]) EACH(q, u.s[h] & (bit(p) - 1)) free &= ~line[p][q];
     return true;
 }

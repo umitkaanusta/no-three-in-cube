@@ -1,6 +1,6 @@
 # a(7): what we know, what we proved, and what failed
 
-Status on 18 December 2026, branch `attack-a7`. This sits between
+Status on 19 December 2026, branch `attack-a7`. This sits between
 [HANDOFF.md](HANDOFF.md) (the full lab notebook, with every command) and a
 paper. Each result here points to its source and its section of the handoff.
 **Exhaustive** means a complete search that found nothing. **Estimate**
@@ -49,6 +49,55 @@ Facts used everywhere below. All are elementary.
   centrally symmetric pair, and the central planes receive midpoints from
   pairs of planes around them. This is the suspected reason that large
   sets avoid the middle (section 4).
+
+### A 31-point union in every pair of directions
+
+**Lemma.** Pick any two coordinate directions. Among their 14 planes,
+one can choose two parallel planes and one perpendicular to them whose
+union contains at least 31 of the 75 points. Each chosen plane holds
+at least 11, and one attains the maximum M among the 14. In particular,
+we can include a globally largest plane by picking its direction.
+
+**Proof.** Call planes of size at least 11 large. Each direction has at
+least two, since 14 + 6×10 = 74. The union size is the sum of the three
+sizes less the occupancies of two disjoint intersection lines, each at
+most two. If M ≥ 13, use a largest plane and two large planes across it.
+If M = 12 and two planes attain it, take both and complete the triple
+with a large plane in the required direction. Both cases give at least 31.
+
+Suppose now M = 11 or there is just one 12. Let e count the 12s and
+let r and c count the large planes in the two directions. On their
+r×c intersections write the deficits 2 minus the line occupancies.
+Their sum D satisfies
+
+    D ≥ 2rc − [11(r+c) + e − 75 + 2(7−r)(7−c)]
+      = 3(r+c) − 23 − e.
+
+Indeed, the bracket bounds the number of points counted in both large
+families by inclusion-exclusion. At most two points lie on each
+intersection outside both families.
+
+With a unique 12, take its direction as the rows. Then r ≥ 4 and
+c ≥ 5, so D ≥ 3. Pick a positive entry, take its row and column,
+and include the 12 as a second row. If the chosen row was already
+the 12, use any other large row. This gives at least 34 − 3 = 31.
+
+With M = 11, r,c ≥ 5. In a row of deficit d, at least d−1 pairs
+of columns have combined deficit at least two. Indeed if k entries
+are positive and z of them equal two, d=k+z. For k<c take all pairs
+of positives, plus each two paired with a fixed zero. This gives
+at least k−1+z. For k=c all pairs work and C(c,2) ≥ 2c.
+Hence there are at least D−r ≥ 2 qualifying choices with the single
+plane in the row direction. Interchanging directions proves the same
+for columns. This proves the lemma and gives at least 12 choices
+across the six ordered direction pairs under ceiling 11.
+
+**Scope.** This uses only axis-line caps. The 31 points need not have
+the incidence pattern excluded in section 3.5. Even at fixed heights
+x=0, y=0, y=1 there are at least 6,643,243,920 legal 31-point unions
+of three 11-planes ([anchor_count.cpp](anchor_count.cpp)). This counts
+partial sets before testing completions. See “Mixed plane unions” in
+the handoff.
 
 ### Equally spaced planes (exact necessary condition)
 
@@ -128,6 +177,24 @@ lies in this regime.
 
 ### 3.5 Local results around the saved 74
 
+* Let C be the 32 points of the saved 74 satisfying x=3, y=0 or z=5.
+  **A 75 can share at most 30 points with any independently relabeled
+  copy of C.** This allows arbitrary permutations of the seven values
+  on each axis, as well as axis permutations. For each of the 32 ways
+  to omit one point, list all legal relabelings up to output reversals.
+  None of the resulting 3,076 cases extends to 75. With C intact, the
+  only extension to 74 up to cube symmetry is the saved set. The search
+  fixes positive points only. See [test_seeds.py](test_seeds.py) and
+  “Forcing coordinate orders” in the handoff. No result forces a 75
+  to have such an overlap.
+* Independently permuting coordinate values gives just one legal
+  labeling of the saved 74 up to axis reversals. For each axis pair,
+  its three densest parallel planes already determine both orders
+  (ties by original index). Across the 816 saved plane-only patterns
+  of size 75, exactly 841 order triples survive the coordinate planes
+  up to reversals. All fail on oblique lines. This excludes relabelings
+  of those particular patterns only. See [relabel.cpp](relabel.cpp)
+  and “Independent coordinate relabeling” in the handoff.
 * For each of the 18 order-two cube symmetries g changing the saved 74,
   the occupancy counts on its singleton and two-cell orbits determine
   the set up to applying g. Collinear triples force all orientation
@@ -190,6 +257,12 @@ Each line is a dead end with its reason, so nobody repeats it.
 * **Colour-by-colour order.** Filling one parity class at a time, against
   plane by plane with the same pruning, gives the same tree size within
   error at n = 5 and n = 7 ([colours.cpp](colours.cpp)).
+* **Forgetting coordinate labels.** All 119 cube classes of side-five
+  optima remain distinct under arbitrary independent permutations of
+  coordinate values. Of the 816 saved side-seven plane-only patterns,
+  807 admit just one labeling up to reversals under the plane rules
+  alone ([test_relabel.py](test_relabel.py)). The benefit of grouping
+  partial configurations this way is still unknown.
 * **Proven facts as pruning.** Feeding the central-plane sum (≤ 38) and the
   three-full-planes exclusion into the stack search removed no node: the
   capacity of the other planes is never tight before a set is nearly complete.

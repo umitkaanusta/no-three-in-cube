@@ -87,7 +87,17 @@ void scores(){
         }
     }
 }
+#ifdef JOINT
+#include "joint.hpp"
+#endif
+#ifdef AFFINE
+#include "affine.hpp"
+#endif
 bool branch(Node u,Choices& c,bool adaptive) {
+#if defined(JOINT) || defined(AFFINE)
+    bool extra=adaptive;
+    adaptive=true; // compare adaptive without/with the new test
+#endif
     if(!adaptive){
         int h=-1;
         bool ok=children(u,h,&c.boards);
@@ -99,6 +109,12 @@ bool branch(Node u,Choices& c,bool adaptive) {
     if(u.done==FULL)return true;
     int slack=accumulate(cap,cap+N,0)-goal;
     int open=FULL^u.done;
+#ifdef JOINT
+    if(pop(open)>=slack+2 && extra && !coexist(u,free,cap,open,slack))return false;
+#endif
+#ifdef AFFINE
+    if(extra && !affine(u,free,cap))return false;
+#endif
     static const bool look=getenv("SHADOW")!=nullptr;
     const bool use=look && pop(u.done)==1;
     static thread_local Shadow shadow;
@@ -154,7 +170,13 @@ void descend(Node u,bool mode,mt19937_64 &rng,int split,double w,double &nodes,d
             for(int i=0;i<split;i++){
                 size_t lo=size*i/split,hi=size*(i+1)/split;
                 size_t j=uniform_int_distribution<size_t>(lo,hi-1)(rng);
+#if defined(JOINT) || defined(AFFINE)
+                // A cut in one interval must not change sibling samples.
+                mt19937_64 child(rng());
+                descend(c.at(j),mode,child,1,w*(hi-lo),nodes,secs);
+#else
                 descend(c.at(j),mode,rng,1,w*(hi-lo),nodes,secs);
+#endif
             }
             return;
         }
@@ -162,9 +184,15 @@ void descend(Node u,bool mode,mt19937_64 &rng,int split,double w,double &nodes,d
         u=c.at(uniform_int_distribution<size_t>(0,size-1)(rng));
     }
 }
+#ifdef SEEDS
+#include "seeds.hpp"
+#endif
 }
 int main(int argc,char **argv){
     using namespace budget;
+#ifdef SEEDS
+    if(argc==1)return seeds();
+#endif
     if(argc!=4 && argc!=6)return 1;
     goal=atoi(argv[1]); M=atoi(argv[2]); int J=atoi(argv[3]);
     int samples=argc==6?atoi(argv[4]):0,seed=argc==6?atoi(argv[5]):0;
@@ -266,6 +294,12 @@ int main(int argc,char **argv){
     }
 #ifdef REUSE
     fprintf(stderr,"reuse %lld queries %lld positive %lld negative\n",Memo::calls.load(),Memo::yes.load(),Memo::no.load());
+#endif
+#ifdef JOINT
+    fprintf(stderr,"joint %lld calls %lld trials %lld cuts %lld limits\n",jointCalls.load(),jointTrials.load(),jointCuts.load(),jointLimits.load());
+#endif
+#ifdef AFFINE
+    fprintf(stderr,"affine %lld calls %lld cuts\n",affineCalls.load(),affineCuts.load());
 #endif
     printf("%s %d %d %d %lld nodes %lld hits %.3fs\n",samples?"PROBE":"DONE",goal,M,J,total,found,
            chrono::duration<double>(chrono::steady_clock::now()-start).count());

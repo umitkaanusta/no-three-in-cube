@@ -2610,3 +2610,320 @@ roughly 50 or more (about 1e4 nodes); at core 30 it is already about
 proof that every 75 has an involution core of about 50, plus an
 enumeration of g-invariant legal cores of that size. Neither exists,
 and the counting argument gives 10. Not pursued further.
+
+## Joint plane capacities and binary equations (negative pilots)
+
+Both compile-time options in budget.cpp keep the original TIES=3 adaptive
+branch order. With either option, the two probe columns compare adaptive
+without and with the extra check. Each interval at the first split gets
+a separate random stream, so an early cut cannot change sibling samples.
+Discard the exploratory logs in build/a7/joint32 from before that change
+when comparing nodes. Default builds are unchanged.
+
+* JOINT=32 (joint.hpp). If the sum of x capacities exceeds the target by
+  s, at most s open planes miss their cap. Seek a compatible collection
+  of top boards by branching on hitting each cap or spending one skip.
+  Keep the fixed rows even in skipped planes. Each new board blocks
+  secants with all previously fixed points in every remaining plane.
+  A completion witnesses a successful path by restriction. After 32
+  board trials return unknown and keep the node. Omit the test when
+  fewer than two top boards are required.
+* AFFINE=64 (affine.hpp). In each axis separately compute slack s.
+  At plane cap c list every board from c down to max(fixed count,c−s).
+  Omit constraints from lists exceeding 64 boards. Orthogonal vectors
+  to the differences from the first board give parity checks common to
+  all boards. Embed in global coordinates and eliminate over GF(2) along
+  with parity of the remaining target. Reject only an inconsistent system.
+
+**Why the algebra weakens.** Whenever s is positive, every optional
+cell occurring in an admissible board of size above the floor can be
+deleted on its own. The two boards differ by a unit vector, forcing
+its coefficient to zero in every common parity equation. In particular
+this happens for every optional cell on any top board. Rich parity
+relations need tight planes or additional conditioning.
+
+Reproduce from the root. Logs under build/a7/coexist and build/a7/binary.
+The controls skip the unrelated exchange analysis.
+
+    export TIES=3 PRUNE=1 SPLIT=8
+    for variant in coexist binary; do
+        d=build/a7/$variant
+        mkdir -p "$d"
+        flag=JOINT=32
+        if [ "$variant" = binary ]; then flag=AFFINE=64; fi
+        for n in 3 4 5 7; do
+            clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE "-D$flag" -DN=$n a7/budget.cpp -o $d/b$n
+        done
+        sed "s|build/a7/budget|$d|g; /        graph(n,sets)/d" a7/test_budget.py | python3 - >$d/control 2>$d/check.log
+        for seed in 89 97 101; do for j in 0 1; do
+            f=$d/p-$seed-$j
+            $d/b7 75 12 $j 32 $seed >$f 2>$f.err
+            awk '$1=="P" && $8<$10{exit 1}' $f
+        done; done
+        for j in 0 1; do python3 -m a7.budget_report $d/p-*-$j; done
+    done
+
+**Exact controls.** Both builds recovered 2, 14 and 4,898 distinct sets,
+matched the side-five coordinate reference and excluded 17, 29, 41.
+The normalized 74 had one matching child at each of six steps in both.
+Raw nodes in target order 16,17,28,29,40,41, then summed reported
+seconds for 40 and 41 (excluding setup).
+
+| Build | 16 | 17 | 28 | 29 | 40 | 41 | s40 | s41 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Joint | 6 | 3 | 659 | 34 | 7,129,957 | 1,001,407 | 1.213 | 0.194 |
+| Binary | 6 | 3 | 707 | 37 | 7,294,202 | 1,021,871 | 2.599 | 0.400 |
+
+**Sampling only, M=12.** Pooled over three seeds with 96 probes per
+stratum, 480 starts at J=0 and 672 at J=1 per variant. Counts of
+cuts/calls are unweighted, nodes and branch seconds are weighted
+Knuth estimates. Pilot seconds sum the executable timers, both modes
+together. Each paired probe had at most its baseline node estimate.
+
+| Check,J | Cuts/calls | Nodes before / after | Branch seconds before / after | Pilot s |
+|---|---:|---:|---:|---:|
+| Joint,0 | 1005/2094 | 1.59531e16 / 1.59203e16 | 7.06e10 / 7.20e10 | 1.709 |
+| Joint,1 | 1320/4217 | 8.19283e16 / 8.17986e16 | 5.49e11 / 6.02e11 | 3.506 |
+| Binary,0 | 113/2107 | 1.59531e16 / 1.59530e16 | 7.49e10 / 1.32e11 | 1.774 |
+| Binary,1 | 103/4373 | 8.19283e16 / 8.19227e16 | 5.39e11 / 1.10e12 | 3.470 |
+
+Joint returned unknown on 923 and 2458 calls respectively. Node savings
+were 0.205% and 0.158% for Joint and below 0.01% for Binary. One start
+contributed up to 68% of a single seed's time estimate. Neither pilot
+supports scaling up, and neither excludes a side-seven case.
+
+## Independent coordinate relabeling
+
+Exact for the supplied incidence patterns. [relabel.cpp](relabel.cpp)
+takes a set of triples with at most two points per axis line. Assign an
+arbitrary permutation to the values of each coordinate. Reversing the
+output of each permutation preserves legality, so keep p[0] < p[n−1].
+Permuting the three axes adds no cases for existence, since it can be
+moved to the output by permuting the three assignments.
+
+For a pair of axes, inspect triples in each plane of the remaining axis.
+If two points agree on one varying coordinate, collinearity would force
+all three to agree there, already excluded by the axis caps. Otherwise
+the reduced signed fractions (p[k]−p[i])/(p[j]−p[i]) for the two axes
+must differ, using the same three points in the same order. For each
+order on the first axis remove matching orders on the second by bitset.
+Every triple of orders passing the plane tests is a triangle in the
+three compatibility tables, and conversely. Check each triangle against
+every point triple by cross products.
+
+    d=build/a7/relabel
+    mkdir -p $d
+    clang++ -O3 -std=c++17 -mcpu=native a7/relabel.cpp -o $d/check
+    python3 -m a7.test_relabel >$d/run.log 2>&1
+
+Needs the existing ties3 controls and rectangles. Raw logs n3, n4, n5,
+witness and profiles under the same directory. PAIR rows count surviving
+pairs after each plane in decreasing size (original index on ties) for
+xy, xz, yz, followed by triangle count and legal order count. HIT gives
+zero-based permutation indices. No search tree, one row per input.
+The preliminary timing on the 74 and first five profiles was 0.1062 s.
+
+**Exact controls.** Scramble one input per small-side cube class with
+independent random permutations, seed 42. Python checked all returned
+sets, and compared complete order lists with brute force at n=3,4.
+Expanding the outputs recovered the exact 2, 14 and 4,898 sets from
+TIES=3. Reference searches excluded 17, 29 and 41 and rectangles
+independently matched the side-five results. Relabeling alone cannot
+exclude a target without a complete list of incidence patterns.
+
+| Input | Patterns | Pair table rows (all axes) | Triangles | Legal order triples | C++ seconds |
+|---|---:|---:|---:|---:|---:|
+| 16 at n=3 | 1 | 9 | 1 | 1 | 0.0000 |
+| 28 at n=4 | 3 | 108 | 8 | 4 | 0.0001 |
+| 40 at n=5 | 119 | 21,420 | 121 | 120 | 0.0052 |
+| Saved 74 | 1 | 7,560 | 1 | 1 | 0.0168 |
+| Saved plane-only 75s | 816 | 6,168,960 | 841 | 0 | 9.7661 |
+
+**Side-five consequence.** The 119 representatives each have a legal
+order and just one has a second. If two different cube classes merged
+under independent permutations, each would have at least two legal
+order triples modulo output reversals, one for each class. Thus all
+119 remain distinct even after forgetting coordinate labels.
+
+**Side seven, exact only for these inputs.** On the saved 74, after
+the two largest planes the three pair tables retain 58, 33 and 7
+pairs out of 6,350,400 each. The third plane leaves one in each table.
+For the 816 witnesses in profile_masks.txt the numbers of patterns with
+1, 2, 4 and 16 triangles were 807, 7, 1 and 1 respectively. Of 2,448
+pair tables, 3 were unique after three planes, 1,738 after four and
+2,359 after seven. Every triangle failed the full test. No assignment
+of labels repairs any of these 816 patterns. Other patterns realizing
+the same sizes remain open. The early loss of label freedom in these
+examples gives little reason to expect a large reduction from merging
+complete plane-legal arrangements. The cost of generating abstract
+partial patterns was not measured.
+
+## Forcing coordinate orders with part of the saved 74
+
+Write W for results/n7.txt in the original coordinates and take
+C = W intersect {x=3 or y=0 or z=5}, of size 32. Every order count
+below is modulo independent output reversals. The legal orderings of
+a subset are computed by relabel.cpp as above. The ban counts concern cells outside
+the chosen planes, pulled back to the original coordinates. A common
+ban lies on a secant in every legal ordering.
+
+| Fixed part of W | Points | Orders | Original bans | Common bans |
+|---|---:|---:|---:|---:|
+| x=3 or y=0 | 23 | 13,324 | 46 | 0 |
+| x=3 or y=1 (normalized TIES=3 start) | 23 | 9,792 | 59 | 0 |
+| C | 32 | 8 | 97 | 1 |
+| x=3 or y=1 or z=6 | 32 | 8 | 97 | 1 |
+
+The last two rows are equivalent via (x,y,z) -> (x,6-z,6-y),
+which preserves W. Postponing labels gives up almost all immediate
+point bans on these examples. This comparison does not measure the
+cost of a search that retains a separate domain per ordering.
+
+**Exact for W.** Adding any one of the remaining 42 points to C fails
+to force the order. Exactly 10 of the 861 pairs force it. Test each
+of the seven alternate orders on triples containing one or both new
+points. For example D = C union {(0,5,0),(0,6,1)} has a unique order.
+Deleting any one of its 34 points admits another order, so D is
+inclusion-minimal. No claim of minimum cardinality. The certificate
+lists each deleted point followed by three alternate permutation indices.
+Python verifies every deletion witness. There are 109 cells still free
+after the secants of D. The initial random deletion pilot (rigid.log,
+336 inputs, 634,986 order triangles, 5.015 s) gave an inclusion-minimal
+42. The final run (extensions.log) used 87 inputs, 46,310 triangles
+and 1.629 s. Only the final version generates the certificate used below.
+
+    d=build/a7/relabel
+    mkdir -p "$d"
+    clang++ -O3 -std=c++17 -mcpu=native a7/relabel.cpp -o $d/check
+    python3 -u -m a7.rigid >$d/extensions.log 2>&1
+    d=build/a7/seeds
+    mkdir -p "$d"
+    for n in 7 3 4 5; do
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DSEEDS -DN=$n a7/budget.cpp -o $d/b$n
+    done
+    python3 -u -m a7.test_seeds >$d/final.log 2>&1
+
+**Completions.** With -DSEEDS and no arguments the budget driver
+accepts positive points only. Initially every plane is open, J=-1
+suppresses the closed-row mask in allowed(), and all caps are 2n.
+Even planes used to define C may receive extra points. Each partial
+plane already contains its seed points. Their secants are excluded
+before the row recursion, which fills the remaining room in each row.
+The adaptive size partition is unchanged. The initial limit is
+100,000 DFS nodes each. The checker requires DONE on every job and
+independently verifies emitted coordinates. A run reaching LIMIT
+cannot justify an exclusion. Logs below are in build/a7/seeds.
+
+**Exact controls.** The ordinary driver built with -DSEEDS still
+returns 2, 14, 4,898 sets at 16, 28, 40 and none at 17, 29, 41.
+The side-five sets match rectangles by coordinates. Seed mode was
+checked against the entire reference list after fixing a random half
+of each representative (seed 2026) and seeking both the optimum and
+one more. Also tested the empty seed at side three. The 4, 6 and 238
+jobs at sides 3, 4, 5 respectively took 38, 18 and 12,956 nodes and
+returned the exact expected lists. The first full control run took
+0.00003, 0.00004 and 0.03106 summed seed seconds respectively.
+
+**Exact local exclusion.** C admits eight order triples modulo output
+reversals. Among them, only the original extends to 74, and its only
+completion is W. None reaches 75. More strongly, a 75 contains at
+most 30 points of every independently relabeled copy of C. Indeed
+delete any one point of C and enumerate legal orders anew on those
+31 points. There are 3,076 jobs across the 32 deletions, including
+orders that were illegal on C. Every one has zero completions to 75.
+An arbitrary permutation of axes can be undone on the whole cube, so
+it does not affect the exclusion. This is local to the specified
+incidence pattern. There is no proof of a compulsory match.
+
+Initial logs drop.log and retry.log. The first pass stopped at the
+limit on jobs 422, 1361, 2810, 2914, 2982 and 3074 (1-based). Reran
+those six from scratch at limit 2,000,000 via python3 -m a7.retry_seeds.
+The largest took 209,219 nodes. The two passes together gave 4,830,009
+completed-run nodes in 40.532 s, excluding six incomplete attempts
+(600,000 nodes). The final driver automatically retries those jobs.
+
+The first automatic retry passed (target, points) pairs where the
+helper expected points alone. Fixed the adapter and reran end to end.
+Final log final.log, with raw records seed34, cross0-75, cross0-74,
+cross1-75, cross1-74, drop1 and retry. All jobs completed, reproducing
+the same 4,830,009 nodes. Timings sum completed DFS runs only.
+
+| Input | Jobs | Nodes | Hits | Seconds |
+|---|---:|---:|---:|---:|
+| D at 75 and 74 | 2 | 336 | 1 at 74 | 0.00226 |
+| C at 75 | 8 | 2,608 | 0 | 0.02179 |
+| C at 74 | 8 | 5,631 | 1 | 0.05458 |
+| Reflected C at 75 | 8 | 2,934 | 0 | 0.02455 |
+| Reflected C at 74 | 8 | 6,167 | 1 | 0.06111 |
+| C minus one at 75 | 3,076 | 4,830,009 | 0 | 43.4565 |
+
+## Mixed plane unions (exact counting lemma and catalogue size)
+
+The proof in WRITEUP.md, “A 31-point union in every pair of directions”,
+uses only the coordinate line caps. In any two directions there are two
+parallel planes and one perpendicular plane, all with at least 11 points,
+one attaining the maximum in those directions, with at least 31 points
+in the union. When all planes have at most 11, each of six ordered
+direction pairs admits at least two choices. This is a different pattern
+from the three mutually perpendicular planes of the previous exclusion.
+
+**Exact lower bound on a direct catalogue.** Fix F at x=0, B at y=0,
+C at y=1, each of size k. Require one point on each of F's two shared
+lines and match them in B and C. The union then has 3k−2 points. A
+collinear triple containing two points in any one plane would be in
+that plane, whose board is legal. Any remaining triple needs three
+unshared sites, one per plane. Write the B site as (x,0,z) with x>0
+and the F site as (0,t,q) with t≥2. Their line meets C at
+
+    (x(t−1)/t, 1, z+(q−z)/t).
+
+This is a grid cell exactly if t divides x and q−z. For each B, ban
+those F sites, independently of the board on C. Every F avoiding all
+bans can use any matching C. This sufficient condition makes a count
+possible by grouping equal ban masks and multiplying by the number of
+C boards. Different triples give distinct sets because restriction
+recovers each board. At k=11 no other coordinate plane contains 11
+points of the union (at most six in a z plane, four in another x plane
+and two in another y plane). A cube symmetry mapping one counted set
+to another must preserve the x face and the adjacent y pair as families.
+At most z reversal remains. Thus even modulo cube symmetries this
+subfamily has at least 3,321,621,960 classes.
+
+    d=build/a7/anchor
+    mkdir -p $d
+    for n in 3 4 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -DN=$n a7/anchor_count.cpp -o $d/a$n
+    done
+    python3 -u -m a7.test_anchor >$d/test.log 2>&1
+
+Logs tN-k and test.log. Requires the previous seeds build. Board counts
+are per plane. Raw matches enforce both shared rows before the secant
+test. Tests count mask comparisons in place of DFS nodes. The time is
+the C++ catalogue timer after setup.
+
+| n,k | Boards | Tests | Passing F,B | Raw matches | Certified unions | Seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| 3,4 | 78 | 51 | 9 | 2,116 | 94 | <0.0001 |
+| 4,6 | 998 | 1,874 | 30 | 905,752 | 2,198 | <0.0001 |
+| 5,8 | 8,242 | 24,657 | 6 | 102,741,530 | 1,626 | 0.0002 |
+| 7,11 | 4,399,596 | 1,418,999,122 | 42,022 | 7,208,809,386,537,988 | 6,643,243,920 | 0.2257 |
+| 7,12 | 471,860 | 17,444,202 | 0 | 1,535,217,160,800 | 0 | 0.0254 |
+
+Zero at 12 means only that the sufficient test admitted no pair.
+No geometric placement or singleton condition in this catalogue is
+claimed necessary. This lower bound concerns enumerating all such
+starts, before tie-breaking or extension tests. It does not lower-bound
+the size of a carefully chosen covering family.
+
+**Controls.** Independently enumerated the small planar boards in
+point order in Python, checked all row groups by direct collinearity,
+and verified every certified small union. The exact controls recovered
+2, 14, 4,898 and excluded 17, 29, 41, checked the side-five coordinates
+and the unique path to the known 74. Its best qualifying union has 34
+points. Tests after controls took 0.962 s.
+
+**Saved inputs only.** For the 816 plane-only witnesses of size 75,
+the best qualifying size was 31 in 33 examples and 32 in the other
+783. The numbers of qualifying choices ranged from 24 to 105. All 816
+have oblique violations. They show that raising 31 to 32 for this
+large-plane rule would require more than coordinate-plane legality.
