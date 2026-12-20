@@ -8,6 +8,8 @@ from collections import Counter
 from multiprocessing import Pool
 from ortools.sat.python import cp_model
 from a7.special_cert import unpack, refute, CELLS, W as WIN
+import a7.special_fastcert as _fast
+_fast.install()   # same exact certificates, cached GLOP models
 from a7.special_k import Q, T
 from a7.test_box_many import types
 from a7.test_box_recurrence import weights as WREC
@@ -84,7 +86,7 @@ def system(U,F,G,Fp,Gp,e):
                 for v,_,_,k in ts: rec[v]=WREC[k]; nb[v]=WNB[k]
             A.append(rec); b.append(0); A.append(nb); b.append(1)
     return A,b,lo,hi
-SLABCERT=True
+SLABCERT=False   # the slab rows did not cut node counts and double the LP size
 def job(line):
     row=tuple(map(int,line.split())); U,F,G,Fp,Gp=unpack(row)
     for k,e in enumerate(SIGS):

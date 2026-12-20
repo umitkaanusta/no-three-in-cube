@@ -5092,3 +5092,81 @@ Ideas for the next iteration:
   spread) would take a few hours. Next iteration: build it, validate
   it against the Python certificates on family A (69,823 survivors,
   0 unrefuted), and time it.
+
+#### k=7 iteration 4: a fast certifier (a7/special_fastcert.py)
+
+- **Where the time went.** Profiling special_cert on 299 family-A pairs
+  gave 84 ms per pair. About 95% of that was pywraplp model building
+  in Python (≈1250 `s.Add(sum(...))` rows per LP), not the solve.
+- **Fix.** Each process keeps one GLOP model as a template.
+  - The 1241 rows every system starts with (1225 windows, 14 row and
+    column sums, two `need` rows) are built once. Per LP, only
+    right-hand sides and variable bounds change.
+  - Coupling and site-indicator rows go into reusable slots, whose
+    coefficients are rewritten for each LP.
+  - Systems of another shape (special_split) get a model built once
+    per system with the low-level API and reused across that system's
+    B&B nodes.
+  - If GLOP's warm re-solve is not OPTIMAL (special_split hit
+    MPSOLVER_ABNORMAL), the LP is re-solved on a fresh model. If that
+    also fails, the node yields no certificate.
+- **Soundness.** The exact Fraction Farkas check is unchanged. It uses
+  the canonical (A, b, lo, hi) from special_cert.system / system_slack
+  and only takes the LP's multipliers by row index, so a template
+  error could only lose certificates, never create one.
+  `special_fastcert.install()` swaps special_cert.certify, so job() and
+  refute() are otherwise identical.
+- **Regression on family A** (12 workers), each run against the stage
+  counts of cert1.log/cert2.log:
+  - surv2.txt: spec 68917+726+4, strong 112, strong+coupled 64,
+    unrefuted 0. Identical stage counts, in 18.4 s (was 196 s).
+  - surv1.txt: identical, in 19.5 s (was 203 s).
+  - With 'none': 64 unrefuted, as before.
+
+      .venv/bin/python -m a7.special_fastcert build/a7/special/surv2.txt
+      .venv/bin/python -m a7.special_fastcert build/a7/special/surv1.txt
+      .venv/bin/python -m a7.special_fastcert build/a7/special/surv2.txt none
+
+- **special_split** now uses the fast certifier, with SLABCERT=False.
+  On 6 sampled P* m=3 pairs, all are refuted either way. It takes
+  3.4 s/pair without the slab rows and 8.0 s with them. The time is now
+  in GLOP itself (≈80 ms per solve, ≈60 B&B nodes per pair). 15,278
+  pairs at 3.4 s on 12 cores is ≈ 72 min, so it is run in two halves.
+- **Bulk re-enumeration with the tie-break table** (P* excluded):
+
+      bash a7/special_pairs_sharded.sh build/a7/special7/tb/table_heavy7.in build/a7/special6/H6.txt build/a7/special7/bulk2 12
+
+  Wall time 470 s. 2,583,645 filter survivors. (The script's
+  pairs/pass awk line prints "pass 0"; the field parsing is wrong, but
+  the survivor count is right.)
+- **Bulk certification: aggregate-feasible pairs at (12,12,6).**
+  - I started the full run
+    (`special_fastcert bulk2/surv.txt tb/cross_heavy7.json`) and
+    stopped it after 30 min, by which point it had 13,842 unrefuted
+    pairs: 13,790 at (12,12,6) and 26 each at (13,12,6)/(12,13,6).
+  - A sample of 10 of them is also unrefuted by the original
+    special_cert, and quickly. So the strong+slack aggregate has an
+    integral point; these are not certifier artefacts.
+  - A systematic sample of 2,003 bulk pairs (every 1,290th) gives spec
+    1607, strong 71, strong+slack-coupled 306, unrefuted 19 (all at
+    (12,12,6), i.e. 1.5% of that key's 1,286), at 9.4 ms/pair on one
+    core.
+  - Extrapolated: ≈ 24k bulk pairs at (12,12,6) need a stronger
+    test, and the rest of the bulk would take ≈ 35 min on 12 cores.
+  - (12,12,6) has slack 1 and 10 attainable (c0,c1,E) triples, from
+    (2,3,26) to (5,5,27).
+- **GLOP noise.** An ABNORMAL solve logs one line per value read
+  (≈1,300 per failure). That filled a 450 MB log from only about 0.6%
+  of pairs needing a retry. Values are no longer read after a failed
+  solve. The family-A regression is still identical (20.8 s).
+- **Next.** Generalise special_split, the per-edge-solution W/X split,
+  to the (12,12,6) profiles: find which families and profiles feed
+  that key, enumerate their edge solutions with e01=6, and split the
+  five planes by their edges to 0 and 1.
+
+- 20 Dec, iteration 4: fast certifier built and regression-tested on
+  family A (identical stage counts, ~10× wall). Bulk re-enumerated
+  (2,583,645). About 1.5% of (12,12,6) is aggregate-feasible (real, not
+  an artefact). P* split now 3.4 s/pair. k=7 still open: (12,12,6)
+  needs a split aggregate, plus P* m=3 (≈72 min), the spread profiles
+  (m=5, ≳10M pairs) and (12,11,2).
