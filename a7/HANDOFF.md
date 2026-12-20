@@ -4917,6 +4917,20 @@ Agenda:
    Step 3: if the frontier stays under ~1e8, design a paired-slab
    catalogue and estimate its cost. Sampling only. No 84 work. Then stop
    and report.
+9. (added 20 Dec, open-ended run) Lazy realisability cuts on window 0123:
+   a CP-SAT model over the projections (D,E). check_join.search is the
+   oracle; infeasible pairs become core cuts, closed under y/z translation
+   and the window symmetries. Run P* first, then 11,11,11,11. Measure the
+   number of cuts, convergence or cycling, and time per cut. Time-box 2 h.
+10. Corner counting: ≤60 per 6×6×6 corner, weighted sum over the 8
+   corners plus the axis caps, central planes ≤38 and other proven facts,
+   in an exact integer model. If it is close, estimate tightening the
+   corner bound to 59 or 58.
+11. Exchange distance: push exchange.cpp and distance.cpp past k=11
+   while each step stays under 60 min.
+12. A design note ranking the remaining 75 ideas.
+After that: self-chosen items, each with a rationale paragraph first
+(open-ended run: never stop; a 2 h stall rule applies; no 84 work).
 
 ### Progress log
 - 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
@@ -6136,3 +6150,20 @@ catalogues with an oracle. Whether such cuts converge is untested.
   (saved-74 windows accepted, box_ten_example rejected). Step 3 not
   reached. Stopped and reported. The remaining idea is lazy realisability
   cuts using check_join.search as an oracle.
+
+#### Agenda item 10: corner counting (negative, exact for the model)
+
+`python3 -m a7.corner_count K [1]` (a7/corner_count.py, CP-SAT on 343
+binaries). Constraints: 75 points, all axis caps, every 6×6×6 corner ≤ K,
+|x=3|+|y=3|+|z=3| ≤ 38, and with `1` also "some axis has every plane ≤ 13".
+
+| K | 60 | 56 | 52 | 44 | 40 | 39 | 38 | 36 |
+|---|---|---|---|---|---|---|---|---|
+| status | feas | feas | feas | feas | feas | feas (all corners 39) | **infeas** | infeas |
+
+Each solve takes under 0.1 s. Corner counting plus these facts
+contradicts 75 only if every corner holds ≤ 38 points. The proven bound
+is 60, and the saved 74 already has corners of 43, 43, 43, 45, 45, 45,
+46 and 49. So no tightening of the corner bound can get anywhere near
+38. **Dead end**; nothing to estimate.
+- 20 Dec, item 10: corner counting is a dead end. The axis caps already allow every corner ≤ 39 at 75, and the 74 has corners 43–49. Item 9 runs in background (build/a7/lazy).
