@@ -4654,3 +4654,114 @@ maximization over 21 edge counts gave at most 25 in both cases
 The small-cube regression returned 2/14/4898 and zero above each,
 and both slab certificates passed again. No conclusion about boxes
 of size ten or larger or the existence of a 75.
+
+### Family A excluded: at least six qualifying triples per axis (exact)
+
+Assume an axis-legal 75 with every 3×3×3 box holding at most nine. Then
+**no axis has exactly five qualifying triples**, so every axis has at
+least six. This uses the axis/box relaxation only (arbitrary relabeling
+of each axis), so no oblique-line facts from WRITEUP are used. It does
+not prove a(7)=74.
+
+**Edge model per profile.** For each of the 30 A profiles and
+m = |F∩G| = e01, maximise the total number E of doubled x-lines under
+the degree bounds and the 30 bad-triple caps Q. Since E = 75 − (occupied
+yz sites), E ≥ 26 and the number of empty sites is exactly E − 26.
+special_edge.py does this twice (CP-SAT and a solver-free DFS over
+crossing vectors). The two agree on every entry. 19 profiles reach 26 for
+no m. The 11 survivors have |F|,|G| ∈ {12,13,14}. Allowed (|F|,|G|,m) with
+m ≤ 11 are 33 ordered triples, with empty-site slack 0–4. At m=7 the
+slack is 0, i.e. all 49 sites are occupied. At (12,12,7) only profile
+(12,12,10,10,10,10,11) is possible and the crossing counts are forced:
+(c0,c1,r) = (3,3,13).
+
+**H types.** H has row/column sums ≤2 and every 3×3 sum ≤4 (else U ≥ 10).
+Among box_planes.graphs(7) this gives 94 types up to independent row
+and column permutations with |H| ≥ 7, sizes 7..11 = 25,32,23,13,1. So
+|H| ≤ 11, which removes the edge-model rows with m ≥ 12.
+
+**Pairs.** special_pairs.cpp takes F' = F−H least under Stab(H), then all
+G' = G−H least under Stab(H,F'). It requires U = F+G windows ≤ 9 and sizes
+in the table. Filter: in window R the other five planes hold at most
+Vmax(R) points. Here Vmax is the maximum of b1+…+b5 with each
+b ≤ min(6, 9−U[R]), each pair ≤ 9−max(F[R],G[R]) (boxes {0,i,j}, {1,i,j}),
+each triple ≤ 9, and at most 18−U[R] in total. Hence at least
+zeros(R)−Vmax(R) U-empty sites of R stay empty. A hitting-set DFS checks
+that the empty sites can stay within the slack.
+
+    key (|F|,|G|,m)   pairs     pass        key            pairs    pass
+    12,12,7        6862674    60330         13,13,7       1008526    205
+    12,12,8         809317      646         13,13,8..11    161851      0
+    12,12,9          55236        4         13,14 / 14,13   29978      0
+    12,12,10..11      1898        0         14,14,7..10      9724      0
+    12,13 / 13,12  6199624     8638  (m=7: 4279+4279, m=8: 40+40)
+    total         15138920    69823
+
+Survivors lie in 26 of the 94 H types: 69,093 at m=7, 726 at m=8,
+4 at m=9 (H85). The largest counts come from H1/H2 (five isolated cells
+plus a 2-edge path, a transposed pair; 14,218 each), H9 (12,268) and
+H8/H12 (four isolated cells plus a 3-edge path; 7,593 each). The
+diagonal H0 leaves 520. Every type with |H| ≥ 10 and most with
+|H| = 8,9 die in the filter.
+
+check_special_pairs.cpp is independent. Plane 0 runs over the 56 F types
+of size 12..14 (test_box_many.boards() deduplicated by an exact S7×S7
+canonical form; 41/11/4). Plane 1 runs over all labelled G, least under
+Stab(F). There is no H list, no F' step, m is allowed up to 14, and the
+filter is reimplemented by subset enumeration. Its per-key counts are
+identical on all 30 keys, and it finds nothing with m ≥ 12.
+
+**Attack 2 (aggregate V = B2+…+B6).** Constraints: 0 ≤ V ≤ 2−U, sum V =
+75−|F|−|G|, rows/cols ≤ 10, and V[R] ≤ 5(9−U[R]) (spec). Solver-only
+rejection (CP-SAT on the 69,823): spec rejects 69,647. All 176 that
+pass are (12,12,7) from H1, H2, H8, H12 (76, 76, 12, 12). Adding the
+Vmax window caps ("strong") rejects 112 more. The last 64 die once the
+(12,12,7) coupling is added: every U-empty site is occupied, and
+exactly three cells each of F' and G' meet V. All three are linear
+constraints on V.
+
+**Exact certificates.** special_cert.py proposes multipliers with GLOP
+from a phase-1 LP. It then checks in Fractions a vector y ≥ 0 with
+min over the box of (yA)x > y·b. Where the LP point is fractional it
+branches on a cell, and every leaf is certified the same way.
+
+    survivors from      spec      strong   strong+coupled   unrefuted   B&B nodes        wall
+    special_pairs       69647       112          64             0       70947/794/64    196 s
+    check_special_pairs 69647       112          64             0       70999/1080/64   203 s
+
+(spec here includes branching: 68,829 die at the root LP, 88 more need
+integrality.)
+
+**Controls.** test_special_pair.py builds the nine-orbit 70 with every
+box ≤ 9 (box_extend). On all 126 ordered plane pairs over three axes it
+checks that V ≤ 2−U, row/col ≤ 10, every spec and strong window cap,
+U windows ≤ 9 and H windows ≤ 4 hold. No pair is refuted with
+need = 70−|F|−|G|. It also asserts that the two enumerators agree.
+Standard regression: 2/14/4898, none at k+1, 41 excluded at n=5, and
+the saved-74 trace passed (11.4 s).
+
+    d=build/a7/special
+    mkdir -p $d
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/controls.log 2>&1
+    .venv/bin/python -m a7.special_edge $d >$d/edge.log          # 38.8 s, writes table.in, table2.in
+    .venv/bin/python -m a7.special_types $d >$d/types.log        # 3 s, writes H.txt, F.txt
+    for f in special_pairs check_special_pairs; do
+        clang++ -O3 -std=c++17 -mcpu=native a7/$f.cpp -o $d/$f
+    done
+    bash $d/run.sh        # special_pairs (225 s alone) plus 11 shards of check_special_pairs; 264 s wall
+    .venv/bin/python -m a7.test_special_pair $d >$d/test.log     # 5.8 s
+    .venv/bin/python -m a7.special_cert $d/surv1.txt >$d/cert1.log
+    .venv/bin/python -m a7.special_cert $d/surv2.txt >$d/cert2.log
+    .venv/bin/python -m a7.special_cert $d/surv1.txt cpsat >$d/cpsat.log   # solver-only rates
+
+run.sh runs `$d/special_pairs $d/table.in $d/surv1.txt <$d/H.txt >$d/pairs.log`.
+It splits F.txt into 11 shards (`F.$k`) and runs
+`$d/check_special_pairs $d/table2.in $d/F.$k $d/surv2.$k >$d/check.$k.log`,
+then concatenates surv2.*. The certificate runs use 12 processes (about
+2000 CPU s each).
+
+Attack 2b (exact single-plane capacity profiles) and Attack 3 (overlap
+feedback per remaining plane) were not needed. Scope: this result needs
+the nine-point ceiling. With a ten-point box allowed it says nothing.
+Next targets are exactly six qualifying triples per axis, or coupling
+the axes.

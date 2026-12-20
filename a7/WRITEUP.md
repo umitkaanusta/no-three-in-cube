@@ -1,6 +1,6 @@
 # a(7): what we know, what we proved, and what failed
 
-Status on 19 December 2026, branch `attack-a7`. This sits between
+Status on 20 December 2026, branch `attack-a7`. This sits between
 [HANDOFF.md](HANDOFF.md) (the full lab notebook, with every command) and a
 paper. Each result here points to its source and its section of the handoff.
 **Exhaustive** means a complete search that found nothing. **Estimate**
@@ -596,3 +596,26 @@ total size. In the split family these bounds together allow at most
 edge has multiplicity at most six. See [box_pair_budget.py](box_pair_budget.py)
 for the solver-free proof and [test_box_pair_budget.py](test_box_pair_budget.py)
 for the independent integer check.
+
+### The common-pair family is impossible too (exact)
+
+Under the nine-point box ceiling, **no axis has exactly five qualifying
+triples, so every axis has at least six**. Only the common-pair family
+was left, with special planes F and G sharing H = F∩G.
+
+Doubled lines are edges between heights. The edge model now leaves
+11 of the 30 size profiles, with |F|,|G| ∈ {12,13,14} and
+7 ≤ |H| ≤ 11. At most four yz sites can be empty, and none when |H| = 7.
+Any 3×3 window of H holds at most four, which also caps |H| at 11.
+
+Two independent enumerations give 15,138,920 inequivalent pairs
+(F,G). A count of sites the other five planes are forced to leave
+empty keeps 69,823 of them. For each, the aggregate V of the five
+remaining planes fails a linear system: V ≤ 2−F−G per site and V
+summing to 75−|F|−|G|. Window caps come from every box ceiling, plus
+one forced crossing count in the tightest case. Every refutation
+carries an exact rational certificate. A real 70-point ceiling-9 set
+satisfies all the inequalities, as a soundness control. See
+[special_pairs.cpp](special_pairs.cpp), [check_special_pairs.cpp](check_special_pairs.cpp),
+[special_cert.py](special_cert.py) and “Family A excluded” in HANDOFF.
+This uses only axis caps and the box ceiling. It does not prove a(7)=74.
