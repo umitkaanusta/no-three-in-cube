@@ -24,7 +24,7 @@ int win[1225][9]; vector<int> cellwin[49];
 int slackT[15][15][12]; // -1 if not allowed
 int vmax[7][10];        // per-plane cap a (0..6), pair cap f (0..9)
 int H[7][7],Fp[7][7],Gp[7][7],U[7][7],rdF[7],cdF[7],rdG[7],cdG[7];
-int m; int minF,maxF;
+int m; int minF,maxF,pmin=99,pmax=0;
 struct El{int s[7]; u64 cm[128];};
 vector<El> stab, stab2;
 u64 img(const El&e,u64 x){u64 r=0;for(int i=0;i<7;i++)r|=e.cm[(x>>(7*i))&127]<<(7*e.s[i]);return r;}
@@ -93,7 +93,7 @@ int main(int argc,char**argv){
             if(b[0]+b[1]>f||b[0]+b[1]+b[2]>9)continue; best=max(best,b[0]+b[1]+b[2]+b[3]+b[4]);}
         vmax[a][f]=best;}
     memset(slackT,-1,sizeof slackT);
-    FILE*t=fopen(argv[1],"r");int n;fscanf(t,"%d",&n);for(int i=0;i<n;i++){int a,b,c,d;fscanf(t,"%d %d %d %d",&a,&b,&c,&d);slackT[a][b][c]=d;}
+    FILE*t=fopen(argv[1],"r");int n;fscanf(t,"%d",&n);for(int i=0;i<n;i++){int a,b,c,d;fscanf(t,"%d %d %d %d",&a,&b,&c,&d);slackT[a][b][c]=d;pmin=min(pmin,a);pmax=max(pmax,a);}
     out=argc>2?fopen(argv[2],"w"):nullptr;
     int nh;cin>>nh;
     long long TP=0,TS=0;
@@ -110,7 +110,7 @@ int main(int argc,char**argv){
                     if(ok){used[c]=1;tau[j]=c;bt(j+1);used[c]=0;}}
             };bt(0);
         }while(next_permutation(s,s+7));
-        minF=max(1,12-m);maxF=14-m;
+        minF=max(1,pmin-m);maxF=pmax-m;  // plane sizes from the table
         nFrep=nPairs=nPass=nodesG=0;bySize.clear();
         dfsF(0,0);
         double sec=chrono::duration<double>(chrono::steady_clock::now()-st).count();

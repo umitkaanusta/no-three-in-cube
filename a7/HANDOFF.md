@@ -4889,3 +4889,61 @@ Agenda:
 - 20 Dec, iteration 1: item 1 done. All three independent checks passed,
   so the six-triple exclusion is exact (≥7 per axis). WRITEUP updated.
   Next: item 2 (seven triples).
+- 20 Dec, iteration 1 (cont.): item 2 measured (see "Seven qualifying
+  triples (measurement)"). 38 families, 11 live, one without a
+  five-fold pair. Bulk refutable in sample with couplings. Open: slack-s
+  coupling (a), full run (b), six spread profiles (c). Next iteration:
+  (a), then (b), then (c).
+
+### Seven qualifying triples (measurement, in progress)
+
+special_k.py (general k) reproduces k=6 exactly: 1,890/6 families,
+2 live, union table = max of table_023/table_234.
+
+For k=7 there are 34,650 labelled hitting 7-sets in 38 orbits
+(Burnside agrees). The edge model leaves 11 live families, 81 s:
+- 10 are A plus two triples (five-fold pair);
+- 1 has **no five-fold pair**:
+  {015,016,056,123,124,134,234} = B ∪ {015,016}, with a single live
+  profile (10,12,11,11,11,10,10).
+
+Per-family tables now allow sizes 11 and m down to 3. The union slack
+rises (e.g. (12,12,7) from 0 to 2, (14,14,7) from 0 to 4), so A's
+(12,12,7) coupling is lost.
+
+**Heaviest-pair tables.** The aggregate test holds for any two planes,
+so the special pair can be the heaviest edge of each solution.
+`special_k 7 OUT heavy` writes table_heavy7.in (pair sizes 10..14,
+m ≥ 6) and the crossing sets at slack-0 keys. These include
+(12,11,7) → (2,4), (11,12,7) → (4,2), (11,11,8) → (3,3), (12,13,6) and
+others; 394 s. Minimum over solutions of the heaviest multiplicity is
+≥ 6 for every live profile except six "spread" profiles, listed with
+their profile and heaviest multiplicity:
+- A+{023,123}: (12,12,12,12,9,9,9) 5, (13,13,10,10,9,10,10) 5,
+  (13,13,11,11,9,9,9) 5, (13,14,10,11,9,9,9) 5,
+  (14,14,10,10,9,9,9) 3;
+- the non-five-fold family: (10,12,11,11,11,10,10) 4.
+
+Each has a solution with E = 26 (all sites occupied) and many pairs
+with multiplicity 2–3.
+
+special_pairs.cpp now reads the plane-size range from the table
+(regression on table.in identical). Sample with table_heavy7 (m ≥ 6):
+- H1 alone gives 81,188 survivors (14,218 at k=6). The first four H
+  types took 54 s.
+- Of 2,400 random H1 survivors, spec/strong certify 1,907. Couplings
+  '12,11,7:2,4;11,12,7:4,2' certify 491 of the remaining 493.
+- The last 2 sit at (12,12,7), slack 2, where no exact coupling
+  exists yet.
+
+Needed next:
+(a) A slack-s coupling: binary site indicators o_c ≤ V_c ≤ 2o_c, at
+    most s empty sites, and (c0,c1,E) from the edge model at each
+    E ∈ [26, 26+s], branched per triple. This means generalising
+    special_cert.certify to extra variables.
+(b) A full heaviest-pair run with certificates (est. 20 CPU-min to
+    enumerate, about 1 h to certify).
+(c) The six spread profiles. Idea: take the two LARGEST planes as the
+    pair whatever m is. At (14,14) both are 2-regular (3,110,940
+    labelled boards), so check_special_pairs-style enumeration is
+    cheap. (13,13) and (12,12) need a size estimate first.
