@@ -5314,3 +5314,32 @@ Still open:
   be rigid but are still unaffordable at m=5. Next: a C++ slack-0
   coupling filter for spread m=5, the non-five-fold profile, then the
   independent checks.
+
+#### k=7 iteration 6: independent checks begin
+
+- **A free-cell filter for spread m=5 does not help.** At slack 0
+  every empty site is occupied, and the crossings c0, c1 and the extra
+  doubles D = E−m−c0−c1 are fixed. All of them must sit on cells
+  outside every tight window (zeros = cap). On the 536-pair sample this
+  cut 0 of 536. Cheap local filters do not touch the spread volume.
+- **Second enumerator on the bulk.**
+  - Plane-0 types for sizes 11..14 are taken from box_planes.graphs(7):
+    54/41/11/4 types, 110 in all. The 12..14 counts equal F.txt's
+    exact canonical-form list (41/11/4), so the two type derivations
+    agree.
+  - Bulk survivors have |F| ∈ {11,12,13,14}
+    (219,126 / 2,146,150 / 217,992 / 377), so sizes 11..14 suffice.
+  - Run: `bash build/a7/special7/check/run.sh`
+    (check_special_pairs with tb/table_heavy7.in, 12 shards).
+  - Both enumerators count orbits of ordered pairs (F,G) under S7×S7,
+    so their survivor counts per key must agree.
+- **check_special_pairs had |G| ≥ 12 hard-coded** (`n>=12`), which was
+  enough for family A. The first run therefore missed (11,11,8) and
+  every (12,11,·) key; all other keys matched. It now uses the table's
+  minimum |G| (`n>=gmin`), which is identical for all earlier tables
+  (minimum 12 or more).
+- **Re-run (exact count check):** wall 1518 s; 2,583,645 survivors.
+  **Survivor counts per (|F|,|G|,m) key equal special_pairs' bulk2
+  counts on every key** (`diff keys1.txt keys2.txt` is empty). The
+  second set (check/surv.txt) is now being certified as well, since the
+  two enumerators' representatives differ.

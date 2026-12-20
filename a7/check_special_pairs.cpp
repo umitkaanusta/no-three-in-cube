@@ -58,7 +58,7 @@ void dfs(int c,int n){
     int m=0;for(int i=0;i<7;i++)for(int j=0;j<7;j++)m+=F[i][j]&G[i][j];
     if(n-m>14-mmin||m+fsuf[c]<mmin)return;  // final m>=mmin, |G|<=14
     if(c<49){int r=c/7; if(n+(2-rg[r])+2*(6-r)<gmin)return;}  // |G| must reach gmin
-    if(n>=12&&sl[nF][n][m]>=0&&canonical()){auto&e=cnt[{nF,n,m}];e.first++;if(filter(sl[nF][n][m])){e.second++; if(dumpf){u64 f=enc(F),g=enc(G); fprintf(dumpf,"%d %d %d %llu %llu %llu\n",nF,n,m,f&g,f&~g,g&~f);}}}
+    if(n>=gmin&&sl[nF][n][m]>=0&&canonical()){auto&e=cnt[{nF,n,m}];e.first++;if(filter(sl[nF][n][m])){e.second++; if(dumpf){u64 f=enc(F),g=enc(G); fprintf(dumpf,"%d %d %d %llu %llu %llu\n",nF,n,m,f&g,f&~g,g&~f);}}}
     if(n==14)return;
     for(int x=c;x<49;x++){int i=x/7,j=x%7;if(rg[i]==2||cg[j]==2)continue;
         G[i][j]=1;U[i][j]++;rg[i]++;cg[j]++;
