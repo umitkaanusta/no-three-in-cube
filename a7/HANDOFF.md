@@ -4907,6 +4907,16 @@ Agenda:
    patterns (sampling only).
    Step 3: exact verification if a pilot separates. Then stop and
    report.
+8. (added 20 Dec) Paired-slab pruning for 75. Single-slab legality kills
+   nothing, but slabs 012/123 at real levels fail jointly.
+   Step 1: a row-by-row enumerator of joint states on planes 0–3, pruned
+   after each row by all-slope collinearity, axis caps, the box ceiling
+   (10, or 9) and line-load lookahead, tested against check_join.py.
+   Step 2: frontier size per row with and without lookahead for no
+   sizes, P* and 2–3 hard profiles, and ceiling 9.
+   Step 3: if the frontier stays under ~1e8, design a paired-slab
+   catalogue and estimate its cost. Sampling only. No 84 work. Then stop
+   and report.
 
 ### Progress log
 - 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
@@ -6057,3 +6067,72 @@ are still needed. The budget controls compiled with the same flags
 at n=3,4,5 recover 2,14,4898 at the respective optima, zero one
 above. test_budget.witness() follows the 74 through fanouts
 18522,158,13,1,1,1 with one matching branch each.
+
+#### Agenda item 8: paired-slab pruning (sampling only, negative)
+
+**Tool.** a7/pair_frontier.cpp
+(`clang++ -O3 -march=native -std=c++17 -o build/a7/pairslab/pf a7/pair_frontier.cpp`).
+- It enumerates planes x = 0..3 at real levels row by row (a row is a
+  fixed y with 28 sites (x,z)), with all-slope collinearity inside the
+  4×7×7 box, axis caps, an optional box ceiling on every 3×3×3 box with
+  x levels in {0..3}, and optional plane-size targets with lookahead.
+- It gives Knuth random-walk estimates of the frontier at each row,
+  with 20,000 walks per configuration and about 2 min each for ten
+  configurations in parallel.
+
+**Structural fact.** A line through two sites of one row lies in that
+row's plane. So a new row interacts with earlier rows only through
+cells blocked by pairs of earlier points, and the first two rows never
+interact. There are **230,920** legal single-row options (Python count
+and C++ agree). The frontier after two rows is therefore 230,920² ≈
+5.33e10 in every configuration without sizes, whatever pruning is used.
+
+**Controls.**
+- Rows 1 and 2 are reproduced exactly (2.309e5, 5.332e10).
+- `REPLAY=witnesses/n7_74_c05_ord2_ls.txt X0=0..3` accepts the saved
+  74's four-plane windows at x = 0–3, 1–4, 2–5 and 3–6.
+- The same replay rejects all four windows of box_ten_example (via
+  in-row collinearity and blocked cells).
+
+**Frontier estimates** (nodes after r rows; "free" = total ≥ 33, which
+holds in any 75):
+
+| configuration | r=3 | r=4 | r=5 | r=6 | r=7 |
+|---|---|---|---|---|---|
+| free, no lookahead | 1.8e15 | 1.8e19 | 4.8e22 | 7.6e25 | 4.8e28 |
+| free | 1.8e15 | 1.7e19 | 5.2e22 | 7.7e25 | 5.0e27 |
+| free, ceiling 10 | 1.6e15 | 1.4e19 | 4.2e22 | 6.3e25 | 2.5e27 |
+| free, ceiling 9 | 1.0e15 | 7.9e18 | 2.2e22 | 2.8e25 | 4.6e26 |
+| sizes 14,14,10,10 (P*) | 2.2e13 | 3.0e15 | 1.2e15 | — | — |
+| P*, ceiling 9 | 3.0e12 | 1.8e13 | 1.9e8 | — | — |
+| sizes 9,14,14,9 (P*) | 1.5e13 | 2.3e15 | 2.2e15 | 3.6e9 | — |
+| sizes 11,11,11,11 | 1.4e15 | 4.1e18 | 3.4e20 | 4.5e20 | — |
+| 11×4, ceiling 9 | 7.1e14 | 9.1e17 | 6.7e18 | 2.9e15 | — |
+| sizes 13,11,11,11 | 6.7e14 | 7.8e17 | 1.4e19 | 2.4e18 | — |
+
+"—" means no walk reached that depth while meeting the size targets.
+That is a sampling artefact: exact size targets are rare under uniform
+walks, and legal sized windows exist (e.g. the saved 74). It is not
+evidence of emptiness.
+
+**Conclusion.**
+- In every configuration the frontier peaks at **1e15–1e20**, 7 to 12
+  orders above the 1e8 threshold of step 3.
+- Lookahead and the ceiling cut it by at most about 100× before row 5.
+- Bottom-up construction of paired-slab catalogues is infeasible:
+  step 3 is not reached.
+- The joint 012/123 failures seen in the saved patterns happen late
+  (site ≈ 26 of 49) and are realisability failures of a *given*
+  projection pair. That cannot be pushed into early pruning.
+
+**Implication for design.** A paired-slab coupling can only use
+realisability *on demand*: the coupled LP proposes projections or row
+types, check_join.search tests the specific (D,E), and an infeasible
+pair becomes a cut (lazy constraint generation). That replaces
+catalogues with an oracle. Whether such cuts converge is untested.
+- 20 Dec, agenda item 8: paired-slab frontier measured (pair_frontier.cpp,
+  sampling). 230,920 row options, so 5.3e10 after two rows unavoidably,
+  and peaks of 1e15–1e20 in all ten configurations. Controls pass
+  (saved-74 windows accepted, box_ten_example rejected). Step 3 not
+  reached. Stopped and reported. The remaining idea is lazy realisability
+  cuts using check_join.search as an oracle.
