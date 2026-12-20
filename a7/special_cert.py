@@ -16,7 +16,9 @@ certified the same way. The solver only proposes multipliers.
 Usage: python3 -m a7.special_cert survivors.txt [cpsat | COUPLINGS]
 COUPLINGS defaults to family A's '12,12,7:3,3'. Each key p0,p1,m:c0,c1 must have
 edge-model slack 0 (all sites occupied) and (c0,c1) as its only attainable crossing
-counts for the family at hand. Use 'none' for no coupling.
+counts for the family at hand. Use 'none' for no coupling. A .json file maps 'p0,p1,m' to a list of
+[c0,c1,E] triples (all attainable crossing counts and edge totals at that key);
+then every triple must be refuted with exactly E-26 empty sites (any slack).
 """
 import sys
 from collections import Counter
@@ -81,46 +83,73 @@ def system(U, F, G, Fp, Gp, need, mode, coupled, cc=(3, 3)):
     return A, b, lo, hi
 
 def certify(A, b, lo, hi):
-    """'cert' if an exact Farkas certificate was found, else the LP point."""
-    if any(lo[c] > hi[c] for c in CELLS): return 'cert'
+    """'cert' if an exact Farkas certificate was found, else the LP point.
+    The variables are the keys of lo (cells, or cells plus site indicators)."""
+    VARS = list(lo)
+    if any(lo[c] > hi[c] for c in VARS): return 'cert'
     s = pywraplp.Solver.CreateSolver('GLOP')
-    x = {c: s.NumVar(lo[c], hi[c], '') for c in CELLS}; t = s.NumVar(0, s.infinity(), '')
+    x = {c: s.NumVar(lo[c], hi[c], '') for c in VARS}; t = s.NumVar(0, s.infinity(), '')
     cons = [s.Add(sum(v * x[c] for c, v in row.items()) - t <= bb) for row, bb in zip(A, b)]
     s.Minimize(t); s.Solve()
-    point = {c: x[c].solution_value() for c in CELLS}
+    point = {c: x[c].solution_value() for c in VARS}
     if t.solution_value() < 1e-7: return point
     y = [max(Fr(0), Fr(-k.dual_value()).limit_denominator(10**6)) for k in cons]
-    v = {c: Fr(0) for c in CELLS}
+    v = {c: Fr(0) for c in VARS}
     for yk, row in zip(y, A):
         if yk:
             for c, a in row.items(): v[c] += yk * a
-    lhs = sum(min(v[c] * lo[c], v[c] * hi[c]) for c in CELLS)
+    lhs = sum(min(v[c] * lo[c], v[c] * hi[c]) for c in VARS)
     return 'cert' if lhs > sum(yk * bb for yk, bb in zip(y, b)) else point
 
 def refute(A, b, lo, hi, nodes, cap=20000):
     """True if certified infeasible by exact branch and bound; None if capped/feasible."""
     nodes[0] += 1
     if nodes[0] > cap: return None
+    VARS = list(lo)
     r = certify(A, b, lo, hi)
     if r == 'cert': return True
-    frac = [c for c in CELLS if abs(r[c] - round(r[c])) > 1e-6]
+    frac = [c for c in VARS if abs(r[c] - round(r[c])) > 1e-6]
     if not frac:
-        xv = {c: round(r[c]) for c in CELLS}
+        xv = {c: round(r[c]) for c in VARS}
         if all(sum(a * xv[c] for c, a in row.items()) <= bb for row, bb in zip(A, b)): return None
-        frac = [c for c in CELLS if lo[c] < hi[c]]
+        frac = [c for c in VARS if lo[c] < hi[c]]
     c = frac[0]; f = max(lo[c], int(r[c] // 1))
     h2 = dict(hi); h2[c] = f
     if not refute(A, b, lo, h2, nodes, cap): return None
     l2 = dict(lo); l2[c] = f + 1
     return refute(A, b, l2, hi, nodes, cap)
 
+def system_slack(U, F, G, Fp, Gp, need, c0, c1, E):
+    """Strong system plus: exactly E-26 empty sites (site indicators o on U-empty
+    cells, o <= V <= 2o), and exactly c0, c1 cells of F', G' shared with V."""
+    A, b, lo, hi = system(U, F, G, Fp, Gp, need, 'strong', False)
+    zero = [c for c in CELLS if U[c[0]][c[1]] == 0]
+    for c in zero:
+        o = ('o',) + c; lo[o] = 0; hi[o] = 1
+        A.append({o: 1, c: -1}); b.append(0)          # o <= V
+        A.append({c: 1, o: -2}); b.append(0)          # V <= 2o
+    occ = len(zero) - (E - 26)
+    A.append({('o',) + c: 1 for c in zero}); b.append(occ)
+    A.append({('o',) + c: -1 for c in zero}); b.append(-occ)
+    for P, k in ((Fp, c0), (Gp, c1)):
+        sh = {c: 1 for c in CELLS if P[c[0]][c[1]]}
+        A.append(sh); b.append(k); A.append({c: -1 for c in sh}); b.append(-k)
+    return A, b, lo, hi
+
 def job(row, couplings={(12, 12, 7): (3, 3)}):
     U, F, G, Fp, Gp = unpack(row)
     p0, p1, m = row[:3]
     stages = [('spec', False), ('strong', False)]
     cc = couplings.get((p0, p1, m))
-    if cc: stages.append(('strong', True))
+    if cc and isinstance(cc[0], int): stages.append(('strong', True))
+    elif cc:   # list of (c0, c1, E): every attainable triple must be refuted
+        stages = stages + [('slack', None)]
     for mode, coupled in stages:
+        if mode == 'slack':
+            nodes = [0]
+            if all(refute(*system_slack(U, F, G, Fp, Gp, 75 - p0 - p1, *t), nodes) for t in cc):
+                return row, 'strong+slack-coupled', nodes[0]
+            continue
         nodes = [0]
         if refute(*system(U, F, G, Fp, Gp, 75 - p0 - p1, mode, coupled, cc), nodes):
             return row, mode + ('+coupled' if coupled else ''), nodes[0]
@@ -147,7 +176,10 @@ if __name__ == '__main__':
     rows = [tuple(map(int, l.split())) for l in open(sys.argv[1])]
     spec = sys.argv[2] if len(sys.argv) > 2 else '12,12,7:3,3'
     COUPLE = {}
-    if spec not in ('none', 'cpsat'):
+    if spec.endswith('.json'):
+        import json
+        COUPLE = {tuple(map(int, k.split(','))): [tuple(t) for t in v] for k, v in json.load(open(spec)).items()}
+    elif spec not in ('none', 'cpsat'):
         for item in spec.split(';'):
             k, v = item.split(':')
             COUPLE[tuple(map(int, k.split(',')))] = tuple(map(int, v.split(',')))

@@ -4894,6 +4894,10 @@ Agenda:
   five-fold pair. Bulk refutable in sample with couplings. Open: slack-s
   coupling (a), full run (b), six spread profiles (c). Next iteration:
   (a), then (b), then (c).
+- 20 Dec, iteration 2: (a) done (slack couplings, exact). (b) blocked by
+  certificate throughput. (c) P* refuted for m >= 4, but m=3 is open
+  (15,278 pairs). k=7 is stalled; see "k=7 iteration 2". Next: try idea 1
+  for P* m=3 briefly; if that fails, pivot to agenda item 4.
 
 ### Seven qualifying triples (measurement, in progress)
 
@@ -4947,3 +4951,52 @@ Needed next:
     pair whatever m is. At (14,14) both are 2-regular (3,110,940
     labelled boards), so check_special_pairs-style enumeration is
     cheap. (13,13) and (12,12) need a size estimate first.
+
+#### k=7 iteration 2: slack couplings, tie-break, P*, and the stall
+
+- **Slack-s coupling (exact).** special_cert.system_slack adds site
+  indicators o ≤ V ≤ 2o on U-empty cells, exactly E−26 empty sites,
+  and exact c0, c1. certify/refute now take any variable set. A JSON
+  argument maps 'p0,p1,m' to all attainable [c0,c1,E], and every
+  triple must be refuted. Regression: A's 132 hardest pairs still give
+  28/40/64, and [3,3,26] via JSON reproduces the 64. On the 493 hard
+  k=7 samples (including the two at slack 2), all are refuted with
+  cross_heavy7.json.
+- **Complete coupling data.** `special_k K OUT heavy` now records every
+  (c_i,c_j,E) at every key, up to 158 per key, 8 min.
+- **Tie-break.** Among heaviest pairs, any pair with a larger size sum
+  must be strictly lighter.
+- **Bulk enumeration.** The first bulk run with the old table gave
+  11,175,693 survivors (598 s, 12 shards). 8.59M sat at (10,10,6),
+  slack 3, and 36% of a sample there was unrefutable. All (10,10,6)
+  came from one profile P* = (14,14,10,10,9,9,9) of A+{023,123}.
+- **P* handled by its two 14-planes (LARGEST rule).** Its table
+  (table_largest7.in) covers m = 3..14, and P* is excluded from the
+  heavy table. In the new heavy table (build/a7/special7/tb), (10,10,6)
+  is gone and (14,14,6) has slack 0.
+- **check_special_pairs prune.** It now prunes when |G| cannot reach
+  the table's minimum (regression: shard 0 of family A identical). The
+  P* run (4 F types × all 2-regular G) gives 252,629 pairs and 27,203
+  survivors in 50 s.
+- **P* certificates.** m = 4..6 are all refuted. **m = 3: 15,278 of
+  18,887 unrefuted** (15 min on 12 cores). This is the spread
+  solution: two full planes sharing 3 sites, e23=3, e45=e46=e56=3,
+  E=26.
+- **Partition bound (dropped).** Four disjoint windows plus a cross
+  rejected 0 pairs. The LP duals use overlapping windows with
+  U[R]=8 at weights 1, 1/2, 1/4. Reverted.
+
+**Status of k=7.** Blocked by P* at m=3, and by the cost of certifying
+the bulk (old run: 2.6M non-(10,10,6) survivors; at ~44 pairs/s that
+is ~16 h). The other five spread profiles have not been run yet: m=5
+keys for four of them, (11,12,2) for the non-five-fold profile.
+
+Ideas for the next iteration:
+1. P* at m=3: both 14-planes are 2-regular, and 15k explicit pairs
+   remain. Try a three-plane aggregate (add plane 2 or 3 of size 10,
+   whose edges to 0 and 1 are tiny), or the bad-triple slab caps
+   applied geometrically to {0,i,j}.
+2. Throughput: warm-started GLOP re-solves, or C++ exact dual checks
+   using the U[R]=8 window structure.
+3. Agenda item 4 (uniform exclusion of the nine-point ceiling) may now
+   be the better investment than finishing k=7.

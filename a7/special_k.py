@@ -156,12 +156,16 @@ if __name__ == '__main__':
 # e_ij = m the largest edge multiplicity, compute max E. Keys (p_i,p_j,m) -> slack.
 # Solutions whose largest multiplicity is < MMIN are reported as residual.
 
-def heavy_model(p, bad, i, j, m):
+def heavy_model(p, bad, i, j, m, ub=None):
+    """e_ij = m and every edge <= ub (default m, i.e. ij is a heaviest pair)."""
     md = cp_model.CpModel()
-    e = {ij: md.NewIntVar(0, m, '') for ij in combinations(range(7), 2)}
+    e = {ij: md.NewIntVar(0, m if ub is None else ub, '') for ij in combinations(range(7), 2)}
     for a in range(7): md.Add(sum(v for ij, v in e.items() if a in ij) <= p[a])
     for t in bad: md.Add(sum(e[ij] for ij in combinations(t, 2)) <= Q[sum(p[a] for a in t)])
     md.Add(e[i, j] == m)
+    if ub is None:   # tie-break: pairs of larger total size must be strictly lighter
+        for (a, b), v in e.items():
+            if p[a] + p[b] > p[i] + p[j]: md.Add(v <= m - 1)
     return md, e
 
 def heavy_job(args):
@@ -177,24 +181,25 @@ def heavy_job(args):
             if v < 26: continue
             for a, b in ((i, j), (j, i)):
                 k = (p[a], p[b], m); tab[k] = max(tab.get(k, -1), v - 26)
-            if v == 26:   # slack 0 here: record crossing counts (c_i, c_j) at E = 26
-                md, e = heavy_model(p, bad, i, j, m); md.Add(sum(e.values()) == 26)
-                ci = md.NewIntVar(0, 14, ''); cj = md.NewIntVar(0, 14, '')
-                md.Add(ci == sum(e[min(i, k), max(i, k)] for k in range(7) if k not in (i, j)))
-                md.Add(cj == sum(e[min(j, k), max(j, k)] for k in range(7) if k not in (i, j)))
-                found = set()
-                while True:
-                    s = cp_model.CpSolver(); s.parameters.num_workers = 1
-                    if s.Solve(md) not in (cp_model.OPTIMAL, cp_model.FEASIBLE): break
-                    x, y = s.Value(ci), s.Value(cj); found.add((x, y))
-                    b1, b2 = md.NewBoolVar(''), md.NewBoolVar('')
-                    md.Add(ci != x).OnlyEnforceIf(b1); md.Add(cj != y).OnlyEnforceIf(b2); md.AddBoolOr([b1, b2])
-                for x, y in found:
-                    cross.setdefault((p[i], p[j], m), set()).add((x, y))
-                    cross.setdefault((p[j], p[i], m), set()).add((y, x))
+            # all attainable (c_i, c_j, E) with E >= 26 (complete coupling data)
+            md, e = heavy_model(p, bad, i, j, m)
+            Et = md.NewIntVar(26, 80, ''); md.Add(Et == sum(e.values()))
+            ci = md.NewIntVar(0, 14, ''); cj = md.NewIntVar(0, 14, '')
+            md.Add(ci == sum(e[min(i, k), max(i, k)] for k in range(7) if k not in (i, j)))
+            md.Add(cj == sum(e[min(j, k), max(j, k)] for k in range(7) if k not in (i, j)))
+            while True:
+                s = cp_model.CpSolver(); s.parameters.num_workers = 1
+                if s.Solve(md) not in (cp_model.OPTIMAL, cp_model.FEASIBLE): break
+                x, y, z = s.Value(ci), s.Value(cj), s.Value(Et)
+                cross.setdefault((p[i], p[j], m), set()).add((x, y, z))
+                cross.setdefault((p[j], p[i], m), set()).add((y, x, z))
+                bs = [md.NewBoolVar('') for _ in range(3)]
+                for bb, var, val in zip(bs, (ci, cj, Et), (x, y, z)): md.Add(var != val).OnlyEnforceIf(bb)
+                md.AddBoolOr(bs)
     return tab, cross
 
-def heavy(K, out, mmin=6):
+def heavy(K, out, mmin=6, exclude=()):
+    """exclude: (good, profile representative) pairs handled by another pair rule."""
     n, reps = families(K)
     jobs = []
     for s in reps:
@@ -202,21 +207,99 @@ def heavy(K, out, mmin=6):
         for p, bad in profiles(set(good)):
             key = min(tuple(p[g.index(i)] for i in range(7)) for g in St)
             if key in seen: continue
-            seen.add(key); jobs.append((good, p, mmin))
+            seen.add(key)
+            if (tuple(good), p) in exclude: continue
+            jobs.append((good, p, mmin))
     tab, cross = {}, {}
     with Pool(12) as pool:
         for t, c in pool.imap_unordered(heavy_job, jobs, chunksize=4):
             for k, v in t.items(): tab[k] = max(tab.get(k, -1), v)
             for k, v in c.items(): cross.setdefault(k, set()).update(v)
-    # crossing sets only matter where the global slack is 0
-    cross = {k: sorted(v) for k, v in cross.items() if tab.get(k) == 0}
+    cross = {k: sorted(v) for k, v in cross.items()}
     (out / f'table_heavy{K}.in').write_text('%d\n' % len(tab) + ''.join('%d %d %d %d\n' % (k + (v,)) for k, v in sorted(tab.items())))
     (out / f'cross_heavy{K}.json').write_text(json.dumps({','.join(map(str, k)): v for k, v in cross.items()}))
     return tab, cross
 
+# Profiles whose solutions are all handled by their two largest planes instead.
+LARGEST = {7: [((( 0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 1, 6), (0, 2, 3), (1, 2, 3)),
+                (14, 14, 10, 10, 9, 9, 9))]}
+
+def largest(K, out):
+    """All solutions of the LARGEST profiles with pair (0,1), any m: table + couplings."""
+    tab, cross = {}, {}
+    for good, p in LARGEST.get(K, []):
+        bad = [t for t in T if t not in good]
+        for m in range(15):
+            md, e = heavy_model(p, bad, 0, 1, m, ub=14)
+            Et = md.NewIntVar(26, 80, ''); md.Add(Et == sum(e.values()))
+            ci = md.NewIntVar(0, 14, ''); cj = md.NewIntVar(0, 14, '')
+            md.Add(ci == sum(e[0, k] for k in range(2, 7))); md.Add(cj == sum(e[1, k] for k in range(2, 7)))
+            while True:
+                sv = cp_model.CpSolver(); sv.parameters.num_workers = 1
+                if sv.Solve(md) not in (cp_model.OPTIMAL, cp_model.FEASIBLE): break
+                x, y, z = sv.Value(ci), sv.Value(cj), sv.Value(Et)
+                for k2, t in (((p[0], p[1], m), (x, y, z)), ((p[1], p[0], m), (y, x, z))):
+                    tab[k2] = max(tab.get(k2, -1), z - 26); cross.setdefault(k2, set()).add(t)
+                bs = [md.NewBoolVar('') for _ in range(3)]
+                for bb, var, val in zip(bs, (ci, cj, Et), (x, y, z)): md.Add(var != val).OnlyEnforceIf(bb)
+                md.AddBoolOr(bs)
+    (out / f'table_largest{K}.in').write_text('%d\n' % len(tab) + ''.join('%d %d %d %d\n' % (k + (v,)) for k, v in sorted(tab.items())))
+    (out / f'cross_largest{K}.json').write_text(json.dumps({','.join(map(str, k)): sorted(v) for k, v in cross.items()}))
+    return tab
+
+if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] == 'largest':
+    print('largest-pair table', sorted(largest(K, out).items()))
+
 if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] == 'heavy':
     t0 = monotonic()
-    tab, cross = heavy(K, out)
+    tab, cross = heavy(K, out, exclude=set(LARGEST.get(K, [])))
     print('heavy table keys', len(tab), 'sizes', sorted({k[0] for k in tab}), 'm range', min(k[2] for k in tab), max(k[2] for k in tab))
-    print('slack-0 keys with crossing sets:', {k: v for k, v in cross.items()})
+    print('slack-0 keys with crossing sets:', {k: [t[:2] for t in v] for k, v in cross.items() if tab[k] == 0})
+    print('coupling triples per key: max', max(len(v) for v in cross.values()))
     print('heavy seconds %.1f' % (monotonic() - t0))
+
+# ---------------------------------------------------------------------------
+# Spread solutions: every edge multiplicity <= MMIN-1. For each live profile admitting
+# such a solution, fix the pair (i,j) of its two largest planes (first in index order)
+# and tabulate (p_i,p_j,m) -> slack with ALL edges <= MMIN-1, plus coupling triples.
+
+def spread(K, out, mmin=6):
+    n, reps = families(K)
+    tab, cross, profs = {}, {}, []
+    for s in reps:
+        good = triples(s); St = stab(good); seen = set()
+        for p, bad in profiles(set(good)):
+            key = min(tuple(p[g.index(i)] for i in range(7)) for g in St)
+            if key in seen: continue
+            seen.add(key)
+            i, j = sorted(sorted(range(7), key=lambda a: -p[a])[:2])
+            hit = False
+            for m in range(mmin):
+                md, e = heavy_model(p, bad, i, j, m, ub=mmin - 1)   # e_ij = m, all edges <= mmin-1
+                Et = md.NewIntVar(26, 80, ''); md.Add(Et == sum(e.values()))
+                ci = md.NewIntVar(0, 14, ''); cj = md.NewIntVar(0, 14, '')
+                md.Add(ci == sum(e[min(i, k), max(i, k)] for k in range(7) if k not in (i, j)))
+                md.Add(cj == sum(e[min(j, k), max(j, k)] for k in range(7) if k not in (i, j)))
+                while True:
+                    sv = cp_model.CpSolver(); sv.parameters.num_workers = 1
+                    if sv.Solve(md) not in (cp_model.OPTIMAL, cp_model.FEASIBLE): break
+                    hit = True
+                    x, y, z = sv.Value(ci), sv.Value(cj), sv.Value(Et)
+                    for a, b, u, w in ((i, j, x, y), (j, i, y, x)):
+                        k2 = (p[a], p[b], m)
+                        tab[k2] = max(tab.get(k2, -1), z - 26)
+                        cross.setdefault(k2, set()).add((u, w, z))
+                    bs = [md.NewBoolVar('') for _ in range(3)]
+                    for bb, var, val in zip(bs, (ci, cj, Et), (x, y, z)): md.Add(var != val).OnlyEnforceIf(bb)
+                    md.AddBoolOr(bs)
+            if hit: profs.append((good, p, (i, j)))
+    (out / f'table_spread{K}.in').write_text('%d\n' % len(tab) + ''.join('%d %d %d %d\n' % (k + (v,)) for k, v in sorted(tab.items())))
+    (out / f'cross_spread{K}.json').write_text(json.dumps({','.join(map(str, k)): sorted(v) for k, v in cross.items()}))
+    return tab, profs
+
+if __name__ == '__main__' and len(sys.argv) > 3 and sys.argv[3] == 'spread':
+    t0 = monotonic()
+    tab, profs = spread(K, out)
+    for good, p, ij in profs: print('spread profile', p, 'pair', ij, good)
+    print('spread table', sorted(tab.items()))
+    print('spread seconds %.1f' % (monotonic() - t0))
