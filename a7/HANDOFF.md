@@ -5266,3 +5266,51 @@ Ideas for the next iteration:
   - (13,12,6): 10.
 - **(12,13,6) and (13,12,6) (exact):** all 26+26 open pairs are
   refuted.
+- **(12,12,6) chunk 01 (exact):** all 5,388 refuted. Wall 1252 s.
+- **The spread profiles are rigid** (`python3 a7/special_spread_sols.py`,
+  CP-SAT). Every solution has E = 26.
+  - (12,12,12,12,9,9,9): 3 solutions;
+  - (13,13,10,10,9,10,10): 4;
+  - (13,13,11,11,9,9,9): 46;
+  - (13,14,10,11,9,9,9): 3;
+  - in all four, e01 = 5 is forced;
+  - the non-five-fold (10,12,11,11,11,10,10): exactly 1 solution,
+    with e05 = e06 = 4, e23 = e24 = e34 = e56 = 3 and e12 = e13 = e14 = 2.
+- **Spread m=5 certification rate (sampling).** I took 536 survivors
+  from the stopped m=5 run (every 11,000th) and ran special_fastcert
+  with cross_spread7.json.
+  - (12,12,5): spec 131, strong 29, strong+slack-coupled 335, open 27
+    (5%);
+  - (13,13,5): 13 spec; (13,14,5): 1 spec.
+  - 30 ms/pair on a contended core.
+
+  For ≳ 10M survivors that is ≈ 7 h on 12 cores, plus a split
+  aggregate for the 5% left open. **Not affordable as is.** The m=5
+  catalogue needs a stronger C++ filter, for example the slack-0
+  coupling (every site occupied, crossing counts fixed by the 3–46
+  rigid solutions) pushed into special_pairs, before certification.
+- **(12,12,6) chunks 02 and 03 (exact):** all 5,388 + 5,386 refuted.
+  Walls 1200 s and 1202 s. **All 21,602 open bulk pairs are now
+  refuted**, so all 2,583,645 bulk pairs (tie-break heavy table, P*
+  excluded) have exact certificates.
+
+**Status of k=7 after iteration 5.** Exact so far, with one enumerator
+each:
+- the bulk heavy-pair catalogue;
+- P* (all m).
+
+Still open:
+1. the four A-family spread profiles at m=5 (≳10M pairs; a stronger
+   C++ filter is needed first);
+2. the non-five-fold profile (10,12,11,11,11,10,10), which has one
+   rigid solution with e05 = e06 = 4;
+3. independent checks: check_special_pairs on the bulk and on P*, a
+   second feed scan, and the standard controls.
+
+- 20 Dec, iteration 5: P* m=3 closed (15,278 pairs, all exact; 40
+  needed a 60k-node cap). Bulk certified in full: 2,562,043 by the
+  aggregate and 21,602 by the per-key split aggregate. Feeds of
+  (12,12,6) and (12,13,6) were scanned. Spread profiles were shown to
+  be rigid but are still unaffordable at m=5. Next: a C++ slack-0
+  coupling filter for spread m=5, the non-five-fold profile, then the
+  independent checks.
