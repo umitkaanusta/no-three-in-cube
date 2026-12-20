@@ -5343,3 +5343,23 @@ Still open:
   counts on every key** (`diff keys1.txt keys2.txt` is empty). The
   second set (check/surv.txt) is now being certified as well, since the
   two enumerators' representatives differ.
+- **Second set certified like the first.**
+  `special_fastcert check/surv.txt tb/cross_heavy7.json` gives the same
+  stage counts as bulk2 on every m. 21,602 pairs are open (21,550 at
+  (12,12,6), 26+26 at (12,13,6)/(13,12,6)); 3052 s.
+  - The 52 (12,13,6)/(13,12,6) pairs: refuted by special_split_gen.
+  - (12,12,6) half 00: all 10,775 refuted, 2407 s.
+  - (12,12,6) half 01: running.
+- **Feed scan, independent check (solver-free).**
+  `python3 -m a7.check_feed_scan 12,12 6` and `... 12,13 6`:
+  - families come from special_k.families (count checked by
+    Burnside);
+  - profiles come from check_special_six.reps, a separate
+    implementation;
+  - feasibility is an exact DFS with the tie-break caps.
+
+  The feeds found are exactly those in special_split_gen.FEEDS_BY_KEY:
+  2 for (12,12,6) and 4 for (12,13,6), 1m46s each. An exact DFS
+  enumeration of every feed's edge solutions also equals the CP-SAT
+  list used by special_split_gen: 3, 55, 1, 1, 2, 24 solutions,
+  identical as sets.
