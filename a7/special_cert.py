@@ -101,7 +101,7 @@ def certify(A, b, lo, hi):
     lhs = sum(min(v[c] * lo[c], v[c] * hi[c]) for c in VARS)
     return 'cert' if lhs > sum(yk * bb for yk, bb in zip(y, b)) else point
 
-def refute(A, b, lo, hi, nodes, cap=20000):
+def refute(A, b, lo, hi, nodes, cap=20000, mostfrac=False):
     """True if certified infeasible by exact branch and bound; None if capped/feasible."""
     nodes[0] += 1
     if nodes[0] > cap: return None
@@ -113,11 +113,15 @@ def refute(A, b, lo, hi, nodes, cap=20000):
         xv = {c: round(r[c]) for c in VARS}
         if all(sum(a * xv[c] for c, a in row.items()) <= bb for row, bb in zip(A, b)): return None
         frac = [c for c in VARS if lo[c] < hi[c]]
-    c = frac[0]; f = max(lo[c], int(r[c] // 1))
+    if mostfrac:   # prefer 0/1 indicators, then the most fractional value
+        c = min(frac, key=lambda c: (hi[c] - lo[c] > 1, -min(r[c] % 1, 1 - r[c] % 1)))
+    else:
+        c = frac[0]
+    f = max(lo[c], int(r[c] // 1))
     h2 = dict(hi); h2[c] = f
-    if not refute(A, b, lo, h2, nodes, cap): return None
+    if not refute(A, b, lo, h2, nodes, cap, mostfrac): return None
     l2 = dict(lo); l2[c] = f + 1
-    return refute(A, b, l2, hi, nodes, cap)
+    return refute(A, b, l2, hi, nodes, cap, mostfrac)
 
 def system_slack(U, F, G, Fp, Gp, need, c0, c1, E):
     """Strong system plus: exactly E-26 empty sites (site indicators o on U-empty

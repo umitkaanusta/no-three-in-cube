@@ -5000,3 +5000,62 @@ Ideas for the next iteration:
    using the U[R]=8 window structure.
 3. Agenda item 4 (uniform exclusion of the nine-point ceiling) may now
    be the better investment than finishing k=7.
+
+#### k=7 iteration 3: uniform caps fail; P* at m=3 is refutable but costly
+
+- **Uniform cap (agenda item 4, naive form): negative.** The maximum
+  number of doubled sites in a slab with all 3×3 sums ≤ 9 and row/col
+  sums ≤ 6, from CP-SAT:
+  - proven optimal for T = 18..25: 9,9,10,10,11,11,12,12;
+  - for T = 26..35: incumbents 12,12,12,10,10,9,8,7,7,7, with proven
+    upper bounds 13..16.
+
+  With such caps on all 35 triples, Σ over triples of q = 5E allows
+  E ≫ 26. Item 4 therefore needs caps for good slabs that use their
+  structure, not the box ceiling alone.
+- **P* at m=3 is rigid.** It has exactly 8 edge solutions, all with
+  e45=e46=e56=3 (at the cap Q(27)=9), e0k=e1k=0 for k=4,5,6 and E=26.
+  So B4,B5,B6 avoid F∪G entirely. Under the aggregate they reduce to 4
+  signatures (e02+e03, e12+e13, e23, Σe_ik) =
+  (1,1,3,9), (2,2,4,6), (3,3,5,3), (4,4,6,0).
+- **Split aggregate (scratch: split.py).** W = B4+B5+B6 and X = B2+B3.
+  Per-cell indicators: W+X = 1+d (all sites occupied), w2/x2 for
+  doubles. Counts: #w2 = 9, #x2 = e23, #d = 9+e23+Σe_ik, and the
+  crossings of X on F', G'. Window cuts (from box ceilings):
+  - W ≤ min(3·min(6,9−u), ⌊3(9−h)/2⌋, 9);
+  - X ≤ min(2·min(6,9−u), 9−h);
+  - 3X+W ≤ 27, 3X+4W ≤ 54, 3X+2W ≤ 6(9−h);
+
+  with h = max(F[R],G[R]), plus rows W ≤ 6, X ≤ 4. **All 120 sampled
+  m=3 pairs were refuted exactly.** Cost is ~12 CPU s per pair (some
+  need ~100–200 B&B nodes on (1,1,3,9)), so all 15,278 would take
+  ~4 h on 12 cores. Neither most-fractional branching
+  (special_cert.refute(mostfrac=True), now optional) nor the slab
+  {4,5,6} certificates on W's row types reduced the node counts.
+- **Cost summary for an exact k=7.** P* m=3 ≈ 4 h; bulk ≈ 2.6M pairs
+  ≈ 16 h at the present certificate rate. Spread profiles at m=5 and
+  the non-five-fold profile at (12,11,2) still need measuring. **An
+  exact k=7 needs a faster certifier** (C++ LP, or warm-started GLOP)
+  before it is worth running.
+- **Spread profiles at m=5: the catalogue explodes.** Command:
+  `bash a7/special_pairs_sharded.sh build/a7/special7/spread/table5.in build/a7/special7/spread/H5.txt build/a7/special7/spread/sh 11`
+  (table5.in has keys (12,12,5), (13,13,5), (13,14,5), (14,13,5), all
+  slack 0; 11 H types with 5 edges). I stopped it after ~4 min wall,
+  with 7 of 11 shards finished. Those 7 shards alone gave 16.7M pairs
+  and 1.53M filter survivors; in total there were already 5.70M
+  survivor lines. Two H types (`00 11 21 32 42` and `00 11 22 12 23`)
+  pass only 53 of 412,301 pairs each. The paths with a degree-2 row
+  pass about 15%. At m=5 the forced-empty filter is weak, because a
+  common part of only five sites leaves U far from the window caps.
+  The full run would be well over 10M survivors, which is days of
+  certification at present rates. **Not brute-forceable.** A spread
+  family needs a bound that does not go through one special pair.
+
+- 20 Dec, iteration 3: P* m=3 is refutable exactly in a sample (split
+  aggregate, a7/special_split.py, 120/120), but costs ~4 h. The spread
+  profiles at m=5 explode (>5.7M survivors, run stopped). Uniform box
+  caps are useless (Q up to 12–16). **Climbing stalls at k=7** without
+  a faster certifier and a non-pair bound. Next: agenda item 4 with
+  good-slab structure, i.e. caps on doubled sites for slabs whose
+  triple is good, derived from the ≤9 ceiling plus the slab's own
+  axis-legal structure.
