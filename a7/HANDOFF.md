@@ -5520,3 +5520,42 @@ marked slabs themselves, especially those containing ten or more.
   Next: agenda item 3 at k=8. Classify the Fano-hitting 8-sets up to
   S7 and run the edge model per family; if any survive, try the weave
   histogram certificate before any pair catalogue.
+
+#### k=8 measurement (loop, after the k=7 completion)
+
+- **Classification.** `.venv/bin/python -m a7.special_k 8 build/a7/special8`
+  (770 s):
+  - 430,045 labelled Fano-hitting 8-sets in 204 orbits; Burnside gives
+    204 too;
+  - **53 families survive the edge model**, with 5,096 live profiles
+    out of 21,319;
+  - 43 families have a five-fold pair. 10 do not, and each of those
+    has exactly 1 live profile;
+  - special-pair union table: 92 keys, min m 2.
+
+  For comparison, k=7 had 38 / 11 / ≈770 / 1.
+- **Weave histogram certificates, pilot (GLOP separators only, no
+  integer check yet; a7/weave_k8_pilot.py).** This reuses weave.py's
+  (T,q) slab catalogue m27..m33 and its certify(), with the family's
+  bad triples. Edge vectors are enumerated with cap 14.
+  - **The 10 no-five-fold profiles:** 9 are separated. Each has 1 edge
+    vector, tracking 21–25 triples. The tenth,
+    (12,10,11,11,11,10,10) in {015,016,023,024,034,056,156,234}, has
+    33 edge vectors and 12 are open.
+  - **Five-fold families (sample: 6 families, 12 profiles, ≤60 edge
+    vectors each):** the edge-vector counts are 2 to 80,590 per
+    profile, and 10–100% of the tested vectors are open. The weave
+    catalogue only holds tight (T,q) keys and was built for edge caps
+    ≤ 5. It does not replace the heavy-pair pipeline here.
+- **Assessment.** k=8 would need the k=7 pipeline (heaviest-pair
+  catalogues per key, split aggregates, weave for the spread residue)
+  over 43 families, with several times the k=7 volume. **The climb is
+  no longer cheap.** Per agenda item 3 this is the stopping point. The
+  better next investment is the ten-point-box case (see the discussion
+  in the session), which this relaxation cannot exclude in principle
+  (box_ten_example.txt).
+
+- 20 Dec, k=8 measured: 53/204 families live, 5,096 live profiles;
+  weave kills 9/10 no-five-fold profiles but not the five-fold bulk.
+  Climb stopped here (no longer cheap). Next is a decision for the
+  user: scope the ten-point-box case, or invest in a k=8 pipeline.
