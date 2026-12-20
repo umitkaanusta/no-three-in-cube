@@ -6194,3 +6194,38 @@ exceeds the 60-min rule and would need sharding (e.g. on the first
 branching deletion), so the item is closed here. Value: it only
 constrains 75s near the 74, which is a local fact.
 - 20 Dec, item 11 closed: k=14 is exact in both implementations, so the overlap bound is 59 (WRITEUP). k=15 would take ~4 h per implementation.
+
+#### Agenda item 9: lazy realisability cuts (sampling, negative)
+
+`python3 -m a7.lazy_join s0 s1 s2 s3 C 1000000 3000` (a7/lazy_join.py)
+- CP-SAT over admissible (D,E) pairs per site on window 0123, with
+  size sums, row and column caps, and an optional 3×3 ceiling on D and E.
+- Oracle: check_join.search. Infeasible proposals are trimmed greedily
+  to cores, and each cut is added under y/z translation, y/z reflections,
+  transposition and x-reversal.
+- Control: every cut is asserted not to contain the (D,E) of any of the
+  8 oriented four-plane windows of the saved 74. No assertion fired.
+- Four runs of 50 min each, 3 workers each, in parallel:
+
+| config | proposals | cut images | s/proposal | mean core (first → last quarter) | max core |
+|---|---|---|---|---|---|
+| 11,11,11,11 | 1,482 | 183,060 | 2.0 | 4.3 → 7.2 | 14 |
+| 11×4, C=9 | 1,353 | 138,954 | 2.2 | 6.9 → 10.8 | 21 |
+| P* 14,14,10,10 | 1,739 | 197,524 | 1.7 | 5.3 → 7.8 | 17 |
+| P*, C=9 | 867 | 84,080 | 3.5 | 7.5 → 12.6 | 21 |
+
+**Verdict: no convergence in any run.**
+- Not one proposal became realisable, even for 11,11,11,11 without a
+  ceiling, where legal windows certainly exist.
+- So the cut loop cannot even find feasible points, let alone certify
+  infeasibility.
+- Cores grow steadily, i.e. the obstructions get less local over time.
+  The number of distinct local obstructions in projected space is
+  effectively unbounded at this granularity.
+- **Dead end** as an exclusion engine: realisability of projections is
+  not captured by few local cuts.
+
+What would be new: cuts in a richer variable space (the per-site
+occupancy choice (a,b,c,d), i.e. the full 4-plane problem) defeat the
+purpose of projection. Do not retry without a different abstraction.
+- 20 Dec, item 9: lazy cuts don't converge (no realisable proposal in 4×50 min, cores grow from 4–7 to 8–13 sites). Dead end. Next: item 12, the design note.
