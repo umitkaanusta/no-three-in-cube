@@ -747,3 +747,13 @@ y heights can coexist, already giving 804,289,600 ordered prefixes.
 The median saved pattern first fails at site 26 of 49 in row order.
 See [join_prefix.py](join_prefix.py). Direct enumeration of prefixes
 would need additional pruning.
+
+### The full-plane case at 84 (exhaustive)
+
+An 84 cannot contain a coordinate plane of size 14 according to
+[budget.cpp](budget.cpp). All four positions of an innermost full
+plane failed, with 30,737,102, 42,171,306, 1,714,608 and 1,767,673
+nodes from the face to the centre. The same executable configuration
+at side five recovers all 4,898 optima and rejects 41. This leaves
+maximum plane size 13 or all 21 planes of size 12 at target 84.
+See HANDOFF for the separate uniform search and replication commands.

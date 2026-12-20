@@ -5862,3 +5862,59 @@ keeps 118,380 through row three and 1,564 through four. This estimates
 2.70e12 and 1.01e15 distinct prefixes just with these representatives.
 No global extension implied. Pivot away from listing such prefixes
 without extra constraints.
+
+## Excluding 84 — full plane completed, two searches running (20 Dec)
+
+Split by M, the largest of all 21 coordinate planes. Necessarily
+12 ≤ M ≤ 14. At M=12 every plane has exactly 12. For M=13,14 use
+budget.cpp with TIES=3. Choose an innermost maximum and among those
+the least board up to square symmetries. Rotate it to y=J and
+choose the innermost largest x board, breaking ties by smaller x.
+These choices are valid even when the maximum occurs only once.
+All input caps from optional experiments must be unset.
+
+    d=build/a7/upper84
+    mkdir -p $d/uniform
+    unset HX HY HZ CENTRAL FULL3 TLINES SHADOW TRACE_SET
+    export TIES=3 PRUNE=1
+    for n in 5 7; do
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DN=$n a7/budget.cpp -o $d/b$n
+        clang++ -O3 -std=c++17 -mcpu=native -pthread -DN=$n a7/uniform.cpp -o $d/u$n
+    done
+    for j in 3 2 1 0; do
+        $d/b7 84 14 $j >$d/full$j.log 2>$d/full$j.err
+    done
+    for j in 0 3 2 1; do
+        $d/b7 84 13 $j >$d/thirteen$j.log 2>$d/thirteen$j.err
+    done
+    for i in {0..199}; do
+        $d/u7 12 200 $i >$d/uniform/$i.log 2>$d/uniform/$i.err
+    done
+    clang++ -O3 -std=c++17 -mcpu=native a7/uniform_roots.cpp -o $d/roots
+    $d/roots >$d/expected
+    .venv/bin/python -m a7.check_upper84
+    .venv/bin/python -m a7.test_uniform
+    .venv/bin/python -c 'import a7.test_budget as b; from pathlib import Path; b.root=Path("build/a7/upper84"); assert not b.solve(5,41); assert len(b.solve(5,40))==4898'
+
+Use the audit before resuming any runs. An empty output file may
+indicate a live process. Completed M=14 logs at J=0,1,2,3 give
+30,737,102 / 42,171,306 / 1,714,608 / 1,767,673 nodes and zero hits.
+The side-five budget control gave 0 at 41 and 4,898 at 40 after
+expanding. This is one search implementation, not a formal proof.
+
+uniform.cpp at M=12 chooses the smallest D4-normalized central plane
+F as y=3. B at x=3 agrees on the common row, has normalized mask at
+least F, and can be reflected in y to the smaller of its two images
+without moving F. For each remaining x plane intersect precomputed
+bitsets of legal boards with prescribed central row avoiding the
+forbidden cells in each other row. Branch on a smallest list. Discard
+a candidate lacking a compatible board in any other open plane after
+secants from that candidate to B and the other fixed rows. Recurse
+with updated forbidden sets. Check the y and z totals at leaves.
+
+Independent primitive-ray enumeration uniform_roots.cpp finds 59,287
+canonical F and 508,462,161 pairs across the 200 shards. The audit
+compares the actual root count per shard and checks terminal logs.
+The uniform search at n=5, K=8 matches both uniform side-five 40s
+from rectangles, unsharded and in three shards. No independence
+claim for the full side-seven trees.
