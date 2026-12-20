@@ -5374,3 +5374,11 @@ Still open:
 
   Running. To compare with check_special_pairs' 252,629 pairs /
   27,203 survivors per key.
+- **P* second enumeration (exact count check):** special_pairs, wall
+  113 s. 252,629 pairs and 27,203 survivors; **per-key survivor counts
+  equal check_special_pairs'**: (14,14,3..6) =
+  18,887 / 7,290 / 975 / 51. With tb/cross_largest7.json the aggregate
+  gives identical stage counts to the first set: m=3 spec 1235,
+  strong 238, slack 2136, open 15,278; m=4..6 all spec. 123 s. The
+  15,278 open m=3 pairs are now going through special_split in two
+  halves (pstar2/split00, split01).
