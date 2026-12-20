@@ -4882,6 +4882,11 @@ Agenda:
 4. If climbing stalls, attempt a uniform exclusion of the nine-point
    ceiling (all triples at once, box ceiling plus forced empties),
    aiming to force a ten-point box in every 75.
+5. (added 20 Dec, after the k=8 stall) Scope the ten-point-box case.
+   Step 1: count legal patterns of 10+ points in a Cartesian 3×3×3 box
+   at real level positions (all-slope collinearity), up to cube
+   symmetry. Step 2: estimate the cost of extending them to 75 with
+   layer-profile and plane-triple pruning. Then stop and report.
 
 ### Progress log
 - 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
@@ -5559,3 +5564,58 @@ marked slabs themselves, especially those containing ten or more.
   weave kills 9/10 no-five-fold profiles but not the five-fold bulk.
   Climb stopped here (no longer cheap). Next is a decision for the
   user: scope the ten-point-box case, or invest in a k=8 pipeline.
+
+#### Agenda item 5: scoping the ten-point-box case
+
+**Step 1 (exact count).**
+
+    c++ -O3 -std=c++17 -mcpu=native -o build/a7/tenbox/tenbox a7/tenbox.cpp
+    build/a7/tenbox/tenbox 10 > build/a7/tenbox/count10.txt     # 2m08s
+
+- Boxes are taken up to the 48 cube symmetries: 42,875 placements,
+  **1,330 classes**.
+- For each class the program lists the collinear triples among its 27
+  real points (exact cross products) and counts legal subsets of each
+  size by DFS.
+- Control: {0,1,2}³ has 49 collinear triples, maximum 16, and exactly
+  2 sixteen-point sets, matching the n=3 control.
+- Labelled patterns summed over all placements:
+  - 10: 8.53e10, 11: 7.12e10, 12: 4.27e10, 13: 1.78e10;
+  - 14: 5.01e9, 15: 9.11e8, 16: 1.03e8;
+  - 17: 7,072,320, 18: 331,040.
+
+  That is ≈2.3e11 patterns of size ≥10, ≈5e9 up to symmetry. Spread-out
+  boxes reach 18, the axis-line cap (nine axis lines × 2).
+
+**Step 2 (sampling only, a7/tenbox_seedprune.py).** Sample: 300
+random legal 10-point patterns from random boxes.
+- Lines through two pattern points forbid only 45 / 68 / 124 of the
+  other 333 sites (min / median / max).
+- The best axis-line upper bound on the total stays at 95 / 98 / 98,
+  against the 75 needed.
+
+A ten-point seed barely constrains the rest of the cube. Each
+extension is essentially the full 75 problem, and there are ≈5e9 seed
+classes.
+
+**Conclusion.** Exhaustive "fix the 10-box, extend to 75" is
+infeasible. Nothing comparable to Wessel's ≤82 search, with its 1e9
+joins at the much tighter target of 83, can be scaled to it. The
+ten-point case needs structure, not seeds. Candidate directions,
+untested:
+- (a) Re-run the slab and box-count machinery with ceiling 10 instead
+  of 9, adding real collinearity inside each 3-plane slab at its
+  actual levels. Slab legality is intrinsic, so it can go into the slab
+  catalogues, and box_ten_example (114 collinear triples) would
+  then fail.
+- (b) Count how many ten-point boxes a 75 must have. box_ten_example
+  has 15. Forcing many overlapping ten-boxes may make them mutually
+  incompatible geometrically.
+- (c) Layer-profile arguments in Wessel's style, aimed at 75, which
+  would need much stronger bounds than his four-layer 48.
+
+- 20 Dec, agenda item 5: step 1 exact count, 1,330 box classes and
+  ≈5e9 legal ten-plus patterns up to symmetry. Step 2 sampling: a
+  10-point seed forbids ~68 sites and leaves the axis bound at ~98.
+  Direct extension is infeasible. Stopped and reported as instructed.
+  Next is the user's choice among (a)–(c) above.
