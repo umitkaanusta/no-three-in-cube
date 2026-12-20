@@ -6167,3 +6167,17 @@ is 60, and the saved 74 already has corners of 43, 43, 43, 45, 45, 45,
 46 and 49. So no tightening of the corner bound can get anywhere near
 38. **Dead end**; nothing to estimate.
 - 20 Dec, item 10: corner counting is a dead end. The axis caps already allow every corner ≤ 39 at 75, and the 74 has corners 43–49. Item 9 runs in background (build/a7/lazy).
+
+#### Agenda item 11: exchange distance, k=13 (exact)
+
+    d=build/a7/upper84; o=build/a7/exch
+    $d/distance 13 1 <$d/lines                      # 2,173,739,765 nodes, hit 0, 412 s
+    .venv/bin/python -m a7.check_exchange 13 1      # 255,814 leaves, 142,921 deletions, 0 solutions, 330 s
+    .venv/bin/python -m a7.test_exchange            # side-three controls: passed
+
+No 75 replaces 13 points of W by 14. With k ≤ 12 this gives: **a 75
+shares at most 60 points with any image of the saved 74** (was 61).
+Updated in WRITEUP. Growth is ~5.5× per k (k=10: 3 s; 11: ~17 s; 12+1:
+~80 s; 13+1: 412 s). k=14+1 is estimated at ~40 min and is running.
+k=15 would be ~4 h, beyond the 60-min rule without sharding.
+- 20 Dec, item 11: k=13 gain 1 is exact in both implementations, so the overlap bound is now 60 (WRITEUP). k=14 is running.
