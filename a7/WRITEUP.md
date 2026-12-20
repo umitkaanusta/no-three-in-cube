@@ -619,3 +619,24 @@ satisfies all the inequalities, as a soundness control. See
 [special_pairs.cpp](special_pairs.cpp), [check_special_pairs.cpp](check_special_pairs.cpp),
 [special_cert.py](special_cert.py) and “Family A excluded” in HANDOFF.
 This uses only axis caps and the box ceiling. It does not prove a(7)=74.
+
+### Six qualifying triples are not enough either (exact)
+
+Under the nine-point box ceiling, **every axis has at least seven
+qualifying triples**. A good set of exactly six must meet all 30 Fano
+systems. There are 1,890 such sets in 6 orbits under S7, counted
+twice: directly and by Burnside.
+
+- Four families die in the edge model alone: B plus a triple (two
+  orbits), the six triples through one level inside five levels, and
+  two pairs sharing a common triple. Their best profiles reach at most
+  25 doubled lines.
+- The other two are the common-pair family plus one triple. They again
+  force a special pair of planes sharing 6–11 sites. The same pipeline
+  as above refutes every case with exact certificates. One new forced
+  crossing count is needed, at size 13+13 with six shared sites.
+
+Both edge tables and all couplings were recomputed without a solver.
+Both enumerations were repeated by the independent enumerator. See
+[special_six.py](special_six.py), [check_special_six.py](check_special_six.py)
+and “Exactly six qualifying triples” in HANDOFF.

@@ -53,10 +53,10 @@ bool filter(int slack){
     }
     return coverable(slack);
 }
-int fsuf[50];
+int fsuf[50],mmin=99;
 void dfs(int c,int n){
     int m=0;for(int i=0;i<7;i++)for(int j=0;j<7;j++)m+=F[i][j]&G[i][j];
-    if(n-m>7||m+fsuf[c]<7)return;
+    if(n-m>14-mmin||m+fsuf[c]<mmin)return;  // final m>=mmin, |G|<=14
     if(n>=12&&sl[nF][n][m]>=0&&canonical()){auto&e=cnt[{nF,n,m}];e.first++;if(filter(sl[nF][n][m])){e.second++; if(dumpf){u64 f=enc(F),g=enc(G); fprintf(dumpf,"%d %d %d %llu %llu %llu\n",nF,n,m,f&g,f&~g,g&~f);}}}
     if(n==14)return;
     for(int x=c;x<49;x++){int i=x/7,j=x%7;if(rg[i]==2||cg[j]==2)continue;
@@ -72,7 +72,7 @@ int main(int argc,char**argv){
             if(ok)best=max(best,v[0]+v[1]+v[2]+v[3]+v[4]);}
         VM[a][f]=best;}
     memset(sl,-1,sizeof sl);FILE*t=fopen(argv[1],"r");int n;fscanf(t,"%d",&n);
-    for(int i=0;i<n;i++){int a,b,c,d;fscanf(t,"%d %d %d %d",&a,&b,&c,&d);sl[a][b][c]=d;}
+    for(int i=0;i<n;i++){int a,b,c,d;fscanf(t,"%d %d %d %d",&a,&b,&c,&d);sl[a][b][c]=d;mmin=min(mmin,c);}
     if(argc>3)dumpf=fopen(argv[3],"w");
     FILE*f=fopen(argv[2],"r");int nt;fscanf(f,"%d",&nt);
     for(int q=0;q<nt;q++){

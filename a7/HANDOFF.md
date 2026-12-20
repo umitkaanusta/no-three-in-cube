@@ -4765,3 +4765,127 @@ feedback per remaining plane) were not needed. Scope: this result needs
 the nine-point ceiling. With a ten-point box allowed it says nothing.
 Next targets are exactly six qualifying triples per axis, or coupling
 the axes.
+
+### Exactly six qualifying triples excluded: at least seven per axis (exact)
+
+Same assumptions (axis-legal 75, every box ≤ 9). By the preceding section
+each axis has ≥ 6 qualifying triples. If exactly six, the good set meets
+all 30 labelled Fano systems. special_six.py finds 1,890 such labelled
+6-sets in 6 orbits under S7:
+
+    family                                   profiles   E>=26   result
+    A+{0,2,3}  (A plus a triple on one special level)   154      42   special pair, m >= 7
+    A+{2,3,4}  (A plus a triple avoiding the pair)      127      38   special pair, m >= 6
+    all six triples through 0 inside a 5-set             50       0   dead (edge model)
+    B + triple with 2 points in the 4-set               184       0   dead
+    {0,1}×{2,3,4} ∪ {5,6}×{2,3,4}  (two pairs, common triple) 44  0   dead
+    B + triple with 2 points in the complement          157       0   dead
+
+Profiles are labelled size vectors up to the family stabilizer. Levels
+lying in all six good triples need size ≥ 11. The model: degrees, Q caps on
+the 29 bad triples, E ≥ 26 (CP-SAT, 8–9 s per family). In both
+survivors every live profile has |F|,|G| ∈ {12,13,14}. Their tables
+(table_023.in, table_234.in) differ from A's in a few slacks. A+{2,3,4}
+also allows m = 6 at (13,13), slack 0.
+
+A+{0,2,3}: special_pairs.cpp with table_023.in gives exactly A's numbers
+(15,138,920 pairs, 69,823 survivors) and a byte-identical survivor file.
+Its (12,12,7) key has slack 0 and only (c0,c1) = (3,3), so A's
+certificate run applies verbatim.
+
+A+{2,3,4}: H types now include |H| = 6 (114 types with windows ≤ 4).
+19,256,420 pairs and 86,254 filter survivors, 536 s on one core
+(16,431 at (13,13,6)). Exact certificates: 16,419 spec at m=6, plus
+A's 69,823 pattern (spec 69,647, strong 112, coupled at (12,12,7) 64).
+The last 12, all at (13,13,6), fall to the coupling with (c0,c1) = (2,2)
+(slack 0 there). Unrefuted 0. Wall 237 s + 10 s.
+
+Hence **every axis has at least seven qualifying triples** under the
+nine-point ceiling.
+
+**Independent checks (check_special_six.py, 252 s, no solver).**
+- Burnside over the 15 cycle types reproduces 1,890 labelled hitting
+  6-sets and 6 orbits.
+- A generic exact edge DFS gives maxima 22, 25, 21 and 25 over every
+  labelled profile of the four dead families.
+- For both A+1 families it recomputes the full tables. They equal the
+  CP-SAT tables for m ≤ 11 and also hold the m = 12..14 rows
+  (table2_*.in). All keys have |F|,|G| in 12..14.
+- It finds exactly the coupling sets (3,3), (3,3) and (2,2) by
+  enumerating crossing vectors.
+- check_special_pairs, with its minimum m now read from the table, was
+  run on each family with its own table2 (12 shards each).
+- A+{2,3,4}: per-key counts agree with special_pairs on all 31 keys
+  (19,256,420 / 86,254), nothing with m ≥ 12. 715 s wall.
+- A+{0,2,3}: agree on 30 keys (15,138,920 / 69,823), 285 s wall.
+- Exact certificates on the independent survivor sets:
+
+      A+{0,2,3}  spec 69,647  strong 112  coupled(12,12,7) 64           unrefuted 0   214 s
+      A+{2,3,4}  spec 86,066  strong 112  coupled 64 + 12 at (13,13,6)  unrefuted 0   272 s
+
+  The standard controls (2/14/4898, saved-74 trace) and
+  test_special_pair (70-set control) passed again.
+
+special_cert.py now takes the couplings on the command line. Its default
+is family A's '12,12,7:3,3'. With 'none', the 64 hard A pairs stay
+unrefuted, a control that the coupling is necessary.
+
+    d=build/a7/special6; b=build/a7/special
+    mkdir -p $d
+    .venv/bin/python -m a7.special_six $d >$d/six.log          # 207 s; tables + crossings
+    .venv/bin/python -c "from a7.box_planes import graphs; from a7.special_types import window_max, dump; dump('$d/H6.txt', [E for E in graphs(7) if len(E)>=6 and window_max(E)<=4])"
+    $b/special_pairs $d/table_023.in $d/surv_a.txt <$b/H.txt  >$d/pairs_a.log
+    $b/special_pairs $d/table_234.in $d/surv_b.txt <$d/H6.txt >$d/pairs_b.log
+    .venv/bin/python -m a7.special_cert $d/surv_b.txt >$d/cert_b.log
+    grep UNREFUTED $d/cert_b.log | cut -d' ' -f2- >$d/left_b.txt
+    .venv/bin/python -m a7.special_cert $d/left_b.txt '12,12,7:3,3;13,13,6:2,2'
+    .venv/bin/python -m a7.check_special_six $d >$d/check_six.log    # writes table2_023.in, table2_234.in
+    bash a7/special_six_run.sh      # 12 shards per family -> surv2_{234,023}.txt, check_*.log
+    .venv/bin/python -m a7.special_six_compare 234 pairs_b.log
+    .venv/bin/python -m a7.special_six_compare 023 pairs_a.log
+    .venv/bin/python -m a7.special_cert $d/surv2_023.txt '12,12,7:3,3'
+    .venv/bin/python -m a7.special_cert $d/surv2_234.txt '12,12,7:3,3;13,13,6:2,2'
+
+special_six_run.sh shards F.txt as run.sh does. special_six_compare
+compares per-key counts using test_special_pair.counts.
+
+## Standing agenda (autonomous /loop run, set 20 Dec 2026)
+
+Work through these in order. Before each loop iteration, read this
+section and the "Progress log" below it, and continue from the first
+unfinished item.
+
+Rules for the run:
+- Local commits on attack-a7 after each verified result. No pushes.
+- Leave a7/box_family_lp.py and the paused 84 search untouched.
+- Runs up to about 60 min are fine. Split longer jobs or skip them, and
+  note this in the log.
+- Keep proof and sampling separate. Exact claims need an independent
+  check plus the standard controls (2/14/4898, saved-74 trace).
+- WRITEUP.md gets each result only once it is verified, never pilot
+  claims. HANDOFF gets commands, counts and timings.
+- Ask the user only for decisions that are genuinely theirs.
+
+Agenda:
+1. Independent checks for "Exactly six qualifying triples":
+   - a solver-free recomputation of table_023/table_234 and of the slack-0
+     crossing sets;
+   - check_special_pairs on A+{2,3,4} with m=6 allowed;
+   - a second count of the 6-orbits.
+   Then update WRITEUP and commit.
+2. Seven qualifying triples: classify the Fano-hitting 7-sets up to S7
+   and run the edge model on each. Push survivors through the
+   special-pair pipeline with the right couplings. Verify, update
+   WRITEUP and commit.
+3. Continue to eight and beyond while it stays cheap. Record the first
+   time a family without a five-fold pair survives the edge model.
+4. If climbing stalls, attempt a uniform exclusion of the nine-point
+   ceiling (all triples at once, box ceiling plus forced empties),
+   aiming to force a ten-point box in every 75.
+
+### Progress log
+- 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
+  pilot done (all 6 families refuted); item 1 pending.
+- 20 Dec, iteration 1: item 1 done. All three independent checks passed,
+  so the six-triple exclusion is exact (≥7 per axis). WRITEUP updated.
+  Next: item 2 (seven triples).

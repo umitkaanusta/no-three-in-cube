@@ -13,12 +13,16 @@ A rejection is certified by rational y >= 0 with min over the box of (yA)x > y.b
 checked in Fractions. If the LP point is fractional, branch on a cell; each leaf is
 certified the same way. The solver only proposes multipliers.
 
-Usage: python3 -m a7.special_cert survivors.txt [cpsat]
+Usage: python3 -m a7.special_cert survivors.txt [cpsat | COUPLINGS]
+COUPLINGS defaults to family A's '12,12,7:3,3'. Each key p0,p1,m:c0,c1 must have
+edge-model slack 0 (all sites occupied) and (c0,c1) as its only attainable crossing
+counts for the family at hand. Use 'none' for no coupling.
 """
 import sys
 from collections import Counter
 from fractions import Fraction as Fr
 from itertools import combinations, product
+from functools import partial
 from multiprocessing import Pool
 from time import monotonic
 from ortools.linear_solver import pywraplp
@@ -59,7 +63,7 @@ def caps(U, F, G, mode):
         out.append(c)
     return out
 
-def system(U, F, G, Fp, Gp, need, mode, coupled):
+def system(U, F, G, Fp, Gp, need, mode, coupled, cc=(3, 3)):
     A, b = [], []
     for k, c in enumerate(caps(U, F, G, mode)): A.append({x: 1 for x in W[k]}); b.append(c)
     for i in range(7):
@@ -71,9 +75,9 @@ def system(U, F, G, Fp, Gp, need, mode, coupled):
     if coupled:
         for c in CELLS:
             if U[c[0]][c[1]] == 0: lo[c] = 1
-        for P in (Fp, Gp):
+        for P, k in ((Fp, cc[0]), (Gp, cc[1])):
             s = {c: 1 for c in CELLS if P[c[0]][c[1]]}
-            A.append(s); b.append(3); A.append({c: -1 for c in s}); b.append(-3)
+            A.append(s); b.append(k); A.append({c: -1 for c in s}); b.append(-k)
     return A, b, lo, hi
 
 def certify(A, b, lo, hi):
@@ -110,14 +114,15 @@ def refute(A, b, lo, hi, nodes, cap=20000):
     l2 = dict(lo); l2[c] = f + 1
     return refute(A, b, l2, hi, nodes, cap)
 
-def job(row):
+def job(row, couplings={(12, 12, 7): (3, 3)}):
     U, F, G, Fp, Gp = unpack(row)
     p0, p1, m = row[:3]
     stages = [('spec', False), ('strong', False)]
-    if (p0, p1, m) == (12, 12, 7): stages.append(('strong', True))
+    cc = couplings.get((p0, p1, m))
+    if cc: stages.append(('strong', True))
     for mode, coupled in stages:
         nodes = [0]
-        if refute(*system(U, F, G, Fp, Gp, 75 - p0 - p1, mode, coupled), nodes):
+        if refute(*system(U, F, G, Fp, Gp, 75 - p0 - p1, mode, coupled, cc), nodes):
             return row, mode + ('+coupled' if coupled else ''), nodes[0]
     return row, None, 0
 
@@ -140,6 +145,12 @@ def cpsat(row):
 if __name__ == '__main__':
     start = monotonic()
     rows = [tuple(map(int, l.split())) for l in open(sys.argv[1])]
+    spec = sys.argv[2] if len(sys.argv) > 2 else '12,12,7:3,3'
+    COUPLE = {}
+    if spec not in ('none', 'cpsat'):
+        for item in spec.split(';'):
+            k, v = item.split(':')
+            COUPLE[tuple(map(int, k.split(',')))] = tuple(map(int, v.split(',')))
     with Pool(12) as pool:
         if len(sys.argv) > 2 and sys.argv[2] == 'cpsat':
             c = Counter()
@@ -147,7 +158,7 @@ if __name__ == '__main__':
             print('cpsat (m, spec feasible, strong feasible):', sorted(c.items()))
         else:
             c = Counter(); nodes = Counter(); left = 0
-            for row, how, n in pool.imap_unordered(job, rows, chunksize=100):
+            for row, how, n in pool.imap_unordered(partial(job, couplings=COUPLE), rows, chunksize=100):
                 c[row[2], how] += 1; nodes[how] += n
                 if how is None: left += 1; print('UNREFUTED', *row, flush=True)
             print('certified (m, stage):', sorted(c.items(), key=str))
