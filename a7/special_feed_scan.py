@@ -1,15 +1,18 @@
-"""Which (family, profile, pair) feed heaviest-pair key (12,12,6) in the k=7 tie-break table (CP-SAT scan, 8 min)."""
+"""Which (family, profile, pair) feed heaviest-pair key (a,b,M) in the k=7 tie-break table (CP-SAT scan, 8 min).
+Usage: python3 a7/special_feed_scan.py [a,b=12,12] [M=6]"""
 import sys; sys.path.insert(0,'.')
 from itertools import combinations
 from collections import Counter
 from multiprocessing import Pool
 from ortools.sat.python import cp_model
 import a7.special_k as sk
+SIZES=tuple(map(int,(sys.argv[1] if len(sys.argv)>1 else '12,12').split(',')))
+M=int(sys.argv[2]) if len(sys.argv)>2 else 6
 def job(a):
     good,p=a; bad=[t for t in sk.T if t not in good]; out=[]
     for i,j in combinations(range(7),2):
-        if p[i]!=12 or p[j]!=12: continue
-        md,e=sk.heavy_model(p,bad,i,j,6); md.Add(sum(e.values())>=26)
+        if sorted((p[i],p[j]))!=sorted(SIZES): continue
+        md,e=sk.heavy_model(p,bad,i,j,M); md.Add(sum(e.values())>=26)
         sols=[]
         class CB(cp_model.CpSolverSolutionCallback):
             def __init__(s): super().__init__()

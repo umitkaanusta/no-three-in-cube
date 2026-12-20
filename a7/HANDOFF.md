@@ -5229,3 +5229,40 @@ Ideas for the next iteration:
   its pair catalogue, which is the 252,629 pairs from
   check_special_pairs, LARGEST rule. An independent second
   enumeration of the P* catalogue is still to be done.
+- **Bulk certification (exact, complete run).**
+
+      .venv/bin/python -m a7.special_fastcert build/a7/special7/bulk2/surv.txt build/a7/special7/tb/cross_heavy7.json
+
+  All 2,583,645 pairs, 3026 s on 12 cores. Results:
+  - m=6: spec 1,629,802, strong 84,593, strong+slack-coupled 324,720,
+    **open 21,602**;
+  - m=7: 439,081 / 22,158 / 42,130 / 0;
+  - m=8: 19,193 / 218 / 124 / 0;
+  - m=9: 24 spec.
+
+  The open pairs (bulk2/open.txt) are 21,550 at (12,12,6) and 26 each
+  at (12,13,6) and (13,12,6).
+- special_split_gen now asserts that its input key is (12,12,6). Its
+  signatures assume that key's sizes. On another key the size
+  equations would make every system infeasible and "refute" pairs
+  unsoundly. The (12,13,6) pairs need their own feed scan.
+- The (12,12,6) open pairs are being run in 4 chunks of ≈5.4k
+  (bulk2/o1226.00..03, logs sg00..03).
+- **(12,12,6) chunk 00 (exact):** `special_split_gen bulk2/o1226.00`
+  refuted all 5,388 pairs against all 23 signatures. Wall 1206 s.
+- **Feeds of (12,13,6)** (`python3 a7/special_feed_scan.py 12,13 6`):
+  four feeds in two families, all with pair (0,1):
+  - A+{023,024}: (12,13,10,10,10,10,10) and (13,12,10,10,10,10,10),
+    1 solution each;
+  - A+{023,123}: (12,13,11,12,9,9,9), 2 solutions, and
+    (12,13,10,10,10,10,10), 24 solutions.
+- special_split_gen now takes the key from the environment
+  (`SPLIT_KEY=a,b,m`, default 12,12,6) and keeps a feed list per key.
+  Each feed carries its own family, and only orientations with
+  (|F|,|G|) = (a,b) are kept. The crossing sets match
+  cross_heavy7.json exactly for all three keys:
+  - (12,12,6): 23 signatures;
+  - (12,13,6): 10;
+  - (13,12,6): 10.
+- **(12,13,6) and (13,12,6) (exact):** all 26+26 open pairs are
+  refuted.

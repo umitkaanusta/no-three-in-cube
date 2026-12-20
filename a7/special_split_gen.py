@@ -17,7 +17,7 @@ heaviest, tie-break as in special_k.heavy_model, E >= 26) the system is:
 Every (pair, edge-solution signature) must be refuted. Both orientations of the pair
 are included (swap planes 0 and 1).
 
-Usage: python3 -m a7.special_split_gen PAIRS OUT
+Usage: SPLIT_KEY=a,b,m python3 -m a7.special_split_gen PAIRS OUT   (default key 12,12,6)
 """
 import sys
 from itertools import combinations
@@ -29,12 +29,25 @@ import a7.special_fastcert as _fast
 import a7.special_k as sk
 _fast.install()
 
-FAMILY = ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 1, 6), (0, 2, 3), (1, 2, 3))
-# (profile, pair, m) feeding key (12,12,6) in the tie-break heavy table (feed1226 scan)
-FEEDS = [((12, 12, 10, 10, 9, 11, 11), (0, 1), 6), ((12, 12, 12, 12, 9, 9, 9), (0, 1), 6)]
+import os
+A023_123 = ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 1, 6), (0, 2, 3), (1, 2, 3))
+A023_024 = ((0, 1, 2), (0, 1, 3), (0, 1, 4), (0, 1, 5), (0, 1, 6), (0, 2, 3), (0, 2, 4))
+# (family, profile, pair, m) feeding each key of the tie-break heavy table
+# (python3 a7/special_feed_scan.py a,b m).
+FEEDS_BY_KEY = {
+    (12, 12, 6): [(A023_123, (12, 12, 10, 10, 9, 11, 11), (0, 1), 6),
+                  (A023_123, (12, 12, 12, 12, 9, 9, 9), (0, 1), 6)],
+    (12, 13, 6): [(A023_024, (12, 13, 10, 10, 10, 10, 10), (0, 1), 6),
+                  (A023_024, (13, 12, 10, 10, 10, 10, 10), (0, 1), 6),
+                  (A023_123, (12, 13, 11, 12, 9, 9, 9), (0, 1), 6),
+                  (A023_123, (12, 13, 10, 10, 10, 10, 10), (0, 1), 6)],
+}
+FEEDS_BY_KEY[13, 12, 6] = FEEDS_BY_KEY[12, 13, 6]
+KEY = tuple(map(int, os.environ.get('SPLIT_KEY', '12,12,6').split(',')))
+FEEDS = FEEDS_BY_KEY[KEY]
 
-def edge_solutions(p, ij, m):
-    bad = [t for t in sk.T if t not in FAMILY]
+def edge_solutions(fam, p, ij, m):
+    bad = [t for t in sk.T if t not in fam]
     md, e = sk.heavy_model(p, bad, ij[0], ij[1], m)
     md.Add(sum(e.values()) >= 26)
     out = []
@@ -58,11 +71,13 @@ def signature(p, e, swap):
 
 def sigs():
     out = set()
-    for p, ij, m in FEEDS:
-        assert ij == (0, 1)
-        for e in edge_solutions(p, ij, m):
+    for fam, p, ij, m in FEEDS:
+        assert ij == (0, 1) and m == KEY[2]
+        for e in edge_solutions(fam, p, ij, m):
             for swap in (False, True):
-                out.add(signature(p, e, swap))
+                # keep the orientation whose plane sizes match the key (F has KEY[0] points)
+                if ((p[1], p[0]) if swap else (p[0], p[1])) == KEY[:2]:
+                    out.add(signature(p, e, swap))
     return sorted(out)
 
 SIGS = sigs()
@@ -110,6 +125,7 @@ CAP = 3000
 
 def job(line):
     row = tuple(map(int, line.split())); U, F, G, Fp, Gp = unpack(row)
+    assert row[:3] == KEY, row[:3]   # SIGS are only valid for this key's feeds
     for k, s in enumerate(SIGS):
         n = [0]
         if not refute(*system(U, F, G, Fp, Gp, s), n, cap=CAP): return row, k
