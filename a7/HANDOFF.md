@@ -5784,3 +5784,59 @@ to more than h, the excess counts shared sites of the two outer boards.
 At each such site D=E=1 and H=0 by the axis cap. Enumerate those sites
 among entries D=E=1 before applying the same test. A single example
 gives no estimate of the resulting search cost.
+
+## 20 Dec — Four-plane joins, overlap and real-level pilots
+
+For two overlapping projections D,E let h be the total size of the
+two shared planes. The excess sum(min(D,E))−h counts the sites where
+both outer boards are occupied. Those have D=E=1 by the axis cap.
+Enumerate that many sites among the (1,1) entries, subtract their
+indicator from the minimum to get H, and obtain the outer boards
+as D−H,E−H. For each common row/column order surviving their planar
+triples and the line bound on H, split H into two boards. For fixed
+coordinates one can omit even h and branch directly on the at most
+three site assignments per (D,E). check_join uses integer bitsets
+of grid lines, independently of the CP-SAT code and line generator.
+
+    .venv/bin/python -m a7.join_pilot
+    .venv/bin/python -m a7.check_join
+    .venv/bin/python -m a7.join_cores
+    .venv/bin/python -m a7.test_join_pilot
+
+**Fixed coordinates, saved 816 plane-only patterns, x levels 0123.**
+CP-SAT at the given plane sizes rejects 570 via at least one of 012,
+123 alone. Both lift separately for 246, but none lift together.
+The independent size-free search rejects all 816. This also happens
+on each of 1234,2345,3456. Dependence on spacing is large. At 0156
+the size-free search admits 410 of 816. The saved 74 passes all 35
+sorted four-level choices. Greedy deletion of paired site entries
+leaves cores of 3–20 sites (median 9), 814 distinct as labelled.
+These are inclusion-minimal for that deletion order, not minimum-size.
+No profile is excluded by testing just its saved representative.
+
+**Reordering pilot.** Rebuild the ordinary walk input using
+a7.test_box_shift as in the earlier ten-box section if needed.
+
+    d=build/a7/join
+    mkdir -p $d
+    clang++ -O3 -std=c++17 -mcpu=native a7/box_walk.cpp -o $d/walk
+    for i in {1..20}; do
+        $d/walk $i 500000 <build/a7/boxes/start | tail -1 >$d/w$i
+    done
+    .venv/bin/python -m a7.order_pilot
+
+20 ordinary walks from the same start, seeds 1–20, final best excess
+21–37. Use the two largest x planes as outer boards and the next
+two as shared, ties by increasing x. Preserve h, allow arbitrary
+common y,z permutations and any split of H without individual size
+requirements. Outer overlap counts 0,1,2 occur 9,8,3 times.
+All 20 pass the line bound on H. Only 17 pass an actual split into
+planar boards. Zero pass the split with all slopes at the original
+four x heights. This does not rule out other x placements in those
+17. Control on the saved 74 passes, including scrambled axes with
+overlapping outer planes.
+
+The main gap is generating aligned pairs cheaply. Before attempting
+a catalogue, measure how early partial projection entries prune
+against the cost of generating them. Test on legal four-plane
+prefixes as well as the 816, whose construction ignored oblique lines.

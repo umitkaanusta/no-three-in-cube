@@ -715,3 +715,28 @@ such a pair in an arbitrary 75.
 With three distinct outer levels sharing the same two planes, the
 minimum of the three projections always recovers H, even without h.
 At any site at least one outer board is empty by the axis cap.
+
+### Overlapping projections at real heights (finite tests)
+
+For levels 0123 write D for the projection of 012 and E for 123.
+At a site with counts (D,E), the four occupancies (a,b,c,d) must
+satisfy a+b+c=D, b+c+d=E and a+b+c+d≤2. This gives at most three
+choices per site. A search need only track lines hit once and twice.
+
+A small obstruction found in the saved data is
+
+| (y,z) | (D,E) | Forced x |
+|---|---|---|
+| (2,3) | (1,2) | 3 |
+| (4,5) | (2,2) | 1 and 2 |
+| (5,6) | (1,0) | 0 |
+
+The forced points (3,2,3), (1,4,5), (0,5,6) are collinear.
+This exclusion does not depend on any plane sizes.
+
+All 816 saved coordinate-plane patterns fail the joint 012/123 test
+at their supplied coordinates, even without specifying plane sizes.
+With sizes fixed, 246 of those patterns admit both slabs separately.
+The sample is one arrangement per job, not an exhaustive list of
+arrangements for any profile. See [check_join.py](check_join.py),
+[join_pilot.py](join_pilot.py) and the handoff. The interval is unchanged.
