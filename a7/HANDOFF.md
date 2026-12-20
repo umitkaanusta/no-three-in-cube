@@ -5219,3 +5219,13 @@ Ideas for the next iteration:
   2,003 sample, the first 5 are refuted at ≈2.8 s/pair (contended
   CPU). ≈24k open pairs would take ≈1.6 h on 12 cores, so they run in
   chunks.
+- **P* m=3, second half (exact).** `special_split pstar3.part01`:
+  7,621 refuted, 18 capped on signature 0. Wall 1944 s.
+- **The 40 capped pairs.** `python3 a7/special_split_retry.py
+  build/a7/special7/tb/pstar3.left 0` (node cap 60000) refuted all
+  40, using up to ≈7,000 nodes on signature (1,1,3,9). Wall 1094 s.
+  **All 15,278 P* pairs at m=3 are refuted by exact certificates.**
+  Together with m=4..6 from iteration 2, the P* profile is closed for
+  its pair catalogue, which is the 252,629 pairs from
+  check_special_pairs, LARGEST rule. An independent second
+  enumeration of the P* catalogue is still to be done.
