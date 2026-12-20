@@ -19,6 +19,17 @@ at any angle or spacing. Known exactly for n ≤ 6:
 * Upper bound: [planes.cpp](planes.cpp) excludes 85 by a layer search
   (see [README](README.md)). It has internal cross-checks but no
   independent reproduction yet.
+* Reported elsewhere: E. Wessel, *An upper bound of 82 for the
+  no-three-in-line problem on the 7 × 7 × 7 grid*, Zenodo preprint v1.0.1
+  (20 Dec 2026), doi:10.5281/zenodo.25446419, claims a(7) ≤ 82 by a
+  computer-assisted layer-profile and three-plane enumeration. By its own
+  account the records are not formal certificates for every search tree,
+  one step was covered piecewise rather than recomputed whole, and the proof
+  has not been reimplemented in full or externally reviewed. We have not
+  checked it. If it holds, the interval is 74 ≤ a(7) ≤ 82. Nothing here
+  depends on it, and the bound of 84 above stands independently. Its
+  planar counts of 471,860 / 15,532 / 132 legal layers of size 12 / 13 / 14
+  agree with ours (HANDOFF).
 
 The working conjecture is a(7) = 74. Every search for a 75 by annealing,
 symmetric search or local search has topped out at 74.
@@ -680,4 +691,4 @@ Only the unmarked triples are used in the low-multiplicity scan and
 the new histogram proof. If fewer than seven are marked, extend them
 to seven before applying the scan. The earlier bulk and P* exclusions
 use the global ceiling, so the unconditional conclusion is weaker.
-The interval remains **74 ≤ a(7) ≤ 84**.
+Our own interval remains **74 ≤ a(7) ≤ 84** (82 is reported by Wessel; see §1).
