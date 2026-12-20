@@ -6317,3 +6317,51 @@ sizes pair by pair loses all the coupling. **Dead end** (idea seed 4 in
 this form). Unions of four classes are product windows (e.g. 4×7×7),
 which item 10 and the window note already showed to be slack.
 - 20 Dec, item 13: parity-class pair LP gives 98 (no better than the axis bound). Dead. Next: choose item 14.
+
+## Full slices at sides 9–11: all-spacing compatibility (20 Dec, exhaustive, not in Lean)
+
+The paper bounds full slices (2n points) using midpoints of equally spaced
+triples only. a7/full_heights.cpp drops that restriction. For every set of
+K heights it searches for full boards at those heights with no collinear
+triple across any three of them, at any spacing. Any legal set restricted
+to its full slices is such an assignment. The catalogues are the paper's
+build/boards{9,10,11} (368, 1,135 and 1,120 boards, enumeration certified
+complete in Lean). Each board is re-checked for legality and fullness on load.
+
+    d=build/a7/gen; mkdir -p $d/dump
+    clang++ -std=c++17 -O3 -mcpu=native a7/full_heights.cpp -o $d/fh
+    $d/fh 9 build/boards9 5      # 0 of 126 height sets feasible, 4,213,020 nodes
+    $d/fh 10 build/boards10 6    # 0 of 210, 23,160 nodes
+    $d/fh 10 build/boards10 7    # 0 of 120, 8,786 nodes, 78 s
+    $d/fh 11 build/boards11 7    # 0 of 330, 16,980 nodes
+    $d/fh 11 build/boards11 8    # 0 of 165, 8,032 nodes
+
+Positive controls (DUMP=$d/dump writes each feasible stack as a point file):
+n=9 K=3 68/84, K=4 47/126; n=10 K=3 120/120, K=4 142/210, K=5 at least 4;
+n=11 K=3 165/165. All 542 dumped stacks pass verify.py. At n=9 the 16
+infeasible triples are exactly the 16 arithmetic progressions in 0..8,
+reproducing the paper's lemma.
+
+Consequence (slices that are not full hold at most 2n−1):
+
+| n | max full slices | bound | paper |
+|---|---:|---:|---:|
+| 9 | 4 | 4·18 + 5·17 = 157 | 158 |
+| 10 | 5 | 5·20 + 5·19 = 195 | 198 |
+| 11 | 6 | 6·22 + 5·21 = 237 | 239 |
+
+build/ap.cpp (17 Dec, never written up) gave 6 and 7 at n=10, 11. It checks
+each extra slice only against one equally spaced triple, so it is weaker.
+Status: one C++ program plus controls. Not reproduced independently,
+not in Lean. A Lean version needs a certified compatibility search over the
+existing catalogues, in the style of chainFree.
+
+## Penalty-tabu walk, side seven (20 Dec, heuristic only)
+
+a7/tabu.cpp: fixed K, best non-tabu swap among cells on overfull lines,
+weighted lines with bumps at local minima and halving decay, aspiration,
+restarts, threads. Controls: n=5 K=40 in <0.01 s, n=6 K=64 in 3–7 s on one
+thread (verify.py OK). n=7 K=73 in 0.7 s on 12 threads. K=74 from random:
+none in 120 s on 12 threads (18.7M steps, best excess 1). The older
+breakout.cpp also fails at 74 (4 × 10M steps, best excess 1–2), so its 75
+runs carry little evidence. No 75 attempted with tabu.cpp yet.
