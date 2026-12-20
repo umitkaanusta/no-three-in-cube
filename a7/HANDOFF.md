@@ -5508,3 +5508,15 @@ first-enumerator catalogues (27,8) and (27,7) had 71 and 11,396
 leaves and were not part of the proof. No further run is pending
 from this session. The larger research question is how to constrain
 marked slabs themselves, especially those containing ten or more.
+
+- 20 Dec, loop resumed after the k=7 completion above (commit babbd45,
+  another session: weave histogram certificates close the spread
+  profiles and NF, giving ≥ 8 qualifying triples per axis under the
+  ceiling). My runs from iteration 6 are an extra cross-check only:
+  - P* second-set split: half 00 all 7,639 refuted (2363 s), half 01
+    running.
+  - WRITEUP: added a note on Wessel's reported a(7) ≤ 82 (8af446e).
+
+  Next: agenda item 3 at k=8. Classify the Fano-hitting 8-sets up to
+  S7 and run the edge model per family; if any survive, try the weave
+  histogram certificate before any pair catalogue.
