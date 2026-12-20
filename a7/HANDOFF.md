@@ -5059,3 +5059,36 @@ Ideas for the next iteration:
   good-slab structure, i.e. caps on doubled sites for slabs whose
   triple is good, derived from the ≤9 ceiling plus the slab's own
   axis-legal structure.
+
+#### Agenda item 4, per-slab form: negative
+
+- I took test_box_recurrence's Fano row weights and maximised the slab
+  score under the nine-point ceiling with the overlap restriction
+  removed, so good slabs are allowed. This used check_box_many.cpp with
+  `overlap` switched by an env var (scratch copy only; repo source
+  unchanged). Control with overlap on: excluded at bound 0, as in the
+  repo. Bisection gives an **unrestricted maximum of exactly 44194**:
+  bound 44193 has a counterexample and 44194 is excluded, each run
+  under 1 s.
+- At 75 a Fano system's seven triples need a total of ≥ 17778, i.e.
+  ≈ 2540 per triple. One good slab can supply 44194, so a single good
+  triple per system pays for the whole system, and the inequality
+  says nothing beyond "some triple is good". The same thing happened
+  with the doubled-site caps (Q up to 12–16 against an average demand
+  of 130/35 ≈ 3.7).
+- **Conclusion.** Any bound of the form "each slab ≤ B, summed over
+  triples" is off by a factor of about 17 in this certificate family.
+  A uniform exclusion of the nine-point ceiling must couple slabs (the
+  same plane appears in 15 triples) rather than bound them one at a
+  time. That is what the special-pair pipeline does, but only for two
+  planes.
+
+- 20 Dec, iteration 3 (cont.): item 4 per-slab form is negative (max
+  score 44194 vs. need ≈ 2540/triple). All four agenda items are now
+  stalled or exhausted in their cheap forms. The one concrete lever
+  left is engineering: a C++ certifier at ~1 ms/pair, with float LP
+  for the duals plus exact integer verification of the Farkas vector.
+  At that rate the whole k=7 catalogue (≈ 2.6M bulk + 15k P* + ≳ 15M
+  spread) would take a few hours. Next iteration: build it, validate
+  it against the Python certificates on family A (69,823 survivors,
+  0 unrefuted), and time it.
