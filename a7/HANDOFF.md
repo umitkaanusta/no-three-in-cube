@@ -5170,3 +5170,23 @@ Ideas for the next iteration:
   an artefact). P* split now 3.4 s/pair. k=7 still open: (12,12,6)
   needs a split aggregate, plus P* m=3 (≈72 min), the spread profiles
   (m=5, ≳10M pairs) and (12,11,2).
+- **(12,12,6) probe, sampling only (CP-SAT, not a proof).**
+  - Model: the five remaining planes as separate 0/1 matrices.
+    - Each plane has row/column sums ≤ 2, and each site has
+      Σ_k B_k ≤ 2−U.
+    - All box ceilings hold per window: B_k ≤ 9−u,
+      B_a+B_b ≤ 9−max(F,G), B_a+B_b+B_c ≤ 9.
+    - Total 75−24, exactly E−26 empty sites, crossings c0, c1, and
+      planes sorted by size.
+  - All 8 aggregate-feasible (12,12,6) pairs tried are INFEASIBLE for
+    every one of the 10 (c0,c1,E) triples, at 20–90 s per pair with 8
+    workers. The first run wrongly capped plane sizes at 12; without
+    the cap, 2 pairs were re-run and are still infeasible.
+  - So the gap is the decomposition of V into five boards, which the
+    aggregate (and its LP) cannot see. Every window cut in the per-plane
+    model is already implied for V by the Vmax caps.
+  - An exact version needs per-plane branching. The cost is the
+    question: about 24k pairs × 10 triples.
+  - The probe script is kept at
+    /private/tmp/claude-501/s/613512511665/scratchpad/planes5.py (copied to a7/special_planes5_probe.py) and
+    is the copy to use.
