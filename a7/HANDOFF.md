@@ -5363,3 +5363,14 @@ Still open:
   enumeration of every feed's edge solutions also equals the CP-SAT
   list used by special_split_gen: 3, 55, 1, 1, 2, 24 solutions,
   identical as sets.
+- **(12,12,6) half 01 of the second set (exact):** all 10,775 refuted,
+  2500 s. **The second enumerator's 2,583,645 survivors are all
+  refuted too**, by the same stages. The k=7 bulk is verified
+  end to end with two enumerators.
+- **P* second enumeration** (special_pairs with H types m=3..11 from
+  graphs(7) with windows ≤ 4, 139 types, tb/table_largest7.in):
+
+      bash a7/special_pairs_sharded.sh build/a7/special7/tb/table_largest7.in build/a7/special7/pstar2/H.txt build/a7/special7/pstar2/sh 12
+
+  Running. To compare with check_special_pairs' 252,629 pairs /
+  27,203 survivors per key.
