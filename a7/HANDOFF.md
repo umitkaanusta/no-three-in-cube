@@ -5743,3 +5743,44 @@ arbitrary marking patterns.
   kills 0/69 weave histograms at 4 level triples. Coupled slab
   certificates cannot use real geometry. Stopped and reported. The
   remaining idea needs cross-slab lines at real levels.
+
+## 20 Dec — Attack A, projected slabs and their common ordering
+
+Correction to item 7. Among the 114 collinear point triples in
+box_ten_example, 81 have a constant coordinate and 33 have none
+(direct cross products). A histogram having a legal representative
+says nothing about the legality of a particular representative.
+
+Reproduce from the repository root with the existing build/a7/weave/m27..m33.
+
+    .venv/bin/python -m a7.projected_lift
+    .venv/bin/python -m a7.lift_probe
+    .venv/bin/python -m a7.test_slab_join
+
+Fixed coordinates, CP-SAT pilot. The example is cyclically invariant,
+so one direction suffices. Keeping projection, real heights and plane
+sizes, 23/35 fail. Keeping each board's row and column margins too,
+35/35 fail. For weave representatives at heights 012 and plane sizes
+as balanced as possible, only 68/532 pass in catalogue order. This
+ordering is arbitrary and cannot be used for exclusion.
+
+Allowing independent row and column permutations per slab, all 35
+and all 532 have positive witnesses. lift_probe searches randomly
+with a short time limit per order. Each success is checked directly
+by cross products, projection and size. A miss would be inconclusive.
+Local logs build/a7/lift/{fixed,orders}.log. These tests impose no
+specified per-pair overlap counts.
+
+The useful result is the exact two-projection obstruction in WRITEUP.
+The two slabs 024 and 124 each lift separately (explicit orders in
+test_slab_join), but cannot lift together at shared total 20. A second
+enumeration with the ratio bitsets of relabel.cpp agreed on the nine
+outer order pairs. The saved 74 passes the test with outer levels 2,3
+and shared levels 0,1. The obstruction uses only planar lines.
+
+Next test the frequency of the obstruction across independent relaxed
+patterns. Keep the relative alignment of D and E. When min(D,E) sums
+to more than h, the excess counts shared sites of the two outer boards.
+At each such site D=E=1 and H=0 by the axis cap. Enumerate those sites
+among entries D=E=1 before applying the same test. A single example
+gives no estimate of the resulting search cost.

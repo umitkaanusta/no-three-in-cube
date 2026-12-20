@@ -692,3 +692,26 @@ the new histogram proof. If fewer than seven are marked, extend them
 to seven before applying the scan. The earlier bulk and P* exclusions
 use the global ceiling, so the unconditional conclusion is weaker.
 Our own interval remains **74 ≤ a(7) ≤ 84** (82 is reported by Wessel; see §1).
+
+### Two projected slabs can be impossible together (exact example)
+
+Let D and E be 7×7 multiplicity projections of two triples sharing two
+planes. Write H for the sum of the shared planes and h for its total.
+Then H ≤ min(D,E) cellwise. If the minimum sums to h, equality holds,
+so D−H and E−H recover the two outer boards. Any common ordering of the
+rows and columns must make both outer boards legal and put at most four
+units of H on every straight line, two from each shared plane.
+
+For [box_ten_example.txt](box_ten_example.txt), use x = floor(index/49)
+and take triples 024 and 124 with h = 20. Each projection separately
+admits a legal slab with its original plane sizes after reordering.
+Together they fail. Of 2520² pairs of orders modulo reversals, only
+nine make both outer boards legal. Their maximum line loads in H are
+6,6,5,6,6,6,5,7,6. This excludes the aligned pair even if the four
+x levels may be reassigned arbitrarily. See [slab_join.py](slab_join.py)
+and [test_slab_join.py](test_slab_join.py). No argument yet forces
+such a pair in an arbitrary 75.
+
+With three distinct outer levels sharing the same two planes, the
+minimum of the three projections always recovers H, even without h.
+At any site at least one outer board is empty by the axis cap.
