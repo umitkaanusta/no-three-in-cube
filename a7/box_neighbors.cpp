@@ -88,6 +88,7 @@ void visit(int d,int start,int value,Row sums){
         for(int j=0;j<7;j++)bycol[j][d]=0;
     }
 }
+#ifndef WEAVE_SLABS
 int main(int argc,char**argv){
     if(argc!=3)return 1;
     threshold=atoi(argv[1]);budget=atoll(argv[2]);
@@ -106,3 +107,4 @@ int main(int argc,char**argv){
     for(auto n:nodes)printf("%lld ",n);
     printf("%.4f %s\n",chrono::duration<double>(chrono::steady_clock::now()-start).count(),hit?"found":"excluded");
 }
+#endif

@@ -640,3 +640,44 @@ Both edge tables and all couplings were recomputed without a solver.
 Both enumerations were repeated by the independent enumerator. See
 [special_six.py](special_six.py), [check_special_six.py](check_special_six.py)
 and “Exactly six qualifying triples” in HANDOFF.
+
+### Seven qualifying triples excluded under the nine-point ceiling (exact)
+
+If a 75 has no box of size ten or larger, **each axis has at least
+eight qualifying triples**. A qualifying triple of levels supports
+two distinct nine-point boxes sharing at least four occupied points.
+
+The seven-triple classification gives 38 families. The earlier
+special-pair searches handled the bulk and the exceptional profile
+P* = (14,14,10,10,9,9,9). The other five profiles with at most five
+shared sites per pair leave 57 possible doubled-line count vectors.
+All 57 fail a joint row and column test.
+
+For each nonqualifying slab of three parallel planes, project onto
+the other two coordinates, retaining multiplicity. Classify a row or
+column by its sum and number of twos. Across seven tight combinations
+of slab size and double count, two enumerators agree on the possible
+histograms of all fourteen rows and columns together. This matters
+because the two orientations must come from the same matrix.
+
+The doubled-line counts fix the inventory of sites bearing each
+singleton or pair of heights. Every site occurs once in a row and
+once in a column. Integer weights give a lower bound from the fourteen
+perpendicular planes that exceeds the upper bound from the inventory
+and allowed slab histograms in every remaining case. See
+[weave.py](weave.py), [check_weave.py](check_weave.py) and “k=7
+completion” in HANDOFF for the proof and reproduction commands.
+
+**What survives without the ceiling.** Mark triples supporting either
+a box of size at least ten or the overlapping pair above. On each
+axis of any 75, at least one of the following must hold.
+
+* At least eight triples are marked.
+* Two parallel planes share at least six projected sites.
+* The seven plane sizes are P* up to permutation.
+
+Only the unmarked triples are used in the low-multiplicity scan and
+the new histogram proof. If fewer than seven are marked, extend them
+to seven before applying the scan. The earlier bulk and P* exclusions
+use the global ceiling, so the unconditional conclusion is weaker.
+The interval remains **74 ≤ a(7) ≤ 84**.

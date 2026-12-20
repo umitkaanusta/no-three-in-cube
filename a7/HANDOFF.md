@@ -5382,3 +5382,129 @@ Still open:
   strong 238, slack 2136, open 15,278; m=4..6 all spec. 123 s. The
   15,278 open m=3 pairs are now going through special_split in two
   halves (pstar2/split00, split01).
+
+#### k=7 completion: matching row and column histograms (exact)
+
+**Result.** The four outstanding spread profiles of A+{023,123} and
+the exceptional non-five-fold family are excluded. Together with the
+bulk and P* results of iterations 5–6 this excludes exactly seven
+qualifying triples. Under the nine-point box ceiling there must be
+**at least eight qualifying triples per axis**. No change to 74–84.
+The new proof replaces the proposed m=5 pair catalogue run. Do not
+run that catalogue to finish these profiles.
+
+**Coverage.** weave_cover.cpp independently checks the low-multiplicity
+branch of the earlier special_k scan. The family list is from special_k,
+34,650 labelled seven-triple Fano covers in 38 orbits, with Burnside
+check. Give each level a size from 0 to 14, total 75. Each of the 28
+nonqualifying triples must have total ≤34. Keep the least profile
+under the family stabilizer. The edge DFS subtracts assigned counts
+from the two degrees and all applicable triple caps Q. The sum of
+individual remaining edge maxima bounds what can still be placed.
+With every edge ≤5, 8,306 profiles and 19,276,937 DFS nodes leave six
+profiles (0.67 CPU s). This matches the earlier spread scan. The five
+below and P* exhaust them. The previous heaviest-pair bulk covered
+maximum multiplicity ≥6 outside P*. The prior largest-pair proof covers
+P* at all multiplicities, including 3. The first P* proof was complete
+in iteration 5. The separate P* rerun mentioned at the end of iteration
+6 is not claimed complete here and is not used by this new check.
+
+**Local condition.** A bad slab has three x levels. Its projected
+matrix M on yz has entries 0..2, row and column totals ≤6, every
+3×3 sum ≤9 and no two 3×3 squares of sum nine sharing ≥4 units.
+A shared cell contributes its full multiplicity. For each of the
+following (T,q) = (sum, number of twos) we enumerate such matrices.
+For each matrix store ONE histogram of 14 items, combining its seven
+rows and seven columns. An item is (h,q') = (line sum, number of twos
+in that line), encoded as 10h+q'. Taking the two orientations from
+unrelated matrices would lose the essential constraint.
+
+    T  q   first leaves   seconds    second column calls  leaves    seconds
+    33 2       12          .0025                 252566       83      .0209
+    32 3       21          .0139                3253585      720      .3039
+    31 4       83          .0728               22342607     3582     3.0501
+    30 5      219          .1871              101844543    12797    15.2270
+    29 6       68          .2345              161143724     2640    24.7070
+    28 7      127          .2404              193217077     3780    32.4848
+    27 9        2          .0441                4655095       12      .3883
+
+The first generator orders rows by (sum,twos) decreasing, then takes
+the lex greatest row-major representative with that order over all
+column permutations and row ties. It reuses box_neighbors.cpp with
+the main function guarded. The independent generator instead orders
+columns by sum, orders rows by equal prefixes, and assigns distinct
+bits to the units in each column. Counts are leaves, not isomorphism
+classes. The sets of combined histograms agree exactly.
+
+**Global certificate.** For a given edge vector, each yz site bears
+a subset of at most two x labels. Its inventory consists of e_ij
+copies of {i,j}, p_i−degree(i) copies of {i} and E−26 empty sites.
+All 57 vectors below have E=26. A perpendicular plane (fixed y or
+fixed z) takes seven sites from this inventory, using each x label
+at most twice. For each bad triple with a catalogued key, restrict
+its row type to those seen in that catalogue. Ignore other triples.
+
+Assign integer prices to site types and, separately for each tracked
+triple, to its row types. Give each perpendicular plane the sum of
+its seven site prices plus one row price per tracked triple. If L is
+the minimum over possible planes, all fourteen planes cost at least
+14L. On the other hand each site occurs twice, and for each tracked
+triple the fourteen row prices must come from a single combined
+histogram. An upper bound U is twice the inventory cost plus the sum
+over triples of their maximum histogram cost. Every case gives
+14L > U. This argument couples all tracked slabs at once.
+
+    family/profile          edges  CP branches  DFS nodes  planes checked  min 14L−U
+    A 12 12 12 12 9 9 9       3       218         25623        1040         36596980
+    A 13 13 10 10 9 10 10     4       395         32418        6179         26656190
+    A 13 13 11 11 9 9 9      46      2553         30554       37045          6666624
+    A 13 14 10 11 9 9 9       3        56           582         437         34724979
+    NF 10 12 11 11 11 10 10   1        19          5979         314         44148126
+
+A here means 012,013,014,015,016,023,123. NF means
+015,016,056,123,124,134,234. Both use the full edge cap five, even
+for NF. GLOP proposes the prices and CP-SAT lists edge vectors in
+weave.py (6.08 s total). check_weave.py uses no optimizer. It repeats
+the edges by exact DFS, compares both slab catalogues, enumerates
+planes by site multiplicities rather than ordered site choices and
+checks all prices with Python integers (8.75 s). The generated JSONL
+certificates can be regenerated with the commands below. Standard
+controls returned 2/14/4898, zero one above, and the saved-74 trace.
+
+    d=build/a7/weave
+    mkdir -p $d
+    python3 -u -c 'from a7.test_seeds import controls; controls()' >$d/controls.log 2>&1
+    clang++ -std=c++17 -O3 -mcpu=native a7/weave_slabs.cpp -o $d/slabs
+    clang++ -std=c++17 -O3 -mcpu=native a7/check_weave_slabs.cpp -o $d/check
+    clang++ -std=c++17 -O3 -mcpu=native a7/weave_cover.cpp -o $d/cover
+    for t in 33 32 31 30 29 28 27; do $d/slabs $t $((35-t+(t==27))) >$d/m$t; done 2>$d/counts
+    for t in 33 32 31 30 29 28 27; do $d/check $t $((35-t+(t==27))) >$d/c$t; done 2>$d/check-counts
+    .venv/bin/python -c 'from a7.special_k import families,triples,stab,burnside
+    n,fs=families(7)
+    assert n==34650 and len(fs)==burnside(7)==38
+    for s in fs:
+        g=triples(s)
+        print(len(stab(g)),*[i for t in g for i in t],*[i for p in stab(g) for i in p])' >$d/fams
+    $d/cover <$d/fams >$d/live
+    .venv/bin/python -u -m a7.weave >$d/proof.log
+    python3 -u -m a7.check_weave >$d/verify.log
+
+**Consequence without the global ceiling.** Mark an x triple if it
+contains a box of size ≥10 OR two distinct nine-point boxes sharing
+at least four points. All unmarked triples obey the bad-slab conditions.
+The Fano recurrence proof still forces a mark in every Fano system:
+otherwise its seven slabs alone obey the certified inequalities.
+If at most seven triples are marked, pad to seven arbitrarily. The
+low-multiplicity scan and histogram certificates only constrain the
+28 triples outside that cover. Thus if no two parallel planes share
+more than five projected sites, the only possible profile with at
+most seven marks is P* up to relabeling. This does not apply the
+earlier global-ceiling P* or bulk refutations to unrestricted sets.
+
+**Exploration only.** On P* with maximum multiplicity five or less,
+685 edge vectors survived. A pilot pricing every 50th vector found
+candidate separators on 13/14, with index 650 open. The two extra
+first-enumerator catalogues (27,8) and (27,7) had 71 and 11,396
+leaves and were not part of the proof. No further run is pending
+from this session. The larger research question is how to constrain
+marked slabs themselves, especially those containing ten or more.
