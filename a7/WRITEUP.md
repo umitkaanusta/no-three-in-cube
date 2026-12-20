@@ -776,3 +776,27 @@ Both searches exclude replacing k old points by k new ones for
 would give a forbidden equal-size exchange by removing one new point.
 If it omitted none, removing one old point would give a one-point
 exchange. No conclusion follows for 13 or more omissions.
+
+### A sharp bound for dense corners (exhaustive)
+
+**A legal side-seven set containing at least 61 points in a contiguous
+6×6×6 corner has at most 65 points, and 65 is attained.** Consequently
+any 75 has at least 15 points on each union of three faces meeting at
+a vertex. Those faces are the complement of the opposite corner.
+
+Enumerate side-six sets by largest plane using [budget.cpp](budget.cpp).
+At sizes 61 through 65 the largest plane has size 11 or 12. No 65
+exists in side six. For each surviving stack test the eight choices of
+which side to extend along each axis. An outside cell on an occupied
+secant is forbidden. Test subsets of the remaining cells for collinearity.
+
+| Corner occupancy | Stacks before deduplication | Most individually available cells | Maximum total |
+|---:|---:|---:|---:|
+| 61 | 23,738 | 9 | 65 |
+| 62 | 1,358 | 1 | 63 |
+| 63 | 52 | 0 | 63 |
+| 64 | 1 | 0 | 64 |
+
+The [Python](corner.py) and [C++](check_corner.cpp) extension checks agree.
+They share the side-six enumeration. The first regenerates the
+65-point witness. See HANDOFF for the commands.
