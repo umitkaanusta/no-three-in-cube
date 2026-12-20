@@ -6287,3 +6287,33 @@ structural splits: symmetry (3.1), full planes (3.2), central planes
    equally-spaced-window bounds are slack at 75 (window averages
    ≈ 43 against bounds ≈ 48 or more).
 - 20 Dec, item 12: design note written (ranking: exhaustive search speedup > parity classes > the rest parked). Item 13 (parity-class pair bounds) added and started.
+
+#### Agenda item 13: parity-class pair bounds (negative)
+
+`python3 -m a7.parity_pairs 60` (a7/parity_pairs.py): CP-SAT maxima of
+legal subsets of single classes and two-class unions, canonical under
+coordinate permutations, 60 s each with 8 workers.
+
+| union (odd coordinates) | cells | max |
+|---|---|---|
+| EEE | 64 | 28 = a(4) ✓ |
+| EEO | 48 | 24 |
+| EOO | 36 | 18 |
+| OOO | 27 | 16 = a(3) ✓ |
+| EEE+EEO | 112 | 32 |
+| EEE+EOO | 100 | 36 found, ≤ 40 |
+| EEE+OOO | 91 | 40 |
+| EEO+EOE | 96 | 37 |
+| EEO+EOO (sharing the odd coordinate) | 84 | 24 |
+| EEO+OOE | 84 | 38 |
+| EEO+OOO | 75 | 29 |
+| EOO+OEO | 72 | 29 |
+| EOO+OOO | 63 | 18 |
+
+The LP max of Σx over x_A + x_B ≤ b_AB is **98** with the found values
+(and 98 with proven bounds), the same as the plain axis bound 2·49.
+The pairwise decomposition is exact for legality, but bounding class
+sizes pair by pair loses all the coupling. **Dead end** (idea seed 4 in
+this form). Unions of four classes are product windows (e.g. 4×7×7),
+which item 10 and the window note already showed to be slack.
+- 20 Dec, item 13: parity-class pair LP gives 98 (no better than the axis bound). Dead. Next: choose item 14.
