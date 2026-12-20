@@ -4899,6 +4899,14 @@ Agenda:
    Step 3: box_ten_example must fail; run the standard controls.
    Real-level geometry breaks relabelling symmetry. Then stop and
    report.
+7. (added 20 Dec) Coupled certificates for the ten-point case. Mark a
+   level triple if its slab contains a box ≥ 10 or the qualifying
+   overlap; unmarked slabs keep the bad-slab catalogues.
+   Step 1: a weave-style coupled formulation in HANDOFF (design only).
+   Step 2: pilot on box_ten_example's marking pattern and 2–3 small
+   patterns (sampling only).
+   Step 3: exact verification if a pilot separates. Then stop and
+   report.
 
 ### Progress log
 - 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
@@ -5673,3 +5681,65 @@ rigid profile at a time. Neither is a short step.
   triple), so per-slab ceiling-10 certificates cannot work. Stopped and
   reported. The open direction is coupled certificates over marked
   slabs.
+
+#### Agenda item 7: coupled certificates for the ten-point case (design + pilot, negative)
+
+**Formulation (step 1).** This extends weave.py from rigid profiles to
+arbitrary marking patterns.
+- Fix an axis, its plane sizes p and doubled-line counts e. That fixes
+  the site inventory: e_ij sites bearing {i,j}, p_i − deg(i) sites
+  bearing {i}, and E−26 empty sites.
+- Each of the 14 perpendicular planes takes 7 sites from the
+  inventory. For every tracked triple t it then has one row type
+  (h,q) of t's projected slab matrix.
+- Tracked triple t gets a catalogue C_t of combined 14-line histograms
+  (7 rows and 7 columns of one matrix):
+  - unmarked t: the bad-slab catalogue (box ≤ 9, no qualifying
+    overlap);
+  - marked t: the relaxed catalogue (box ≤ 10, overlap allowed), plus
+    no three collinear inside the slab at t's actual levels.
+- Prices on site types and row types, as in weave, give
+  14·min(plane) ≤ 2·inventory + Σ_t max over C_t.
+- Separating every (p, e) of every marking pattern would prove that a
+  75 with that marking does not exist. Covering all patterns (with
+  forced marks in every Fano system) would exclude 75 in the
+  relaxation strengthened by slab-internal collinearity.
+
+**Pilot findings (step 2, sampling only).**
+1. **Marking saturates.** `python3 -m a7.marks a7/box_ten_example.txt`
+   (a7/marks.py): **all 35 triples on every axis are marked**, 14 by a
+   ten-point box and 21 by the qualifying overlap. In the
+   configurations this relaxation produces, unmarked catalogues
+   contribute nothing, so a coupled certificate must work with every
+   slab relaxed.
+2. **Slab-internal collinearity does not shrink the histogram
+   catalogues at all.** `python3 -m a7.coupled_pilot T q 012 024 036
+   013` (a7/coupled_pilot.py) uses CP-SAT feasibility per histogram,
+   with axis caps, box ≤ 9 and no three collinear at any slope inside
+   the slab at real levels. The overlap condition was not imposed, so
+   the kills are conservative. Over all seven weave keys,
+   (33,2), (32,3), (31,4), (30,5), (29,6), (28,7) and (27,9):
+   **0 of 69 histograms are killed at any of the four level triples**.
+   Every histogram is realised by a fully legal slab. The relaxed
+   (marked) catalogues are supersets, so legality would remove even
+   less there.
+
+**Conclusion.**
+- The weave-style coupling cannot gain from real geometry confined to
+  slabs. The row/column histograms, which are the only slab data the
+  coupling sees, are insensitive to slab-internal lines.
+- box_ten_example's 114 collinear triples must therefore lie mainly
+  on lines through more than one slab of every axis, i.e. lines not
+  contained in any three parallel planes. Per-slab catalogues cannot
+  see those.
+- A certificate for the ten-point case has to encode cross-slab
+  oblique lines. That means plane-pair or plane-triple data at real
+  levels (as in Wessel's crosses), not histograms.
+- Step 3 was not reached: no separator exists to verify, because the
+  catalogues are unchanged.
+
+- 20 Dec, agenda item 7: design written. Pilot: marking saturates in
+  box_ten_example (35/35 per axis), and slab-internal collinearity
+  kills 0/69 weave histograms at 4 level triples. Coupled slab
+  certificates cannot use real geometry. Stopped and reported. The
+  remaining idea needs cross-slab lines at real levels.
