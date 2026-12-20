@@ -6181,3 +6181,16 @@ Updated in WRITEUP. Growth is ~5.5× per k (k=10: 3 s; 11: ~17 s; 12+1:
 ~80 s; 13+1: 412 s). k=14+1 is estimated at ~40 min and is running.
 k=15 would be ~4 h, beyond the 60-min rule without sharding.
 - 20 Dec, item 11: k=13 gain 1 is exact in both implementations, so the overlap bound is now 60 (WRITEUP). k=14 is running.
+
+#### Agenda item 11: exchange distance, k=14 (exact), item closed
+
+    $d/distance 14 1 <$d/lines                      # 11,168,471,403 nodes, hit 0, 2042 s
+    .venv/bin/python -m a7.check_exchange 14 1      # 3,244,567 leaves, 1,544,480 deletions, 0 solutions, 2275 s
+
+**A 75 shares at most 59 points with any image of the saved 74.**
+Updated in WRITEUP. The growth factor is 5.1× (distance) and 6.9×
+(exchange) per k, so k=15 is about 3–4.5 h per implementation. That
+exceeds the 60-min rule and would need sharding (e.g. on the first
+branching deletion), so the item is closed here. Value: it only
+constrains 75s near the 74, which is a local fact.
+- 20 Dec, item 11 closed: k=14 is exact in both implementations, so the overlap bound is 59 (WRITEUP). k=15 would take ~4 h per implementation.

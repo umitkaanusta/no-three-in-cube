@@ -760,7 +760,7 @@ See HANDOFF for the separate uniform search and replication commands.
 
 ### Exchange distance from the saved 74 (two exhaustive searches)
 
-**A 75 shares at most 60 points with any cube image of the saved 74.**
+**A 75 shares at most 59 points with any cube image of the saved 74.**
 Also, no other 74 is within eleven replacements of that image.
 
 For an outside point p, each secant of the witness through p requires
@@ -772,13 +772,13 @@ checks all remaining deletions and legal additions. Independently,
 as it selects them.
 
 Both searches exclude replacing k old points by k new ones for
-1 ≤ k ≤ 11, and replacing 12 by 13 or 13 by 14 (the last added 20 Dec:
-2,173,739,765 nodes in distance.cpp, 142,921 residual deletions in
-check_exchange.py, both zero). A 75 omitting 1–11 old points
+1 ≤ k ≤ 11, and replacing 12 by 13, 13 by 14 or 14 by 15 (added 20 Dec;
+at 14 by 15: 11,168,471,403 nodes in distance.cpp, 1,544,480 residual
+deletions in check_exchange.py, both zero). A 75 omitting 1–11 old points
 would give a forbidden equal-size exchange by removing one new point.
 If it omitted none, removing one old point would give a one-point
-exchange. Omitting 12 or 13 is excluded directly. No conclusion follows
-for 14 or more omissions.
+exchange. Omitting 12, 13 or 14 is excluded directly. No conclusion follows
+for 15 or more omissions.
 
 ### A sharp bound for dense corners (exhaustive)
 
