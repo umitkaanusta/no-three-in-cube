@@ -4887,6 +4887,18 @@ Agenda:
    at real level positions (all-slope collinearity), up to cube
    symmetry. Step 2: estimate the cost of extending them to 75 with
    layer-profile and plane-triple pruning. Then stop and report.
+6. (added 20 Dec) Ceiling-10 slab approach to the ten-point case.
+   Step 1: slab catalogues at real levels. For each actual x-level
+   triple (35, up to the reflection i→6−i), enumerate or bound 3×7×7
+   slabs with no three collinear at any slope inside the slab, every
+   Cartesian 3×3×3 box ≤ 10, and axis caps. Record the row and column
+   types the existing certificates use.
+   Step 2: slab-score certificates with ceiling 10 plus slab legality,
+   with exact integer verification and two enumerators. Find what is
+   forced (an 11-point box, overlapping ten-boxes, or a contradiction).
+   Step 3: box_ten_example must fail; run the standard controls.
+   Real-level geometry breaks relabelling symmetry. Then stop and
+   report.
 
 ### Progress log
 - 20 Dec: agenda set. Five-triple case closed (commit 4e061b1). Six-triple
@@ -5619,3 +5631,45 @@ untested:
   10-point seed forbids ~68 sites and leaves the axis bound at ~98.
   Direct extension is infeasible. Stopped and reported as instructed.
   Next is the user's choice among (a)–(c) above.
+
+#### Agenda item 6: ceiling-10 slabs with real collinearity (probe, negative)
+
+`.venv/bin/python -m a7.slab10_probe` (CP-SAT, 120 s per run, 8
+workers; SAMPLING ONLY, incumbents not proven optima). It maximises the
+Fano slab score (test_box_recurrence weights) of one 3×7×7 slab at real
+x-levels:
+- axis caps on all three directions;
+- every 3×3×3 box ≤ CEIL;
+- optionally, every lattice line in the slab holds ≤ 2 points (all
+  slopes).
+
+| levels | ceil | constraints | incumbent | bound |
+|---|---|---|---|---|
+| 0,1,2 | 9 | axis only | 44194 | 104981 |
+| 0,1,2 | 9 | legal | 20762 | 105000 |
+| 0,1,2 | 10 | axis only | 68220 | 105000 |
+| 0,1,2 | 10 | legal | 42217 | 105000 |
+| 0,2,4 | 9 | axis only | 44194 | 104962 |
+
+The axis-only ceiling-9 incumbent equals the exact maximum 44194 from
+agenda item 4, which serves as a control. The log stopped after these
+lines because the tee pipe died when the job was backgrounded.
+
+**Conclusion.**
+- Slab legality roughly halves the attainable score.
+- A legal ceiling-10 slab still scores ≥ 42217, against the ≈ 2540 per
+  triple a 75 must average in a Fano system (17778 / 7).
+- Per-slab caps stay off by a factor of ≈ 16 even with real geometry.
+  Step 1's catalogues would not change this, so they were not built.
+
+The ceiling-10 idea can only work through coupling. It would need
+either constraints on marked slabs, meaning those containing a 10-box,
+that are strong enough to make every Fano system pay, or a joint
+certificate over many slabs that share planes. weave did this for one
+rigid profile at a time. Neither is a short step.
+
+- 20 Dec, agenda item 6: probe only. Legality halves slab scores, but a
+  legal ceiling-10 slab still scores ≥ 42217 (the need is ≈ 2540 per
+  triple), so per-slab ceiling-10 certificates cannot work. Stopped and
+  reported. The open direction is coupled certificates over marked
+  slabs.
