@@ -757,3 +757,22 @@ nodes from the face to the centre. The same executable configuration
 at side five recovers all 4,898 optima and rejects 41. This leaves
 maximum plane size 13 or all 21 planes of size 12 at target 84.
 See HANDOFF for the separate uniform search and replication commands.
+
+### Exchange distance from the saved 74 (two exhaustive searches)
+
+**A 75 shares at most 61 points with any cube image of the saved 74.**
+Also, no other 74 is within eleven replacements of that image.
+
+For an outside point p, each secant of the witness through p requires
+at least one endpoint to be deleted. The endpoint pairs for a fixed
+p are disjoint. [exchange.cpp](exchange.cpp) enumerates deletion
+prefixes satisfying these necessary conditions. [check_exchange.py](check_exchange.py)
+checks all remaining deletions and legal additions. Independently,
+[distance.cpp](distance.cpp) enforces the conflicts between additions
+as it selects them.
+
+Both searches exclude replacing k old points by k new ones for
+1 ≤ k ≤ 11, and replacing 12 by 13. A 75 omitting 1–11 old points
+would give a forbidden equal-size exchange by removing one new point.
+If it omitted none, removing one old point would give a one-point
+exchange. No conclusion follows for 13 or more omissions.
