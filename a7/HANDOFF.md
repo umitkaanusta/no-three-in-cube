@@ -5918,3 +5918,80 @@ compares the actual root count per shard and checks terminal logs.
 The uniform search at n=5, K=8 matches both uniform side-five 40s
 from rectangles, unsharded and in three shards. No independence
 claim for the full side-seven trees.
+
+## Exact exchange radius around results/n7.txt (20 Dec)
+
+Let W be the saved 74. For every k=1..11 there is no 74 obtained by
+deleting k points and adding k outside points. There is also no 75
+obtained by deleting 12 and adding 13. Thus a 75 intersects any image
+of W in at most 61 points. At k=1..11 discard one addition to reduce
+75 to 74. At k=0 discard one original instead. This does not rule out
+a 75 further away.
+
+    d=build/a7/upper84
+    clang++ -std=c++17 -O3 -mcpu=native a7/exchange.cpp -o $d/exchanges
+    clang++ -std=c++17 -O3 -mcpu=native a7/distance.cpp -o $d/distance
+    .venv/bin/python -m a7.test_exchange
+    for k in {1..11}; do
+        .venv/bin/python -m a7.check_exchange $k 0
+        $d/distance $k 0 <$d/lines
+    done
+    .venv/bin/python -m a7.check_exchange 12 1
+    $d/distance 12 1 <$d/lines
+
+First enumeration. Each outside point has a matching of pairs in W
+collinear with it. Any deletion set enabling that point must meet each
+pair. exchange.cpp relaxes all interactions between outside points.
+Count all currently unblocked points toward the target and discard
+points needing more deletions than remain. Order the others by number
+of unbroken pairs. Branch on the first of the still needed points,
+deleting one endpoint per unbroken pair and continuing on the suffix.
+For any target deletion set, one such choice stays inside the set.
+Before enumerating endpoints, optimistically break every pair touching
+either endpoint of a pending pair. Any candidate still too costly even
+then can be left out of the suffix. When enough points are enabled,
+emit this deletion prefix. check_exchange.py extends each output to
+every k-deletion superset and tests all actual legal additions, using
+the independently generated grid lines. At k=11 there are 17,953
+prefix outputs and 17,188 distinct deletions. At k=12 with gain one,
+20,452 outputs and 12,329 distinct deletions. Both give zero solutions.
+
+Independent enumeration. distance.cpp gets line lists from model.py,
+uses a fixed decreasing order of initial pair counts, and chooses the
+actual additions. Each pair of additions forces deletions and forbids
+other additions on its line. Branch on deleting the first end of each
+still unbroken old pair, or keeping it and deleting the second.
+The final deletions can be padded to k. At k=11 there are 89,556,705
+nodes, at k=12 with gain one 425,780,485. Both give zero hits.
+Side-three controls on sizes 16, 15, 13 matched explicit exchanges
+in both implementations. Plain CP-SAT at radius ten, gain zero, was
+UNKNOWN at 120 s (distance_sat.py), not used.
+
+## Constructive breakout walk (20 Dec, heuristic only)
+
+    mkdir -p build/a7/breakout
+    clang++ -std=c++17 -O3 -mcpu=native a7/breakout.cpp -o build/a7/breakout/w
+    .venv/bin/python -m a7.test_breakout
+
+Hold cardinality fixed. Select an overfull line, consider all swaps
+dropping a point on it, use weighted line excess and random tie
+breaking, and occasionally increase penalties on violated lines at
+local minima. Recently dropped cells may be forbidden temporarily.
+Seed 97, one million steps, tenure parameters 0/6/24 from the same
+random initial set at each side. All three walks at each of n=5,6
+hit 40,64 respectively. At target 75 best total excesses were 5/4/6.
+test_breakout.py checks the best sets by direct determinants.
+
+#### P* second enumeration: split cross-check complete (exact)
+
+- `special_split` on the second set's 15,278 open m=3 pairs (from
+  special_pairs, halves of 7,639). Half 00: all refuted, wall 2363 s.
+  Half 01: 7,584 refuted, 55 capped on signature 0, wall 8770 s.
+- `python3 a7/special_split_retry.py build/a7/special7/pstar2/left01 0`
+  (node cap 60000): **left 0 of 55**, max 8,239 nodes, wall ≈ 20 min.
+- So both independent P* enumerations are fully refuted by exact
+  certificates. This is a cross-check only, because babbd45 already
+  closes seven triples.
+- 20 Dec: P* second-set split cross-check done (15,278/15,278 refuted
+  after retrying 55 pairs). No open items. The agenda awaits the
+  user's choice of direction (cross-slab oblique-line certificates).
