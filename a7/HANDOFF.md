@@ -5190,3 +5190,32 @@ Ideas for the next iteration:
   - The probe script is kept at
     /private/tmp/claude-501/s/613512511665/scratchpad/planes5.py (copied to a7/special_planes5_probe.py) and
     is the copy to use.
+
+#### k=7 iteration 5: P* m=3 first half, and a split for (12,12,6)
+
+- **P* m=3, first half (exact).** `special_split pstar3.part00`
+  (7,639 pairs, fast certifier, SLABCERT off, cap 3000 nodes):
+  7,617 refuted, 22 hit the node cap on signature 0 = (1,1,3,9).
+  Wall 2251 s. 0 GLOP failures. Remaining pairs are in
+  build/a7/special7/tb/pstar3.left00.
+- **Who feeds (12,12,6).** Scanned every live family and profile
+  (P* excluded) and every pair with sizes (12,12) at m=6, E ≥ 26,
+  under the tie-break model (`python3 a7/special_feed_scan.py`, 8 min,
+  4 workers). There are exactly two feeds, both in the family
+  A+{023,123} with pair (0,1):
+  - (12,12,10,10,9,11,11): 3 edge solutions;
+  - (12,12,12,12,9,9,9): 55 edge solutions.
+- **a7/special_split_gen.py.** This is the split aggregate generalised
+  to any slack.
+  - Groups: X = B2+B3, W = B4+B5+B6.
+  - Indicators: o, d, w2, x2 on empty cells; X+W ≤ 2−U on every cell.
+  - Every crossing count is split by group.
+  - Window cuts come only from box ceilings over the 2+3 grouping.
+  - Both orientations of the pair are included.
+
+  The two feeds give 23 signatures. Their (c0,c1,E) set equals
+  cross_heavy7.json's list for (12,12,6) exactly, which cross-checks
+  the scan against special_k. On the open (12,12,6) pairs from the
+  2,003 sample, the first 5 are refuted at ≈2.8 s/pair (contended
+  CPU). ≈24k open pairs would take ≈1.6 h on 12 cores, so they run in
+  chunks.
