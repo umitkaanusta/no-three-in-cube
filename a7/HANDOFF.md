@@ -4929,6 +4929,12 @@ Agenda:
 11. Exchange distance: push exchange.cpp and distance.cpp past k=11
    while each step stays under 60 min.
 12. A design note ranking the remaining 75 ideas.
+13. (self-chosen, 20 Dec) Parity-class pair bounds. Rationale: legality
+   is exactly pairwise over the 8 parity classes (WRITEUP §2), so exact
+   maxima b_ij on two-class unions give a valid LP bound on |S|, with
+   plane sizes optionally added. It is untested (idea seed 4), cheap
+   (CP-SAT on ≤ 196-cell unions), and settles a listed open question
+   either way.
 After that: self-chosen items, each with a rationale paragraph first
 (open-ended run: never stop; a 2 h stall rule applies; no 84 work).
 
@@ -6229,3 +6235,55 @@ What would be new: cuts in a richer variable space (the per-site
 occupancy choice (a,b,c,d), i.e. the full 4-plane problem) defeat the
 purpose of projection. Do not retry without a different abstraction.
 - 20 Dec, item 9: lazy cuts don't converge (no realisable proposal in 4×50 min, cores grow from 4–7 to 8–13 sites). Dead end. Next: item 12, the design note.
+
+#### Agenda item 12: ranking the remaining 75 ideas (design note, 20 Dec)
+
+**What today established.** Every relaxation that keeps only axis
+lines, boxes, single planes or single slabs admits 75-point
+configurations:
+- box_ten_example;
+- 816 profiles with all 21 planes legal;
+- 0 of 69 slab histograms killed by slab legality.
+
+Real geometry bites only across several planes at real levels
+(paired-slab failures), but in a way that is neither local nor
+precomputable:
+- bottom-up frontiers reach 1e15–1e20;
+- lazy local cuts don't converge and their cores grow.
+
+The successful exclusions are all exhaustive searches with strong
+structural splits: symmetry (3.1), full planes (3.2), central planes
+(3.3), ceiling-11 sub-cases (3.4), local exchange (k ≤ 14).
+
+**Ranking** (evidence, then cost):
+1. **Exhaustive search, made 1e3× cheaper.**
+   - This is the only route with a demonstrated path to a(7)=74. The
+     best estimate is 4e2 CPU-years at M=14 and 7e4 at M=13 (perpplane
+     PRUNE), with adaptive deficit branching giving another ~3×.
+   - Time is lost with 3–4 slices fixed, on slices that leave no legal
+     next slice.
+   - A lookahead that refutes "some next slice exists" without
+     enumerating would target exactly that. Paired-slab realisability
+     is that kind of test, but it is too slow per call (check_join.search
+     ≈ ms–s) and late-failing.
+   - Most promising sub-idea: memoise capacity refutations across
+     siblings (the 79–81% reuse already seen), plus GPU or cluster
+     compute. That is a user decision about compute.
+2. **Parity-class decomposition (idea seed 4, untested).**
+   - Legality is exactly pairwise over the 8 parity classes: S is
+     legal iff every union of two classes is legal.
+   - The cheap test is the LP max Σx_i subject to x_i + x_j ≤ b_ij,
+     with b_ij the exact maxima on two-class unions. Unions differing in
+     one coordinate are affine product grids (4×4×7, 4×3×7, 3×3×7).
+   - Prior: weak, since the axis bounds alone give 98 and the exact
+     b_ij may sit close to them. But it costs < 1 h to settle, so it
+     goes next as item 13.
+3. **Ten-point case via cross-slab geometry.** Four approaches failed
+   today (seed extension, per-slab ceiling 10, slab coupling, paired-slab
+   catalogues and cuts). No new abstraction is in sight. Parked.
+4. **Larger exchange radius (k ≥ 15).** About 4 h per implementation
+   per step, and only local value. Parked.
+5. **Corner and window counting.** Dead (item 10). Wessel-style
+   equally-spaced-window bounds are slack at 75 (window averages
+   ≈ 43 against bounds ≈ 48 or more).
+- 20 Dec, item 12: design note written (ranking: exhaustive search speedup > parity classes > the rest parked). Item 13 (parity-class pair bounds) added and started.
