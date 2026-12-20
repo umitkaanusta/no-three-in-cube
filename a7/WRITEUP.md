@@ -740,3 +740,10 @@ With sizes fixed, 246 of those patterns admit both slabs separately.
 The sample is one arrangement per job, not an exhaustive list of
 arrangements for any profile. See [check_join.py](check_join.py),
 [join_pilot.py](join_pilot.py) and the handoff. The interval is unchanged.
+
+**Prefix cost.** For paired projections at 012/123, a six-point row
+has 28,360 distinct projected encodings. Any two such rows at distinct
+y heights can coexist, already giving 804,289,600 ordered prefixes.
+The median saved pattern first fails at site 26 of 49 in row order.
+See [join_prefix.py](join_prefix.py). Direct enumeration of prefixes
+would need additional pruning.

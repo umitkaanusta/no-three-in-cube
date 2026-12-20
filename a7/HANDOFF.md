@@ -5840,3 +5840,25 @@ The main gap is generating aligned pairs cheaply. Before attempting
 a catalogue, measure how early partial projection entries prune
 against the cost of generating them. Test on legal four-plane
 prefixes as well as the 816, whose construction ignored oblique lines.
+
+## Partial projection costs (20 Dec)
+
+    .venv/bin/python -m a7.join_prefix
+    .venv/bin/python -c 'from a7.join_prefix import volume; volume()'
+
+On the 816 saved patterns, reveal paired entries D,E at levels 012/123
+and solve on revealed sites only (unseen sites may be empty). First
+infeasible prefix medians are 26 in row order, 28 by increasing squared
+distance from centre, 36 by decreasing distance. Row order kills 0,
+0, 212, 555, 772, 814, 816 by the ends of rows 1 through 7 respectively.
+The saved 74 passes all orders.
+
+Even restricted to six points in a 4×7 row there are 28,360 distinct
+pairs of projection rows (independently matched by direct determinant
+checks over all six-subsets). Any two rows are compatible, giving
+804,289,600 prefixes. Sample one million independent stacks of four
+uniformly chosen row codes, using one fixed witness per code. Seed 97
+keeps 118,380 through row three and 1,564 through four. This estimates
+2.70e12 and 1.01e15 distinct prefixes just with these representatives.
+No global extension implied. Pivot away from listing such prefixes
+without extra constraints.
