@@ -800,3 +800,25 @@ secant is forbidden. Test subsets of the remaining cells for collinearity.
 The [Python](corner.py) and [C++](check_corner.cpp) extension checks agree.
 They share the side-six enumeration. The first regenerates the
 65-point witness. See HANDOFF for the commands.
+
+### Uniform 84 excluded (exhaustive)
+
+If the largest plane of an 84 has size 12, all 21 planes have size
+12. [uniform.cpp](uniform.cpp) takes a central plane F with the least
+square-symmetry representative among the three central planes.
+Normalize F at y=3, then choose the board B at x=3 agreeing on the
+common row. Its square-symmetry representative is at least F.
+Reflecting y fixes F and chooses the smaller of two images of B.
+
+For each other x plane, intersect bitsets of all legal 12-boards with
+the row prescribed by F avoiding cells already blocked by secants.
+For the first branch test whether a candidate has a compatible board
+in each other open plane. Recurse on survivors, updating secants.
+All [200 shards](counts/uniform84.csv) failed, with no branch even
+reaching five completed x planes. An independent [root count](uniform_roots.cpp)
+agrees on all 508,462,161 starts. The search itself has not been
+independently replicated at side seven.
+
+At maximum 13, the budget search also excluded the case where every
+13 lies on a face. Thus a hypothetical 84 needs a 13 in the interior
+and has no plane larger than 13.
