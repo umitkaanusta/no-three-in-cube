@@ -14,7 +14,10 @@
 //      RESTART [0] iterations without walk improvement before a fresh start,
 //      LOGMIN [K] report every distinct set of at least this size,
 //      DATA prefix / DATARATE [0.05]: log forced-cell features and outcomes,
-//      MODEL file / BETA [1]: choose forced cells by softmax(BETA * linear score).
+//      MODEL file / BETA [1]: choose forced cells by softmax(BETA * linear score),
+//      NOVEL [0] prob of restarting on reaching an already-known class of size >= NOVELMIN [K-1];
+//      KNOWN file: '#'-index lines to preload as known classes,
+//      SYMG [0] case 1..6 (7: per-walk class from seed) / PSYM [0.5]: also force g(q).
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -67,6 +70,35 @@ vector<int> readSet(const char* path) {
     fclose(f); return v;
 }
 
+int gimg[6][343];
+void buildG() {
+    int ords[6][3] = {{0, 1, 2}, {0, 1, 2}, {0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}};
+    int sgs[6][3] = {{-1, -1, -1}, {-1, -1, 1}, {-1, 1, 1}, {-1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+    for (int g = 0; g < 6; g++) for (int p = 0; p < C; p++) {
+        int c[3] = {p / (n * n), p / n % n, p % n}, r[3];
+        for (int i = 0; i < 3; i++) r[i] = sgs[g][i] == 1 ? c[ords[g][i]] : n - 1 - c[ords[g][i]];
+        gimg[g][p] = r[0] * n * n + r[1] * n + r[2];
+    }
+}
+int sym48[48][343];
+void buildSym48() {
+    int perms[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}}, k = 0;
+    for (auto& pr : perms) for (int sg = 0; sg < 8; sg++, k++) for (int p = 0; p < C; p++) {
+        int c[3] = {p / (n * n), p / n % n, p % n}, r[3];
+        for (int i = 0; i < 3; i++) r[i] = (sg >> i & 1) ? n - 1 - c[pr[i]] : c[pr[i]];
+        sym48[k][p] = r[0] * n * n + r[1] * n + r[2];
+    }
+}
+vector<int> canonical(const vector<int>& S) {
+    vector<int> best, t;
+    for (int g = 0; g < 48; g++) {
+        t.clear(); for (int p : S) t.push_back(sym48[g][p]);
+        sort(t.begin(), t.end());
+        if (best.empty() || t < best) best = t;
+    }
+    return best;
+}
+mutex knownM; set<vector<int>> known; atomic<long long> novelHits{0}, revisits{0};
 atomic<bool> stopAll{false};
 atomic<long long> totalIter{0};
 mutex outM; FILE* outF = nullptr; set<vector<int>> found;
@@ -191,8 +223,12 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
     vector<float> wts; double beta = envd("BETA", 1.0);
     if (getenv("MODEL")) { FILE* mf = fopen(getenv("MODEL"), "r"); float v; while (fscanf(mf, "%f", &v) == 1) wts.push_back(v); fclose(mf); }
     float feat[St::F], logged[St::F]; bool logNow = false;
+    // SYMG=1..6 (case representative; 7 = random involution class 1-5 per walk), PSYM prob.
+    int symCase = envd("SYMG", 0); double psym = envd("PSYM", 0.5);
+    int walkG = symCase == 7 ? 1 + (int)(seed % 1000) % 5 : symCase - 1;  // 7: cases 2..6 by thread
     long long restart = envd("RESTART", 0), lastImp = 0;
     int logmin = envd("LOGMIN", K);
+    double novel = envd("NOVEL", 0); int novelMin = envd("NOVELMIN", K - 1);
     if (init && !init->empty()) s.load(*init);
     s.localSearch();
     vector<int> cur = s.S, best = s.S;
@@ -228,6 +264,10 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
             } else q = c[s.rng() % c.size()];
             if (data && k == 1 && (s.rng() % 1000000) < dataRate * 1e6) { s.features(q, (int)best.size() - (int)s.S.size(), logged); logNow = true; }
             s.force(q, tenure); s.keep[q] = 1; forced.push_back(q);
+            if (symCase && (s.rng() % 1000000) < psym * 1e6) {
+                int gq = gimg[walkG][q];
+                if (gq != q && s.ok(gq)) { s.force(gq, tenure); s.keep[gq] = 1; forced.push_back(gq); }
+            }
         }
         s.localSearch();
         s.plateau(plat);
@@ -241,6 +281,17 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
         }
         if (ns > walkBest) { walkBest = ns; lastImp = s.it; }
         if (ns >= logmin) report(s.S, s.it);
+        if (novel && ns >= novelMin) {
+            vector<int> cf = canonical(s.S); bool fresh;
+            { lock_guard<mutex> g(knownM); fresh = known.insert(cf).second; }
+            if (fresh) novelHits++;
+            else {
+                revisits++;
+                if ((s.rng() % 1000000) < novel * 1e6) {  // known basin: restart elsewhere
+                    s.load(init ? *init : vector<int>{}); s.localSearch(); cur = s.S; lastImp = s.it; walkBest = 0; continue;
+                }
+            }
+        }
         if (ns > (int)best.size()) best = s.S;
         if (ns >= K && !all) { stopAll = true; break; }
         if (logNow) {
@@ -263,7 +314,23 @@ int main(int argc, char** argv) {
     n = atoi(argv[1]); K = atoi(argv[2]); limit = atof(argv[3]);
     int seed = atoi(argv[4]), T = atoi(argv[5]);
     if (argc > 6) outF = fopen(argv[6], "a");
-    C = n * n * n; buildLines(); forbid.assign(C, 0);
+    C = n * n * n; buildLines(); forbid.assign(C, 0); if (C <= 343) buildG(), buildSym48();
+    if (getenv("KNOWN")) {  // '#' index lines or archive7 lines (size ov src xyz...)
+        FILE* kf = fopen(getenv("KNOWN"), "r"); char buf[8192];
+        while (kf && fgets(buf, sizeof buf, kf)) {
+            vector<int> v; char* t = strtok(buf, " \n");
+            int field = 0; bool arch = false;
+            for (; t; t = strtok(nullptr, " \n"), field++) {
+                if (field == 0 && t[0] == '#') continue;
+                if (field == 2 && !isdigit(t[0])) { arch = true; v.clear(); continue; }
+                if (arch && field < 3) continue;
+                if (arch && strlen(t) == 3) v.push_back((t[0] - '0') * n * n + (t[1] - '0') * n + (t[2] - '0'));
+                else if (!arch && field > 0 && isdigit(t[0])) v.push_back(atoi(t));
+            }
+            if (!v.empty()) known.insert(canonical(v));
+        }
+        if (kf) fclose(kf);
+    }
     if (getenv("FORBID")) for (int p : readSet(getenv("FORBID"))) forbid[p] = 1;
     vector<int> init; if (getenv("INIT")) init = readSet(getenv("INIT"));
     t0 = chrono::steady_clock::now();
@@ -271,6 +338,6 @@ int main(int argc, char** argv) {
     for (int i = 0; i < T; i++) th.emplace_back(worker, seed * 1000 + i, &init, &best[i]);
     for (auto& t : th) t.join();
     double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    printf("END n=%d K=%d time=%.2f iters=%lld best=%d found=%zu\n", n, K, el, (long long)totalIter, *max_element(best.begin(), best.end()), found.size());
+    printf("END n=%d K=%d time=%.2f iters=%lld best=%d found=%zu novel=%lld revisits=%lld\n", n, K, el, (long long)totalIter, *max_element(best.begin(), best.end()), found.size(), (long long)novelHits, (long long)revisits);
     return found.empty() ? 1 : 0;
 }

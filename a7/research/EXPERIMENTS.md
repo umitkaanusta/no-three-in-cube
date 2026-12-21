@@ -195,3 +195,82 @@ involution g, then A = S ∩ gS is g-invariant and legal with |A| = 75 − d.
 **Decision.** Two follow-ups:
 - census all invariant 74s (and 73s) exactly with the symmetric searches;
 - exact or heuristic extension of invariant cores by d defects.
+
+**Results (k ≤ 11, distance.cpp).** For the 77 far classes, zero hits at
+every k ≤ 11. A k=11 search takes 85–96 s per class. Log:
+build/a7/research/patterns/neigh-1.log.
+
+**Independent check.** [neigh_check.py](patterns/neigh_check.py) reruns
+the same question with exchange.cpp plus check_exchange.run (secant
+relaxation plus exhaustive residual tests, no shared search code).
+Class 1: 0 solutions for k=1..8 (k=8 takes 5.5 s, about ×10 per k).
+Control class 20: the 74 at k=1. The full k ≤ 9 cross-check is pending.
+
+**Stronger control (quality-matched).** Legal sets of size 64–72 logged
+by ILS (K=66/69/71, LOGMIN=K−2, 3 s each), 80 per size. Median best
+self-overlap: 26, 27, 29, 28, 30, 30, 31, 32, 32 for sizes 64–72.
+No set is within 3 of invariant (max 44). For 73s: 26 of 84 classes
+exactly invariant, 14 more within 1–3. **Near-symmetry appears sharply
+at the top of the landscape (73–74) and is absent at 72 and below.**
+This supports the decision above.
+
+## E6b. Modular (mod 7) structure (Track B1/B3, negative)
+
+**Hypothesis.** Elite sets have Fourier structure over Z_7^3. A grid
+collinear triple is also collinear in AG(3,7), since steps are ≤ 3 and
+coordinates are < 7.
+
+**Method.** [fourier.py](compression/fourier.py) and
+[modular.py](compression/modular.py). For each of the 57 projective
+directions L, compute the variance V(L) of the level counts
+N_c = #{p : L(p) ≡ c}.
+
+**Results.**
+- Archive: top-6 non-DC energy share 0.196, against 0.151 for x-shuffle
+  controls.
+- The dominant frequency class is (±1,±2,±3) in some order (55% of top
+  slots, 14% expected). The best direction has this kind in 36/85
+  classes, against 14% for shuffles.
+- Quality-matched control: ILS legal sets of size 64–71 also prefer kind
+  (1,2,3) (47–61%). Normalized max variance V/|S| rises only from 2.32
+  (64) to 2.44 (73). The saved 74 has 2.75, with levels
+  [14,9,8,18,17,4,4] along (1,3,1).
+
+**Interpretation.** The mod-7 imbalance is a property of legal sets in
+general, not of elite quality.
+
+**Decision.** No modular generator for now. Possibly revisit as a
+feature only.
+
+## E8. Census of invariant large sets (Track C/B)
+
+- Orbit-level ILS [symils.cpp](ml/symils.cpp), cases 1–6, MINSIZE 72,
+  one thread each, stopped at about 23 min:
+  - case 1: 275 sets of 72;
+  - case 2: 105 of 72;
+  - case 3: none;
+  - case 4: 71 of 72 and 4 of 73;
+  - case 5: 482 of 72 and 22 of 73;
+  - case 6: 19 of 72 and 5 of 73.
+  It never reached the known invariant 74 of case 5. Too weak as a census.
+- CP-SAT on the orbit-reduced problem (symcensus.py, 1 worker, 60 s per
+  solve, floor 73): no solution in 90 s for case 5. Abandoned.
+- Exact census with slices.cpp, case 2, target 74, 6 threads:
+  108/7,308 first boards in 450 s, extrapolating to about 8.5 h, against
+  3 s at target 75. Cost explodes as the target drops by one, so an exact
+  invariant-74 census (needed for an exhaustive "near-symmetric 75"
+  theorem: A = S ∩ gS is g-invariant with |A| = 75 − d) is out of budget
+  for every case. Stopped.
+
+## E7. Symmetric-pair perturbations in ILS (Track A ← B)
+
+**Hypothesis.** Since the top of the landscape is nearly symmetric,
+forcing q together with g(q) (probability PSYM, fixed g per walk) finds
+74-level basins faster.
+
+**K=73, seeds 1–6, 30 s, 1 thread each (bash).**
+- Baseline: 0.85–8.5 s, 6/6.
+- SYMG=5 (diagonal mirror) PSYM=0.5: 0.68–8.4 s, 6/6, on par.
+- SYMG=7 PSYM=0.5 / PSYM=1: 4/6 and 0/6. A bug made every walk use the
+  central inversion (seed mod 5 was always 0), whose invariant sets top
+  out at 72, so this is a negative control. Fixed to cycle cases 2–6.
