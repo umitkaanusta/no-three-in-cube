@@ -214,6 +214,26 @@ the largest three each hold at least 11 and sum to at least 36, with
 arbitrary spacing. Two enumerations in [windows.py](yu80/windows.py)
 check the split. See [the table and pilot](yu80/README.md).
 
+**Ratio 1:2 closed (exhaustive).** 471 of those exceptions have three
+13-layers. In 173 of them the best triple sits at heights h, h+u, h+3u.
+None of these 173 profiles extends to 75.
+- **Search.** Enumerate all 640,344,911 compatible triples of
+  13-boards, with the first board canonical. Bound the four open
+  layers by row/column capacities and by the exact maxima of the 14
+  perpendicular sections. 7,918,642 starts survive; exact completion
+  of all of them finds nothing.
+- **Independent checks.** A separate point-level program recounts the
+  triples per representative and re-solves every start, with the same
+  result.
+- **Planted controls.** At the size of a planted 59–62 point set, the
+  two programs agree exactly on completable starts over every triple
+  of one representative, in each of the 5 placements.
+
+This took 887 s on 8 threads. See [ratio 1:2](yu80/README.md#ratio-12-closed-exhaustive-two-implementations).
+The ratios 1:3, 1:4, 1:5 and 2:3 (298 profiles) are much costlier
+because the boards are further apart. One sample at 1:3 had about
+500× more surviving starts per triple.
+
 ### Equally spaced planes (exact necessary condition)
 
 In each direction some three equally spaced planes hold at least 33
