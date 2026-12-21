@@ -73,6 +73,17 @@ implementation).** None of the 728 classes of invariant 72s found by the
 orbit-level search has a 74 within 9 exchanges, and none of the 28
 classes of invariant 73s within 10.
 
+**A 75 forces new 74 classes (exact, elementary).** Let S be a 75. Each
+S∖p is a legal 74. If S∖p were an image of the saved 74 W, then S would
+share 74 points with an image of W. The exchange searches cap that at 59
+(main WRITEUP, "Exchange distance"). So all 75 subsets S∖p are 74s
+inequivalent to W. One class covers at most 48 of them, since S∖p
+determines p, so a 75 yields at least two new 74 classes. Likewise, each
+far archived 73 shares at most 61 points with any 75 (k ≤ 11 above).
+Hence the failure to find any second 74 class, after about 3 thread-days
+of diversified search, counts against a 75 as well. It remains heuristic
+evidence.
+
 These are local statements about specific basins. They explain why
 search stalls there, and they justify restarting a walk that re-enters a
 known basin.
