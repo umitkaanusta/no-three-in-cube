@@ -404,6 +404,14 @@ Each line is a dead end with its reason, so nobody repeats it.
   26–28 points of 28 ([face.cpp](face.cpp), exact, 7 s). Every bound on two
   or three slices comes out loose. Contradictions appear only once most of
   the cube is involved.
+* **Weighted plane-section inequalities, a proved obstruction.** For each
+  of the 278 lattice plane sections with at least 10 points (coordinate
+  and oblique, up to symmetry), the uniform point at density 0.27545 lies
+  in the hull of legal subsets. So no weighting of points (for example by
+  their 20 cube orbit types) gives a single-section inequality that sees
+  below about 94.5. Moser-style defect counting must use regions spanning
+  several planes. See [section_tstar.py](research/patterns/section_tstar.py)
+  and E16 in [EXPERIMENTS.md](research/EXPERIMENTS.md).
 * **Vertical-plane LP.** Every line not parallel to z lies in a vertical plane.
   Distributions over each plane's legal boards, agreeing on shared z-lines,
   give 48 at n = 5 and the trivial 32 at n = 4. Planes that meet in one

@@ -473,3 +473,42 @@ of 11 per coordinate plane the reachable maximum is 72; under a
 ceiling of 12 it is 73, and every class found there is already known.
 More runs of these dynamics will not produce a new basin. Stop
 spending CPU on them.
+
+## E16. Plane-section obstruction to Moser-style weighted inequalities (exact LP, negative)
+
+Question: can any system of weighted (e.g. point-type) inequalities, each
+supported on one lattice plane section, prove a(7) ≤ 74? For a section R
+let t*(R) be the largest t with t·1_R in the convex hull of legal subsets
+of R. By duality t*(R) is the best ratio max_S w(S)/w(R) over weights
+w ≥ 0. If t*(R) ≥ 75/343 for all R, the uniform point satisfies every such
+inequality.
+
+[patterns/section_tstar.py](patterns/section_tstar.py): all planes with ≥ 10
+cube points (278 up to symmetry; the list is the same for normal
+coefficients ≤ 6 and ≤ 20, max coefficient used is 5). Sections with ≤ 9
+points have t* ≥ 2/k > 75/343 from a uniform random pair. Column generation
+with HiGHS master and exact CP-SAT pricing; every section converged
+(primal = dual). Lower bounds are rechecked in rationals from the primal
+mixtures of legal sets.
+
+Result: **min t* = 0.27545**, attained by the 7×7 sections (coordinate
+planes and x+y=6). Every other section has t* ≥ 2/7 (x+y+z=9: 2/7).
+0 of 278 below 75/343 = 0.21866. So the uniform point at density 0.27545
+satisfies every plane-section inequality at once, and the best bound any
+such LP can give is ≥ 343 × 0.27545 ≈ 94.5.
+
+Decision: type-weighted or defect-weighted inequalities on single plane
+sections, coordinate or oblique, cannot help. Combined with the
+plane-legal 75s of WRITEUP §3.4 (which defeat integer arguments on
+coordinate planes too), the Moser-style direction needs regions spanning
+several planes, where the region obstruction of WRITEUP §5 already
+shows density ≥ 0.231 for 6 layers.
+
+Log: build/a7/research/patterns/tstar.log.
+
+**Three-layer pilot.** [patterns/slab_tstar.py](patterns/slab_tstar.py) on
+the central slab z ∈ {2,3,4} (147 cells, 949 lines, stabilizer-invariant
+weights on 20 orbits), stopped at iteration 41 after 448 s:
+0.2524 ≤ t* ≤ 0.2857. The lower bound is a legal mixture, so this slab
+cannot support an inequality below 75 either. Not converged; larger slabs
+need weighted max on ≥ 5 layers, about as hard as a(7) itself. Not pursued.
