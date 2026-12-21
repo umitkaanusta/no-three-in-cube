@@ -57,14 +57,13 @@ split in zsh).
 
 ## Next steps, ranked
 
-1. **Diversity, not intensity.** Plain ILS saturates at about 90 known 73
-   classes. Symmetric pairing (SYMG=7) gives about 3× more new classes.
-   Compare E10 (invariant seeds) and E11 (crossover seeds) by new classes
-   per thread-hour, then run the best mix for long periods. Sweep every
-   new class exactly.
-2. **Downstream-label learning** (E5 follow-up). Only worth it with a
-   denser target than 74 hits, for example "reaches a new 73 class
-   within H iterations" as the label for restart and seed choices.
+1. **Diversity is used up (E14/E15, 21 Dec).** About 9 more thread-hours
+   across symmetric pairing, plane ceiling 12 and ceiling 11 gave 0 new
+   classes against more than 8,700 revisits. Do not rerun these dynamics.
+   A new basin needs a different kind of move, not more CPU.
+2. **Downstream-label learning** is blocked for now. With 0 new classes
+   per run, a "new 73 class" label is all zeros. Revisit only if a new
+   generator produces classes again.
 3. **Near-symmetric 75s.** An exhaustive "A = S ∩ gS invariant" theorem
    needs complete invariant-74 lists, about 8.5 h for case 2 and far more
    for cases 3–5 (E8). Only feasible with much larger compute.
