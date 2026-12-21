@@ -605,3 +605,41 @@ already overlaps it in only 21–31 points (E3). The one untried
 discovery idea is oversized 76–80 sets scored by the minimum number of
 points that must be removed to make them legal. Run it only as a side
 bet on spare cores.
+
+## E19. Four-layer slab obstruction to linear certificates (exact, negative)
+
+**Statement.** Let ℱ be the regions contained in some union of 4 parallel
+coordinate planes, in any of the 3 directions and at any 4 heights. No
+nonnegative combination of valid linear inequalities, each supported on a
+region in ℱ, proves a(7) ≤ 74. This includes inequalities nobody has written
+down yet. The uniform point x = 75/343 satisfies all of them at once.
+
+**Proof.** By symmetry it suffices to treat the 19 classes of 4-subsets H of
+heights, up to h → 6−h. For each slab R_H, a mixture of legal subsets of R_H
+and their images under the stabilizer of R_H puts marginal ≥ 75/343 on every
+cell. So (75/343)·1_R lies in conv(legal subsets of R), because that hull is
+down-closed. This passes to every subregion by projection, and the uniform
+point is the same for every region.
+
+**Method.** [patterns/slab_tstar.py](patterns/slab_tstar.py) with
+`SEEDS=shared/archive7.txt` (the 74 and the 73s under all 48 symmetries,
+restricted to R), `STOP=75/343`, CP-SAT pricing capped at 20 s, run by
+[patterns/slab4_run.sh](patterns/slab4_run.sh). Certificates are in
+build/a7/research/patterns/slab4/*.cert. Each was rechecked by
+[patterns/check_slab_cert.py](patterns/check_slab_cert.py), which takes lines
+from model.grid_lines and derives the group from the 48 cube symmetries
+itself, all in exact rationals. Total wall time about 30 min on 12 cores.
+
+**Results.** 19 of 19 pass. Smallest certified marginals: 1234 0.218707,
+0234 0.218737, 0245 0.218739, 0134 0.218753, 0123 0.218789. The target is
+0.218659. Largest: 0156 0.221839. The runs stopped early, so these are lower
+bounds on t*, not its value.
+
+**Interpretation.** Together with E16 (plane sections), any linear
+certificate excluding 75 needs regions that meet at least 5 parallel
+coordinate layers. Regions mixing directions and oblique slabs are not
+covered. Case splits and integer rounding are outside the statement, so
+exhaustive search is unaffected.
+
+**Next.** The 5-layer slabs (8 classes) are the natural follow-up. If they
+pass, a linear certificate needs 6 of the 7 layers.
