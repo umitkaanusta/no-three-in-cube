@@ -232,7 +232,15 @@ None of these 173 profiles extends to 75.
 This took 887 s on 8 threads. See [ratio 1:2](yu80/README.md#ratio-12-closed-exhaustive-two-implementations).
 The ratios 1:3, 1:4, 1:5 and 2:3 (298 profiles) are much costlier
 because the boards are further apart. One sample at 1:3 had about
-500× more surviving starts per triple.
+500× more surviving starts per triple. They were not run.
+- **Cost.** About 4 h for 1:3, and 10–20 h for each of the others.
+- **New filters.** Two cross-plane filters were added: forced-minimum
+  section propagation and section count vectors. Both are exact. On
+  planted instances both programs agree on every completable start.
+- **Effect at 75.** Together they cut starts by 9× (1:3 sample) to 55×
+  (1:2 sample).
+
+See the [yu80 README](yu80/README.md#stronger-cross-plane-filters-sound-not-yet-used-for-an-exclusion).
 
 ### Equally spaced planes (exact necessary condition)
 

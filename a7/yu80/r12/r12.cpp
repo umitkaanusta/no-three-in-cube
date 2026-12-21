@@ -181,7 +181,177 @@ void secDFS(int z, Mask used, Mask blocked, int size, const int* rowCap, const M
     secDFS(z + 1, used, blocked, size, rowCap, rowAvail, isFixed, fixedRow, cl);
 }
 
+// ---- section propagation (PROP=1) ----
+// A section is the vertical 7x7 board x = c (dir 0, t = y) or y = c (dir 1, t = x),
+// indexed z*7 + t.  Its fixed rows are prescribed and its open rows lie in F.
+struct SecCtx { int rowCap[7]; Mask rowAvail[7], fixedRow[7]; bool isF[7]; int capAll; };
+static void buildSec(int dir, int c, const Mask* lay, const bool* fixedH, SecCtx& S) {
+    S.capAll = 0;
+    for (int z = 0; z < 7; z++) {
+        Mask line = 0;
+        if (dir == 0) line = (lay[z] >> (7 * c)) & 127;
+        else for (int t = 0; t < 7; t++) if (lay[z] >> (t * 7 + c) & 1) line |= one(t);
+        S.isF[z] = fixedH[z];
+        if (S.isF[z]) { S.fixedRow[z] = line; S.rowAvail[z] = 0; S.rowCap[z] = cnt(line); }
+        else { S.rowAvail[z] = line; S.fixedRow[z] = 0; S.rowCap[z] = cap2(line); }
+        S.capAll += S.rowCap[z];
+    }
+}
+static int secMax(SecCtx& S) {
+    bestSec = -1; wantSec = 99;
+    secDFS(0, 0, 0, 0, S.rowCap, S.rowAvail, S.isF, S.fixedRow, S.capAll);
+    return bestSec;
+}
+thread_local Mask uAcc, uOpen;
+thread_local long long uNodes;
+long long UNION_LIMIT = 200000;
+static void secUnionDFS(int z, Mask used, Mask blocked, int size, const SecCtx& S, int capLeft, int m) {
+    if (uNodes > UNION_LIMIT || (uAcc & uOpen) == uOpen) return;
+    ++uNodes;
+    if (size + capLeft < m) return;
+    if (z == 7) { if (size >= m) uAcc |= used; return; }
+    if (S.isF[z]) {
+        Mask r = S.fixedRow[z] << (7 * z);
+        if (r & blocked) return;
+        Mask nb = blocked;
+        for (Mask q = r; q; q &= q - 1)
+            for (Mask k = used; k; k &= k - 1) nb |= secLine[low(q)][low(k)];
+        if (cnt(r) == 2) nb |= secLine[low(r)][low(r & (r - 1))];
+        secUnionDFS(z + 1, used | r, nb, size + cnt(r), S, capLeft - cnt(r), m);
+        return;
+    }
+    Mask left = (S.rowAvail[z] << (7 * z)) & ~blocked;
+    int cl = capLeft - S.rowCap[z];
+    for (Mask a = left; a; a &= a - 1) {
+        int i = low(a);
+        Mask nb = blocked;
+        for (Mask k = used; k; k &= k - 1) nb |= secLine[i][low(k)];
+        for (Mask b = a & (a - 1) & ~nb; b; b &= b - 1) {
+            int j = low(b);
+            Mask nb2 = nb | secLine[i][j];
+            for (Mask k = used; k; k &= k - 1) nb2 |= secLine[j][low(k)];
+            secUnionDFS(z + 1, used | one(i) | one(j), nb2, size + 2, S, cl, m);
+        }
+        secUnionDFS(z + 1, used | one(i), nb, size + 1, S, cl, m);
+    }
+    secUnionDFS(z + 1, used, blocked, size, S, cl, m);
+}
+// Shrink the open layers F[0..3] (heights O[k]) by the forced-minimum section
+// union rule in both directions until stable.  Returns false if some direction
+// cannot reach `target`.  Every deletion keeps all completions of size target.
+static bool propagate(Mask* F, const int* O, const Mask* fixedBoards, const int* H, int target, long long& deleted) {
+    Mask lay[7]; bool fixedH[7] = {};
+    for (int i = 0; i < 3; i++) { lay[H[i]] = fixedBoards[i]; fixedH[H[i]] = true; }
+    for (int pass = 0; pass < 6; pass++) {
+        bool changed = false;
+        for (int dir = 0; dir < 2; dir++) {
+            for (int k = 0; k < 4; k++) lay[O[k]] = F[k];
+            SecCtx S[7]; int u[7], sum = 0;
+            for (int c = 0; c < 7; c++) { buildSec(dir, c, lay, fixedH, S[c]); u[c] = secMax(S[c]); if (u[c] < 0) return false; sum += u[c]; }
+            if (sum < target) return false;
+            int slack = sum - target;
+            for (int c = 0; c < 7; c++) {
+                int m = u[c] - slack;
+                if (m <= 0) continue;
+                uOpen = 0;
+                for (int z = 0; z < 7; z++) if (!S[c].isF[z]) uOpen |= S[c].rowAvail[z] << (7 * z);
+                if (!uOpen) continue;
+                uAcc = 0; uNodes = 0;
+                secUnionDFS(0, 0, 0, 0, S[c], S[c].capAll, m);
+                if (uNodes > UNION_LIMIT) continue;  // incomplete: delete nothing
+                Mask drop = uOpen & ~uAcc;
+                if (!drop) continue;
+                changed = true;
+                for (int k = 0; k < 4; k++) {
+                    int z = O[k];
+                    Mask bits = (drop >> (7 * z)) & 127;
+                    for (; bits; bits &= bits - 1) {
+                        int t = low(bits), cell = dir == 0 ? 7 * c + t : 7 * t + c;
+                        if (F[k] >> cell & 1) { F[k] &= ~one(cell); deleted++; }
+                    }
+                }
+            }
+        }
+        if (!changed) break;
+    }
+    return true;
+}
+
+// ---- section count-vector DP (VDP=1) ----
+// For a section, the achievable vectors (points in open row of height O[0..3]),
+// each entry 0..2, encoded base 3 (0..80), over all legal fillings.
+thread_local uint64_t vAcc[2];
+thread_local int vOpenIdx[7];  // height -> open index or -1
+static void secVecDFS(int z, Mask used, Mask blocked, const SecCtx& S, int code, int mul) {
+    if (z == 7) { vAcc[code >> 6] |= uint64_t(1) << (code & 63); return; }
+    if (S.isF[z]) {
+        Mask r = S.fixedRow[z] << (7 * z);
+        if (r & blocked) return;
+        Mask nb = blocked;
+        for (Mask q = r; q; q &= q - 1)
+            for (Mask k = used; k; k &= k - 1) nb |= secLine[low(q)][low(k)];
+        if (cnt(r) == 2) nb |= secLine[low(r)][low(r & (r - 1))];
+        secVecDFS(z + 1, used | r, nb, S, code, mul);
+        return;
+    }
+    int w = 1; for (int k = 0; k < vOpenIdx[z]; k++) w *= 3;
+    Mask left = (S.rowAvail[z] << (7 * z)) & ~blocked;
+    for (Mask a = left; a; a &= a - 1) {
+        int i = low(a);
+        Mask nb = blocked;
+        for (Mask k = used; k; k &= k - 1) nb |= secLine[i][low(k)];
+        for (Mask b = a & (a - 1) & ~nb; b; b &= b - 1) {
+            int j = low(b);
+            Mask nb2 = nb | secLine[i][j];
+            for (Mask k = used; k; k &= k - 1) nb2 |= secLine[j][low(k)];
+            secVecDFS(z + 1, used | one(i) | one(j), nb2, S, code + 2 * w, mul);
+        }
+        secVecDFS(z + 1, used | one(i), nb, S, code + w, mul);
+    }
+    secVecDFS(z + 1, used, blocked, S, code, mul);
+}
+// Reachable final vectors (a0..a3), each a_k <= 14, as a flat bitmap over 15^4.
+// Fixed points of the sections are irrelevant: open counts only.
+thread_local vector<uint32_t> vStamp;
+thread_local uint32_t vEpoch = 0;
+// Returns the epoch stamping the reachable final states (stamp[t] == epoch).
+static uint32_t vectorReach(const Mask* F, const int* O, const Mask* fixedBoards, const int* H, int dir,
+                            vector<uint32_t>& stamp) {
+    const int N = 15 * 15 * 15 * 15;
+    if (stamp.size() != (size_t)N) stamp.assign(N, 0);
+    Mask lay[7]; bool fixedH[7] = {};
+    for (int i = 0; i < 3; i++) { lay[H[i]] = fixedBoards[i]; fixedH[H[i]] = true; }
+    for (int k = 0; k < 4; k++) lay[O[k]] = F[k];
+    for (int z = 0; z < 7; z++) vOpenIdx[z] = -1;
+    for (int k = 0; k < 4; k++) vOpenIdx[O[k]] = k;
+    vector<int> states = {0}, ns;
+    uint32_t ep = 0;
+    for (int c = 0; c < 7; c++) {
+        SecCtx S; buildSec(dir, c, lay, fixedH, S);
+        vAcc[0] = vAcc[1] = 0;
+        secVecDFS(0, 0, 0, S, 0, 1);
+        int dv[81], nd = 0;
+        for (int code = 0; code < 81; code++) if (vAcc[code >> 6] >> (code & 63) & 1) {
+            int x = code, d = 0, m = 1;
+            for (int k = 0; k < 4; k++) { d += (x % 3) * m; x /= 3; m *= 15; }
+            dv[nd++] = d;
+        }
+        if (++vEpoch == 0) { fill(stamp.begin(), stamp.end(), 0); vEpoch = 1; }
+        ep = vEpoch;
+        ns.clear();
+        for (int st : states) for (int i = 0; i < nd; i++) {
+            int t = st + dv[i];  // no carry: each coordinate stays <= 14
+            if (stamp[t] != ep) { stamp[t] = ep; ns.push_back(t); }
+        }
+        states.swap(ns);
+    }
+    return ep;
+}
+static inline int vecCode(const array<int, 4>& s) { return s[0] + 15 * (s[1] + 15 * (s[2] + 15 * s[3])); }
+
 bool EXACT = false, COMPLETE = false;
+bool VDP = false;
+bool PROP = false;
 int TARGET = 75;
 std::atomic<long long> nodesComplete{0};
 
@@ -254,7 +424,7 @@ bool complete(Comp& C, Mask F[4], const int need[4], int done) {
 }
 
 struct Stats {
-    long long swapSkip = 0, pairs = 0, triples = 0, tested = 0, passL = 0, passP = 0, passE = 0, found = 0;
+    long long passV = 0, passQ = 0, propDead = 0, propDel = 0, swapSkip = 0, pairs = 0, triples = 0, tested = 0, passL = 0, passP = 0, passE = 0, found = 0;
 };
 
 int main(int argc, char** argv) {
@@ -263,6 +433,9 @@ int main(int argc, char** argv) {
     EXACT = getenv("EXACT") && atoi(getenv("EXACT"));
     COMPLETE = getenv("COMPLETE") && atoi(getenv("COMPLETE"));
     if (getenv("TARGET")) TARGET = atoi(getenv("TARGET"));
+    PROP = getenv("PROP") && atoi(getenv("PROP"));
+    VDP = getenv("VDP") && atoi(getenv("VDP"));
+    if (getenv("ULIMIT")) UNION_LIMIT = atoll(getenv("ULIMIT"));
     for (int i = 0; i < 7; i++) { ROWM[i] = Mask(127) << (7 * i); COLM[i] = 0; for (int j = 0; j < 7; j++) COLM[i] |= one(7 * j + i); }
     for (int i = 0; i < 49; i++) for (int j = 0; j < 49; j++) {
         if (i == j) continue;
@@ -299,6 +472,7 @@ int main(int argc, char** argv) {
         Stats st;
         vector<long long> ps(1000, 0);
         vector<Mask> mids;
+        vector<uint32_t> reachX, reachY;
         char buf[512];
         while (true) {
             int ri = next++;
@@ -354,6 +528,10 @@ int main(int argc, char** argv) {
                             }
                         int tot0 = 0, tot1 = 0;
                         for (int c = 0; c < 7; c++) { tot0 += cheap[0][c]; tot1 += cheap[1][c]; }
+                        int exactState = -1, propState = -1;
+                        Mask Fp[4]; int Up[4];
+                        bool vdpDone = false;
+                        uint32_t epX = 0, epY = 0;
                         for (size_t q = 0; q < P->prof.size(); q++, pi++) {
                             st.tested++;
                             auto& s = P->prof[q];
@@ -363,7 +541,7 @@ int main(int argc, char** argv) {
                             st.passL++;
                             if (tot0 < TARGET || tot1 < TARGET) continue;
                             st.passP++;
-                            if (EXACT) {
+                            if (EXACT && exactState < 0) {
                                 bool dead = false;
                                 for (int dir = 0; dir < 2 && !dead; dir++) {
                                     int ex[7], sum = 0;
@@ -385,9 +563,37 @@ int main(int argc, char** argv) {
                                     }
                                     if (sum < TARGET) dead = true;
                                 }
-                                if (dead) continue;
+                                exactState = dead ? 0 : 1;  // profile-independent: once per (triple, placement)
                             }
+                            if (EXACT && exactState == 0) continue;
                             st.passE++;
+                            if (PROP) {
+                                if (propState < 0) {
+                                    for (int k = 0; k < 4; k++) Fp[k] = F[k];
+                                    long long del = 0;
+                                    propState = propagate(Fp, P->O, brd, P->H, TARGET, del) ? 1 : 0;
+                                    st.propDel += del;
+                                    if (!propState) st.propDead++;
+                                    for (int k = 0; k < 4; k++) Up[k] = U(Fp[k]);
+                                }
+                                if (!propState) continue;
+                                bool okq = true;
+                                for (int k = 0; k < 4; k++) if (s[k] > Up[k]) okq = false;
+                                if (!okq) continue;
+                                st.passQ++;
+                            }
+                            if (VDP) {
+                                if (!vdpDone) {
+                                    Mask* Fv = PROP ? Fp : F;
+                                    epX = vectorReach(Fv, P->O, brd, P->H, 0, reachX);
+                                    epY = vectorReach(Fv, P->O, brd, P->H, 1, reachY);
+                                    vdpDone = true;
+                                }
+                                int code = vecCode(s);
+                                if (reachX[code] != epX || reachY[code] != epY) continue;
+                                st.passV++;
+                            }
+                            Mask* Fuse = PROP ? Fp : F;
                             if (out) {
                                 int n = snprintf(buf, sizeof buf, "%d %llx %llx %llx %d\n", P->profLine[q],
                                                  (unsigned long long)X, (unsigned long long)Y, (unsigned long long)Z, ri);
@@ -398,7 +604,7 @@ int main(int argc, char** argv) {
                                 Comp C; C.P = P;
                                 for (int i = 0; i < 3; i++) for (Mask u = brd[i]; u; u &= u - 1) C.pts.push_back({low(u), P->H[i]});
                                 int need[4] = {s[0], s[1], s[2], s[3]};
-                                if (complete(C, F, need, 0)) {
+                                if (complete(C, Fuse, need, 0)) {
                                     st.found++;
                                     lock_guard<mutex> g(mu);
                                     printf("FOUND profile_line %d:", P->profLine[q]);
@@ -414,7 +620,7 @@ int main(int argc, char** argv) {
             }
         }
         lock_guard<mutex> g(mu);
-        total.swapSkip += st.swapSkip; total.pairs += st.pairs; total.triples += st.triples; total.tested += st.tested;
+        total.passV += st.passV; total.passQ += st.passQ; total.propDead += st.propDead; total.propDel += st.propDel; total.swapSkip += st.swapSkip; total.pairs += st.pairs; total.triples += st.triples; total.tested += st.tested;
         total.passL += st.passL; total.passP += st.passP; total.passE += st.passE; total.found += st.found;
         for (int i = 0; i < 1000; i++) profSurv[i] += ps[i];
     };
@@ -422,8 +628,8 @@ int main(int argc, char** argv) {
     for (int i = 0; i < threads; i++) th.emplace_back(worker);
     for (auto& t : th) t.join();
     double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    printf("END swapSkip %lld reps [%d,%d) pairs %lld triples %lld tested %lld passL %lld passP %lld passE %lld found %lld completion_nodes %lld seconds %.2f\n",
-           total.swapSkip, first, last, total.pairs, total.triples, total.tested, total.passL, total.passP, total.passE, total.found,
+    printf("END vdp %d passV %lld prop %d passQ %lld propDead %lld propDel %lld swapSkip %lld reps [%d,%d) pairs %lld triples %lld tested %lld passL %lld passP %lld passE %lld found %lld completion_nodes %lld seconds %.2f\n",
+           (int)VDP, total.passV, (int)PROP, total.passQ, total.propDead, total.propDel, total.swapSkip, first, last, total.pairs, total.triples, total.tested, total.passL, total.passP, total.passE, total.found,
            nodesComplete.load(), sec);
     if (out) fclose(out);
     return 0;

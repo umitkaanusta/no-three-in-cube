@@ -245,3 +245,45 @@ $B/replay plant 1 0 1                                  # planted control, then r
 
 The other ratios use the same programs with `RATIO=a:b` and
 `profiles.py a:b`. See the cost table below.
+
+### Stronger cross-plane filters (sound, not yet used for an exclusion)
+
+r12.cpp now has two optional filters that span all three fixed planes.
+Both are computed once per (triple, placement).
+
+- **`PROP=1`, forced-minimum section propagation** (after Yu §5.3).
+  - Let u_c be the exact section maxima in one direction. Each section
+    must then hold at least m_c = u_c − (Σu − 75) points.
+  - Delete every open cell that no legal filling of size ≥ m_c uses.
+  - Alternate the x and y directions until nothing changes. A filling
+    search that exceeds `ULIMIT` nodes deletes nothing.
+- **`VDP=1`, section count vectors.**
+  - For each section, list the achievable vectors (points in each open
+    row), each entry 0–2.
+  - The profile's four open sizes must equal a sum of one achievable
+    vector per section, in both directions.
+
+**Effect at 75.**
+
+| Sample | starts, exact sections | + PROP | + VDP | time |
+|---|---:|---:|---:|---|
+| 1:2, reps 977–984 | 9,777 | 544 | 177 | — |
+| 1:3, rep 1370 | 2,365,802 | 665,214 | 250,540 | 40 s → 28 s (PROP) → 124 s (VDP) |
+
+Exact completion averages about 4 nodes per start, so VDP costs more
+than it saves at runtime. It only reduces the replay workload.
+
+**Soundness checks.** With PROP=1 VDP=1, the five planted controls
+give exactly the same completable-start counts as before:
+49,592, 5,031, 85,869, 10,749 and 286,534 ([plants.txt](evidence/r12/plants.txt)).
+
+**Remaining ratios: not run.**
+- [run_ratio.sh](r12/run_ratio.sh) runs one ratio in chunks of 16
+  representatives. It replays every chunk with replay.cpp and requires
+  matching start counts. Chunk files are deleted afterwards.
+- Estimated cost on 8 threads: 1:3 about 4 h plus 1.5 h of replay;
+  2:3 and 1:4 about 10–15 h each; 1:5 about 20 h.
+- Only 1:3 was sampled (8 reps). The others are scaled from the
+  pilot's middle-board counts.
+- Skipped on 21 Dec by decision. The three-13 corner is therefore
+  closed only for ratio 1:2.
