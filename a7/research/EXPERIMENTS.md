@@ -512,3 +512,96 @@ weights on 20 orbits), stopped at iteration 41 after 448 s:
 0.2524 ≤ t* ≤ 0.2857. The lower bound is a legal mixture, so this slab
 cannot support an inequality below 75 either. Not converged; larger slabs
 need weighted max on ≥ 5 layers, about as hard as a(7) itself. Not pursued.
+
+## E17. SAT ladder: cell encoding vs explicit projections (negative)
+
+**Question.** Does adding projection variables to a Kudriashov-style SAT
+encoding change how solve time grows with deficiency (98 − K), not just the
+constant factor?
+
+**Method.** [sat/encode.py](sat/encode.py), [sat/solve.py](sat/solve.py),
+[sat/ladder.sh](sat/ladder.sh). Encoding A: cell variables, all 16,427
+collinear triples forbidden, a global "at least K" totalizer, and lex-leader
+breaking under the 47 cube symmetries. Encoding B: A plus unary counts on each
+axis line, an exact per-direction total of K (the deficiency budget), and
+equal projected sums for every coordinate plane. Solvers: kissat 33c079a and
+CaDiCaL 601d873, built in build/sat. Both encodings reproduce a(3)=16 and
+a(4)=28 (both UNSAT one point above), and find a 40 at n=5, with every model
+re-checked. Results are in build/sat/ladder/results.txt.
+
+**Results (n=7, all UNSAT, seconds).**
+
+| K | A kissat | B kissat | A cadical | B cadical |
+|---|---:|---:|---:|---:|
+| 98 | 2.3 | 0.8 | 2.6 | 0.3 |
+| 97 | 12.2 | 5.4 | 15.8 | 5.7 |
+| 96 | 147 | 28.9 | 126 | 46.4 |
+| 95 | 612 | 116 | 1,087 | 220 |
+| 94 | stopped | 606 | stopped | 800 |
+
+Mean growth per unit of deficiency: A 6.4× (kissat) and 7.5× (CaDiCaL);
+B 5.2× (kissat) and 7.2× (CaDiCaL). The last step was 4.2× for A and 5.2× for B
+on kissat. The K=93 and n=5/K=41 runs were stopped by choice.
+
+**Interpretation.** B is a 4–5× constant-factor gain with no clear change in
+the growth rate. Extrapolating B from K=94 at about 5× per step to K=75 gives
+roughly 10^16 CPU-seconds. Splitting divides that time but does not change
+the growth rate.
+
+**Decision.** Reject pure SAT, in either encoding, as a route to a(7). The
+only SAT use still untested is as an incremental oracle on heavily fixed
+subproblems inside the custom search (depth 3–4 nodes).
+
+## E18. Parallelogram (additive-energy) lower bound (negative)
+
+**Claim checked.** For an N-set with no three collinear, pairs with the same
+unsigned displacement v share no endpoint and are not collinear, so
+P = ½ Σ_v C(r(v), 2) counts nondegenerate parallelograms. Convexity over the
+18 / 216 / 864 displacement classes, with plane-balanced 2A + B ≥ 1095,
+gives P ≥ 1305 at N=75. The derivation is correct.
+
+**Measured.** The saved 74 has P = 2,877 (bound 1,201). The 120 archived 73s
+have 2,426–2,878 (median 2,635; bound 1,098). 75-point random subsets, not
+legal, average 3,250. Capping r(v) by the number of lines with direction v
+(each line holds at most one pair) raises the bound only to 1,207 (N=74) and
+1,307 (N=75).
+
+**Interpretation.** The bound uses only the pair count and plane balance, so
+it holds for every N-subset of the cube and cannot produce a contradiction
+by itself. A contradiction would also need an upper bound on P below the
+lower bound. The 74 alone shows that any such upper bound would have to be at
+least about 2,877, more than twice the lower bound.
+
+## E19. Fewest violations at exactly 75 (negative, discovery)
+
+**Question.** How close do 75-point sets get to legal, counting violated
+lines (lines with 3 or more points), and do near-misses lead anywhere
+other than the saved 74?
+
+**Observation.** A 75 with exactly one violated line becomes a legal 74
+when any one of that line's points is removed. So every one-violation 75
+is a legal 74 plus one cell that sits on exactly one line already holding
+two points.
+
+**Measured.** [min_viol75.py](patterns/min_viol75.py) on
+[archive7.txt](shared/archive7.txt):
+- The saved 74 plus its best free cell violates 2 lines. No free cell
+  violates only 1.
+- Each 73 plus two cells: at least 2 violations in 24 classes, 3 in 55,
+  4 in 40 and 5 in 1. The search covers pairs among the 60 least-blocked
+  free cells, so these numbers are upper bounds on the true minima.
+- Penalty tabu ([ts.cpp](ml/ts.cpp)) at K=75, seeds 1 and 2, 60 s each on
+  1 thread (machine loaded): best 5 and 4.
+
+**Interpretation.** Two violations at 75 come free from known sets. One
+violation needs a 74 class other than the saved one. So a catalogue of
+one-violation 75s is empty unless a new 74 exists, and searching for one
+is the 74 search that E2–E15 already exhausted. This is heuristic
+evidence for optimality, not a proof.
+
+**Decision.** Skip one-violation catalogues, parallel tempering between
+violation levels, and overlap limits against the 74. The far family
+already overlaps it in only 21–31 points (E3). The one untried
+discovery idea is oversized 76–80 sets scored by the minimum number of
+points that must be removed to make them legal. Run it only as a side
+bet on spare cores.

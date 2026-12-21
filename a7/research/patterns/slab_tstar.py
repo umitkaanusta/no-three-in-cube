@@ -6,7 +6,16 @@ stabilizer of R (D4 on xy, plus z reflection when H is symmetric), which
 loses nothing by convexity, so the master LP works on orbit variables.
 
 usage: python slab_tstar.py H [pricing_seconds] [threads]   e.g. H=012
+
+Optional env: STOP=a/b stops as soon as the primal mixture reaches t >= a/b
+and certifies it in exact rationals (every set re-checked legal on R, the
+mixture rationalized, every cell's marginal >= a/b); the certificate is written
+to CERT=path if given. TLIMIT=seconds caps the whole run.
+SEEDS=path adds starting columns: every set in the file (archive7.txt
+format) under all 48 cube symmetries, restricted to R. A subset of a legal
+set is legal, so these columns are legal on R; certify() rechecks anyway.
 """
+import os
 import itertools, math, sys, time
 from fractions import Fraction
 import numpy as np
@@ -81,8 +90,31 @@ def main():
 
     # columns are orbit-count vectors of legal sets (symmetrized mixtures)
     cols = []
+    sets = []
+    stop = Fraction(os.environ["STOP"]) if "STOP" in os.environ else None
+    tlimit = float(os.environ.get("TLIMIT", "inf"))
+
+    def certify(lam):
+        """Exact check that a rational mixture of legal sets and their images
+        under G puts marginal >= stop on every cell of R."""
+        q = [Fraction(x).limit_denominator(10**6) if x > 1e-12 else Fraction(0) for x in lam]
+        tot = sum(q)
+        q = [x / tot for x in q]
+        marg = [Fraction(0)] * k
+        for qj, S in zip(q, sets):
+            if not qj:
+                continue
+            Ss = set(S)
+            for l in L:  # legality on R
+                assert sum(i in Ss for i in l) <= 2, "illegal column"
+            for g in G:  # symmetrize: average of the images
+                for i in S:
+                    marg[idx[g(R[i])]] += qj / len(G)
+        mn = min(marg)
+        return mn, sum(1 for x in q if x)
 
     def addset(S):
+        sets.append(list(S))
         v = np.zeros(no)
         for i in S:
             v[orb[i]] += 1
@@ -91,6 +123,22 @@ def main():
     for i, j in itertools.combinations(range(k), 2):
         if orb[i] <= orb[j] and i == orbits[orb[i]][0]:
             addset((i, j))
+
+    if "SEEDS" in os.environ:
+        seen = set()
+        syms = []
+        for perm in itertools.permutations(range(3)):
+            for fl in itertools.product((0, 1), repeat=3):
+                syms.append((perm, fl))
+        for line in open(os.environ["SEEDS"]):
+            pts = [tuple(int(c) for c in t) for t in line.split()[3:] if len(t) == 3 and t.isdigit()]
+            for perm, fl in syms:
+                img = [tuple(N - 1 - p[perm[i]] if fl[i] else p[perm[i]] for i in range(3)) for p in pts]
+                S = tuple(sorted(idx[q] for q in img if q in idx))
+                if len(S) >= 2 and S not in seen:
+                    seen.add(S)
+                    addset(S)
+        print(f"seed columns: {len(seen)}", flush=True)
 
     m = cp_model.CpModel()
     xs = [m.NewBoolVar("") for _ in range(k)]
@@ -129,6 +177,22 @@ def main():
         print(f"it={it} primal t>={t:.5f}  dual max_S w(S)<={ub:.5f} "
               f"(found {val:.5f}, |S|={len(S)}, {'opt' if exact else 'timeout'}) "
               f"{time.time()-t0:.0f}s", flush=True)
+        if stop is not None and t >= float(stop) + 1e-6:
+            mn, used = certify(res.x[:-1])
+            ok = mn >= stop
+            print(f"CERT H={H}: exact min marginal {float(mn):.6f} = {mn} "
+                  f"{'>=' if ok else '<'} {stop} using {used} sets; {'PASS' if ok else 'FAIL'}", flush=True)
+            if ok:
+                if "CERT" in os.environ:
+                    with open(os.environ["CERT"], "w") as f:
+                        lam = res.x[:-1]
+                        for x, S in zip(lam, sets):
+                            if x > 1e-12:
+                                f.write(f"{Fraction(x).limit_denominator(10**6)} " + " ".join("%d%d%d" % R[i] for i in S) + "\n")
+                break
+        if time.time() - t0 > tlimit:
+            print(f"TIMEOUT H={H} at t>={t:.5f}", flush=True)
+            break
         if val <= t + 1e-7:
             break
         addset(S)
