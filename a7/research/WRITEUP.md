@@ -16,9 +16,18 @@ with a positive control. "Heuristic" means search evidence only.
   notebook's): about 200–250 thread-seconds per 73, and the old binary
   is slower still.
 
-**The saved 74 was rediscovered from unrestricted random starts**, once,
+**The saved 74 was rediscovered from unrestricted random starts**, first
 after about 90 thread-minutes (seed 21). This is the first such
-rediscovery in the repository. No other 74 class and no 75 has been seen.
+rediscovery in the repository.
+- About 2.5 thread-days of ILS at K ≥ 74 gave 5 independent hits, all
+  the saved class.
+- A crossover campaign gave 9 more hits, also the saved class, but that
+  was leakage from parents near the 74.
+- No other 74 class and no 75 has been seen.
+
+**The reachable 73 level looks saturated.** The archive holds 120
+classes of 73. A one-hour 5-thread run that restarts whenever it re-enters
+a known class re-entered known classes 5,286 times and found 3 new ones.
 
 **Learned move ranking with an immediate label hurts (heuristic,
 negative).** The model predicts the immediate outcome of a forced
@@ -54,7 +63,15 @@ contains a 74 within k exchanges, so 75s are excluded too.
 - Positive controls: the 7 classes of 73 near the saved 74 return it at
   k=1.
 - An independent second implementation (exchange.cpp plus
-  check_exchange.py) agrees where it has been run so far.
+  check_exchange.py) agrees for k ≤ 9 on all 105 classes then archived.
+- Classes added later are swept with distance.cpp only. The count is now
+  100 far classes, plus 15 near classes that are the 74 minus a point or
+  three cells from it.
+
+**No 74 or 75 near any invariant core found (exact, one
+implementation).** None of the 728 classes of invariant 72s found by the
+orbit-level search has a 74 within 9 exchanges, and none of the 28
+classes of invariant 73s within 10.
 
 These are local statements about specific basins. They explain why
 search stalls there, and they justify restarting a walk that re-enters a
