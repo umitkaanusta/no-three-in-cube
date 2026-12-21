@@ -399,7 +399,7 @@ stays legal. The largest restrictions have 60 (n=8, mean 58), 48 (n=9),
 sub-cubes lose the shell. These are no better than random starts, so no
 campaign was run. Pool: build/a7/research/compression/bigseeds.txt.
 
-## E14. Long symmetric-pairing campaign (running)
+## E14. Long symmetric-pairing campaign (finished)
 
 long81: SYMG=7 PSYM=0.3, NOVEL=1 NOVELMIN=73, KNOWN=archive, seed 81,
 6 threads × 10,800 s. Log: build/a7/research/ml/long81.log.
@@ -456,3 +456,20 @@ exactly to k=11.
 5 far classes added after the first cross-check (from E10 and E11b):
 0 solutions. Every far class now has two-implementation agreement for
 k ≤ 9.
+
+**Final (E14 + E15).**
+
+| run | budget | iterations | distinct sets | new classes | 74s |
+|---|---|---|---|---|---|
+| long81 (SYMG=7, K=75) | 6 thr × 10,800 s | 2.25 × 10⁹ | 2,225 × 73 | 0 (7,578 revisits) | 1, the saved class |
+| cap12 (K=74) | 3 thr × 7,200 s | 7.2 × 10⁸ | 287 × 73 | 0 (1,128 revisits) | 0 |
+| cap11 (K=73) | 2 thr × 7,200 s | 5.0 × 10⁸ | 227 × 72 in 19 classes | n/a | 0, and no 73 |
+
+The archive still holds 121 classes, with exactly one 74 class. The
+long81 74 canonicalises to the saved 74.
+
+Decision: the ILS-reachable 73 landscape is saturated. Under a ceiling
+of 11 per coordinate plane the reachable maximum is 72; under a
+ceiling of 12 it is 73, and every class found there is already known.
+More runs of these dynamics will not produce a new basin. Stop
+spending CPU on them.
