@@ -65,8 +65,8 @@ contains a 74 within k exchanges, so 75s are excluded too.
 - An independent second implementation (exchange.cpp plus
   check_exchange.py) agrees for k ≤ 9 on all 105 classes then archived.
 - Classes added later are swept with distance.cpp only. The count is now
-  100 far classes, plus 15 near classes that are the 74 minus a point or
-  three cells from it.
+  102 far classes, plus 18 near classes (overlap at least 72 with the
+  74), which are the 74 minus a point or a few cells from it.
 
 **No 74 or 75 near any invariant core found (exact, one
 implementation).** None of the 728 classes of invariant 72s found by the
