@@ -1,6 +1,6 @@
 # a(7): what we know, what we proved, and what failed
 
-Status on 20 December 2026, branch `attack-a7`. This sits between
+Status on 21 December 2026, branch `attack-a7`. This sits between
 [HANDOFF.md](HANDOFF.md) (the full lab notebook, with every command) and a
 paper. Each result here points to its source and its section of the handoff.
 **Exhaustive** means a complete search that found nothing. **Estimate**
@@ -12,7 +12,9 @@ a(n) is the largest set of points in {0,…,n−1}³ with no three on a line,
 at any angle or spacing. Known exactly for n ≤ 6:
 1, 8, 16, 28, 40, 64 (see the [README](../README.md)).
 
-**74 ≤ a(7) ≤ 84.**
+**74 ≤ a(7) ≤ 80** using [Yu's reported upper bound](https://doi.org/10.5281/zenodo.25471019).
+Our own completed bound is 84. We have not repeated Yu's full run.
+The [target-80 search](yu80/README.md) leaves 2,938 profiles open.
 
 * Lower bound: an explicit 74 ([witness](../witnesses/n7_74_c05_ord2_ls.txt)),
   checked in Lean. Its only nontrivial symmetry is one reflection.
@@ -202,6 +204,15 @@ guarantees a hit on some axis pair. This reduces the raw catalogue
 to 1,364,719,972,346,273,780 triples, 28.2% below all 48 placements.
 The fixed-pair counting optimum remains unchanged. See “A 40-placement
 cover” in the handoff.
+
+### A choice of dense planes at 75
+
+Choose the direction guaranteed by section 3.2. In 37,179 of 38,289
+profiles up to reversal, three equally spaced layers each hold at least
+10 points and together hold at least 33. In the remaining 1,110 profiles
+the largest three each hold at least 11 and sum to at least 36, with
+arbitrary spacing. Two enumerations in [windows.py](yu80/windows.py)
+check the split. See [the table and pilot](yu80/README.md).
 
 ### Equally spaced planes (exact necessary condition)
 

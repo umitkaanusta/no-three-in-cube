@@ -1,9 +1,17 @@
 # Side seven research handoff
 
-Work on `attack-a7`. The goal is an exact value. The current interval is
+Work on `attack-a7`. The goal is an exact value. The interval from our own computations is
 **74–84**. The lower bound has a Lean proof. The upper bound comes from
 one C++ search with internal cross-checks. See [README](README.md) for
 the case split. Independent reproduction of the upper bound is outstanding.
+
+## 21 December 2026 update for CC
+
+Yu reports **74–80**. See [the 80 search and 75 split](yu80/README.md)
+for source, build, results and next experiment. Start with the 173
+unequally spaced profiles with gap ratio 1 to 2. Keep the 80 search
+separate. Its MML and MLM rectangles are complete and independently
+rechecked at the final DFS stage. Sixteen other types remain open.
 
 See [perpendicular planes](#perpendicular-planes-at-75) for unrestricted
 constraints on a 75. The symmetry result below is independent of them.
