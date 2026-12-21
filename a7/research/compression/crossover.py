@@ -43,7 +43,10 @@ def repair(pts):
 if __name__ == "__main__":
     count, seed, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     random.seed(seed)
-    arch = list(load_archive())
+    import os
+    maxov = int(os.environ.get("MAXOV", 99))  # parents with overlap74 <= MAXOV only (leakage control)
+    arch = [c for c, line in load_archive().items() if int(line.split()[1]) <= maxov]
+    print("parents", len(arch))
     with open(out, "w") as f:
         sizes = []
         for _ in range(count):

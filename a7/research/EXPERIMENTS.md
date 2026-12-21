@@ -353,3 +353,53 @@ At about 33 min: 539 distinct 73s, one 74 (saved class, t=486 s, about
 archive pairs under random cube images, joined at a random axis cut, then
 greedily repaired. Mean size 59.4, max 70. Run: INITS=children,
 NOVEL=1, NOVELMIN=73, seed 71, 5 threads × 3600 s.
+
+**E10 final (3600 s × 5 threads).** One 74 (saved class); 5 new 73
+classes (4 far, 1 = the 74 minus a point).
+
+**E11 result: leakage.** In about 11 min, 9 distinct 74 sets, all the
+saved class. That is 10–20× the baseline rate, but the parents included
+the saved 74 and its near family, so crossover rebuilt it. All 9 new
+archive classes from E11 are the 74 minus a point (overlap 73). Stopped.
+
+## E11b. Crossover seeds from far-family parents only (leakage control)
+
+MAXOV=42 (99 parents), 1,500 children (mean 59.4, max 73), seed 72,
+5 threads. At 30 min: 1,585 distinct 73s, **no 74**.
+
+**Interpretation.** Far-family material does not recombine into the 74.
+The E11 rate was entirely leakage. Crossover is a cheap generator of
+many distinct 73s, but there is no evidence it reaches new 74 basins.
+
+## E12. Exact neighbourhoods of invariant seeds (Track C ← B)
+
+The 1,310 invariant sets from E8 form 756 classes:
+- 728 classes of 72: case 5: 488, case 1: 97, case 2: 77, case 4: 55,
+  case 6: 11;
+- 28 classes of 73: case 5: 23, case 4: 3, case 6: 2.
+
+All overlap the saved 74 in fewer than 60 points.
+[neigh.py](patterns/neigh.py) with SEEDS=, gain 2 for 72s (any 74, hence
+any 75, within k) and gain 1 for 73s:
+- **all 728 classes of 72: zero hits for k ≤ 9** (about 4 s each);
+- **all 28 classes of 73: zero hits for k ≤ 10**.
+
+Logs: build/a7/research/patterns/neigh-2sym.log, neigh-1sym.log.
+
+**Interpretation.** No 75 (or 74) sits within 9–10 exchanges of any
+invariant core found. This is evidence against the simplest
+"invariant core plus few defects" form of a 75, though only for the
+cores found.
+
+## E13. Seeds from larger-grid witnesses (negative, no campaign)
+
+Restrict the n=8–11 witnesses to every contiguous 7×7×7 sub-cube, which
+stays legal. The largest restrictions have 60 (n=8, mean 58), 48 (n=9),
+40 (n=10) and 36 (n=11) points: the big witnesses are hollow and their
+sub-cubes lose the shell. These are no better than random starts, so no
+campaign was run. Pool: build/a7/research/compression/bigseeds.txt.
+
+## E14. Long symmetric-pairing campaign (running)
+
+long81: SYMG=7 PSYM=0.3, NOVEL=1 NOVELMIN=73, KNOWN=archive, seed 81,
+6 threads × 10,800 s. Log: build/a7/research/ml/long81.log.
