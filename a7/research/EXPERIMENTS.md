@@ -403,3 +403,33 @@ campaign was run. Pool: build/a7/research/compression/bigseeds.txt.
 
 long81: SYMG=7 PSYM=0.3, NOVEL=1 NOVELMIN=73, KNOWN=archive, seed 81,
 6 threads × 10,800 s. Log: build/a7/research/ml/long81.log.
+
+**E4 k=12 (stopped).** One class finished k=12 (no hit). At about 10 h
+for all 120 classes on 5 cores, the value per CPU-hour was too low, so
+the run was replaced by E15.
+
+## E15. ILS under plane ceilings (Track A ↔ C)
+
+**Rationale.** The M=12 regime (largest coordinate plane 12) carries
+about 80% of the estimated exhaustive cost at 75, and ceiling 11 is the
+regime of WRITEUP 3.4. Heuristic maxima under ceilings show how much
+slack these cases have. Any 74 with all planes ≤ 12 would be a new class,
+since the saved 74 has a 13-plane.
+
+**Method.** `PLANECAP=c` in ils.cpp:
+- adds are allowed only if every axis plane through the cell has room;
+- (1,2)-swaps account for shared planes;
+- forced insertions also delete a random point from each full plane.
+
+Checked: 1,237 sets from a cap-12 test are legal and have every plane
+≤ 12.
+
+**Pilots (1 thread).**
+- Cap 12: 73 reached within 60 s (1,237 distinct 72/73).
+- Cap 11: best 72 in 120 s (3,949 distinct 71/72). No 73.
+
+**Campaigns.**
+- cap12: K=74, NOVEL on 73s, 3 threads × 7200 s, seed 91.
+- cap11: K=73, LOGMIN=72, 2 threads × 7200 s, seed 92.
+
+Logs: build/a7/research/ml/cap12.log, cap11.log.

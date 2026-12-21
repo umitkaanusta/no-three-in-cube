@@ -36,6 +36,7 @@ int n, C, K, NL;
 vector<vector<int>> cells, thru;
 vector<int> pairLine;
 vector<char> forbid;
+int planeCap = 99;  // PLANECAP: every coordinate plane holds at most this many points
 static double envd(const char* k, double d) { const char* v = getenv(k); return v ? atof(v) : d; }
 
 void buildLines() {
@@ -126,11 +127,21 @@ struct St {
         for (int l : thru[u]) if (occ[l]-- == 2) for (int v : cells[l]) blk[v]--, blkSum[v] -= l;
     }
     bool ok(int q) const { return !in[q] && !forbid[q] && tabu[q] <= it; }
+    int pl(int q, int a) const { return a == 0 ? q / (n * n) : a == 1 ? n + q / n % n : 2 * n + q % n; }
+    // room for q (and optionally q2) after removing p (-1: none)
+    bool room(int q, int p = -1, int q2 = -1) const {
+        if (planeCap >= 99) return true;
+        for (int a = 0; a < 3; a++) {
+            int P = pl(q, a), c = psize[P] + 1 - (p >= 0 && pl(p, a) == P) + (q2 >= 0 && pl(q2, a) == P);
+            if (c > planeCap) return false;
+        }
+        return true;
+    }
     void addFree() {
         vector<int> fr;
         for (int q = 0; q < C; q++) if (ok(q) && blk[q] == 0) fr.push_back(q);
         shuffle(fr.begin(), fr.end(), rng);
-        for (int q : fr) if (blk[q] == 0 && !in[q]) add(q);
+        for (int q : fr) if (blk[q] == 0 && !in[q] && room(q)) add(q);
     }
     // points of S on line l (occ==2)
     void pairOn(int l, int& a, int& b) { a = b = -1; for (int v : cells[l]) if (in[v]) { if (a < 0) a = v; else b = v; } }
@@ -151,6 +162,7 @@ struct St {
                 int q1 = c[i], q2 = c[j], l = pairLine[q1 * C + q2];
                 // after removing p, line(q1,q2) must hold no point of S
                 if (l >= 0 && occ[l] - (in[p] && pairLine[p * C + q1] == l ? 1 : 0) > 0) continue;
+                if (!room(q1, p) || !room(q2, p, q1)) continue;
                 rem(p); tabu[p] = it + 1; add(q1); add(q2);
                 return true;
             }
@@ -166,6 +178,7 @@ struct St {
             int p = (rng() & 1) ? a : b;
             if (keep[p]) p = p == a ? b : a;
             if (keep[p]) continue;
+            if (!room(q, p)) continue;
             rem(p); tabu[p] = it + 2; add(q);
             addFree();
         }
@@ -176,6 +189,14 @@ struct St {
             int a, b; pairOn(l, a, b);
             int p = (rng() & 1) ? a : b;
             rem(p); tabu[p] = it + tenure;
+        }
+        if (planeCap < 99) for (int a = 0; a < 3; a++) {  // make room in full planes
+            int P = pl(q, a);
+            while (psize[P] >= planeCap) {
+                vector<int> c; for (int v : S) if (pl(v, a) == P && !keep[v]) c.push_back(v);
+                if (c.empty()) break;
+                int v = c[rng() % c.size()]; rem(v); tabu[v] = it + tenure;
+            }
         }
         add(q);
     }
@@ -318,6 +339,7 @@ int main(int argc, char** argv) {
     n = atoi(argv[1]); K = atoi(argv[2]); limit = atof(argv[3]);
     int seed = atoi(argv[4]), T = atoi(argv[5]);
     if (argc > 6) outF = fopen(argv[6], "a");
+    if (getenv("PLANECAP")) planeCap = atoi(getenv("PLANECAP"));
     C = n * n * n; buildLines(); forbid.assign(C, 0); if (C <= 343) buildG(), buildSym48();
     if (getenv("INITS")) {
         FILE* f = fopen(getenv("INITS"), "r"); char buf[8192];
