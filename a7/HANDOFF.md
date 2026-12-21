@@ -6365,3 +6365,21 @@ thread (verify.py OK). n=7 K=73 in 0.7 s on 12 threads. K=74 from random:
 none in 120 s on 12 threads (18.7M steps, best excess 1). The older
 breakout.cpp also fails at 74 (4 × 10M steps, best excess 1–2), so its 75
 runs carry little evidence. No 75 attempted with tabu.cpp yet.
+
+## Three-track research program (21 Dec, a7/research/)
+
+Full records: [research/EXPERIMENTS.md](research/EXPERIMENTS.md),
+conclusions: [research/WRITEUP.md](research/WRITEUP.md), layout:
+[research/HANDOFF.md](research/HANDOFF.md). Interval unchanged.
+- Legal-space ILS (research/ml/ils.cpp) reaches 73 in about 2 s per
+  thread and rediscovered the saved 74 from random starts (3 hits in
+  about 0.9 thread-days). No new 74 and no 75.
+- Shared archive research/shared/archive7.txt: 1 class of 74 and 105
+  of 73, all verified and canonical.
+- Exact: none of the 98 far-family 73 classes has a 74 (hence a 75)
+  within 11 exchanges (distance.cpp). Cross-checked for k ≤ 9 by
+  exchange.cpp plus check_exchange.py.
+- Near-symmetry (some g with |S ∩ gS| ≥ |S| − 3) holds for 40/85
+  elite classes and for no legal set of size ≤ 72. An exact census of
+  invariant 74s costs about 8.5 h even for the half turn (case 2).
+- Negative: immediate-label move ranking, mod-7 Fourier structure.

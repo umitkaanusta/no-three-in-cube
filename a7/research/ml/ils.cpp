@@ -99,6 +99,7 @@ vector<int> canonical(const vector<int>& S) {
     return best;
 }
 mutex knownM; set<vector<int>> known; atomic<long long> novelHits{0}, revisits{0};
+vector<vector<int>> inits;  // INITS file: '#'-index lines; each restart loads one at random
 atomic<bool> stopAll{false};
 atomic<long long> totalIter{0};
 mutex outM; FILE* outF = nullptr; set<vector<int>> found;
@@ -229,7 +230,8 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
     long long restart = envd("RESTART", 0), lastImp = 0;
     int logmin = envd("LOGMIN", K);
     double novel = envd("NOVEL", 0); int novelMin = envd("NOVELMIN", K - 1);
-    if (init && !init->empty()) s.load(*init);
+    if (!inits.empty()) s.load(inits[s.rng() % inits.size()]);
+    else if (init && !init->empty()) s.load(*init);
     s.localSearch();
     vector<int> cur = s.S, best = s.S;
     int walkBest = s.S.size();
@@ -275,6 +277,7 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
         for (int q : forced) s.keep[q] = 0;
         int ns = s.S.size(), cs = cur.size();
         if (restart && s.it - lastImp > restart) {
+            if (!inits.empty()) s.load(inits[s.rng() % inits.size()]); else
             s.load(init ? *init : vector<int>{}); s.localSearch(); cur = s.S; lastImp = s.it;
             if (getenv("VERBOSE")) fprintf(stderr, "restart walkbest=%d\n", walkBest);
             walkBest = 0; continue;
@@ -288,6 +291,7 @@ void worker(int seed, const vector<int>* init, int* bestOut) {
             else {
                 revisits++;
                 if ((s.rng() % 1000000) < novel * 1e6) {  // known basin: restart elsewhere
+                    if (!inits.empty()) s.load(inits[s.rng() % inits.size()]); else
                     s.load(init ? *init : vector<int>{}); s.localSearch(); cur = s.S; lastImp = s.it; walkBest = 0; continue;
                 }
             }
@@ -315,6 +319,17 @@ int main(int argc, char** argv) {
     int seed = atoi(argv[4]), T = atoi(argv[5]);
     if (argc > 6) outF = fopen(argv[6], "a");
     C = n * n * n; buildLines(); forbid.assign(C, 0); if (C <= 343) buildG(), buildSym48();
+    if (getenv("INITS")) {
+        FILE* f = fopen(getenv("INITS"), "r"); char buf[8192];
+        while (f && fgets(buf, sizeof buf, f)) {
+            if (buf[0] != '#') continue;
+            vector<int> v; char* t = strtok(buf + 1, " \n");
+            for (; t; t = strtok(nullptr, " \n")) v.push_back(atoi(t));
+            if (!v.empty()) inits.push_back(v);
+        }
+        if (f) fclose(f);
+        fprintf(stderr, "loaded %zu seed sets\n", inits.size());
+    }
     if (getenv("KNOWN")) {  // '#' index lines or archive7 lines (size ov src xyz...)
         FILE* kf = fopen(getenv("KNOWN"), "r"); char buf[8192];
         while (kf && fgets(buf, sizeof buf, kf)) {

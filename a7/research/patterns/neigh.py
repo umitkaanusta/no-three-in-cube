@@ -1,6 +1,7 @@
 """Exact exchange neighbourhoods of archived classes with distance.cpp.
 
     python3 a7/research/patterns/neigh.py KMAX GAIN [first last]
+    python3 a7/research/patterns/neigh.py KMAX GAIN new [part parts]   # classes not yet swept
 
 For archive classes first..last (line indices of archive7.txt), test every
 exchange deleting k old points and adding k+GAIN new ones, k=1..KMAX.
@@ -55,9 +56,19 @@ def repair(w, new):
 if __name__ == "__main__":
     kmax, gain = int(sys.argv[1]), int(sys.argv[2])
     arch = list(load_archive().items())
-    lo, hi = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, len(arch))
+    if len(sys.argv) > 3 and sys.argv[3] == "new":
+        # classes not yet swept to kmax: keyed by canonical point string in the done file
+        done_path = B / f"neigh-done-{gain}-{kmax}.txt"
+        done = set(open(done_path).read().split("\n")) if done_path.exists() else set()
+        todo = [i for i, (w, _) in enumerate(arch) if " ".join(f"{a}{b}{c}" for a, b, c in w) not in done]
+        part, parts = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
+        idx = todo[part::parts]
+    else:
+        lo, hi = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, len(arch))
+        idx = range(lo, min(hi, len(arch)))
+        done_path = None
     log = open(B / f"neigh-{gain}.log", "a")
-    for i in range(lo, min(hi, len(arch))):
+    for i in idx:
         w, line = arch[i]
         pts, prob = problem(w)
         for k in range(1, kmax + 1):
@@ -75,3 +86,6 @@ if __name__ == "__main__":
             log.write(msg + "\n"); log.flush()
             if "VERIFIED" in msg:
                 break
+        if done_path is not None:
+            with open(done_path, "a") as f:
+                f.write(" ".join(f"{a}{b}{c}" for a, b, c in w) + "\n")

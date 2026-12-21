@@ -274,3 +274,47 @@ forcing q together with g(q) (probability PSYM, fixed g per walk) finds
 - SYMG=7 PSYM=0.5 / PSYM=1: 4/6 and 0/6. A bug made every walk use the
   central inversion (seed mod 5 was always 0), whose invariant sets top
   out at 72, so this is a negative control. Fixed to cycle cases 2–6.
+
+**K=74 rate, SYMG=5 PSYM=0.5, seed 41, 6 threads × 1200 s.** One 74
+(the saved class) at 567 s. That is 1 in 120 thread-minutes, against 1 in
+200 for the baseline: indistinguishable with single events.
+
+## E9. Campaigns with symmetric pairing (Track A, 1 h × 3 threads each)
+
+Both runs: K=75, LOGMIN=73, ALL=1, RESTART=300000, KNOWN=archive7.txt.
+(a) seed 51, plain; (b) seed 52, SYMG=7 (cases 2–6 by thread), PSYM=0.3.
+
+**Correction.** NOVEL=1 was intended to restart walks that re-enter
+known classes. NOVELMIN defaults to K−1 = 74, so it acted only on 74s and
+both runs were effectively plain ILS, with (b) adding symmetric pairing.
+Future runs must set NOVELMIN=73.
+
+**Results.**
+- (a): 2,455 distinct legal 73s and one 74 (saved class, t=290 s);
+  5 new 73 classes.
+- (b): 2,266 distinct 73s, no 74; 16 new 73 classes.
+- Archive now: 1 class of 74 and 105 of 73, all verified.
+
+**Interpretation.** Plain ILS keeps returning to about 90 known 73
+classes, so its reachable top level looks nearly saturated. Symmetric
+pairing reaches about 3× as many new basins per thread-hour.
+
+## E4 (cont.). Exact sweep of the 21 new classes
+
+`neigh.py 11 1 new i 6`: all 21 new classes give zero hits for k ≤ 11.
+In total, **98 far-family 73 classes have no 74 or 75 within 11
+exchanges**.
+
+## Constructive evidence so far
+
+ILS time in this session at K ≥ 74 is about 0.9 thread-days in total:
+- r74_21: 200 thread-minutes;
+- sym5: 120;
+- nov a/b: 360;
+- r75_31: 900 when finished.
+
+It produced 3 hits of the saved 74 (about one per 150–250
+thread-minutes when hunting 74 or 75), no other 74 class and no 75. If a
+75 had a basin as wide as the 74's under these dynamics, about 4–6 hits
+would be expected. This is weak evidence, since basin widths can differ
+by orders of magnitude.
