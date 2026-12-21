@@ -56,9 +56,18 @@ def repair(w, new):
 if __name__ == "__main__":
     kmax, gain = int(sys.argv[1]), int(sys.argv[2])
     arch = list(load_archive().items())
+    import os
+    if os.environ.get("SEEDS"):  # archive-format file of other seed classes; SIZE= filters by size
+        arch = []
+        for line in open(os.environ["SEEDS"]):
+            t = line.split()
+            if os.environ.get("SIZE") and t[0] != os.environ["SIZE"]:
+                continue
+            arch.append((tuple(tuple(int(c) for c in x) for x in t[3:]), line.rstrip("\n")))
+    tag = os.environ.get("TAG", "")
     if len(sys.argv) > 3 and sys.argv[3] == "new":
         # classes not yet swept to kmax: keyed by canonical point string in the done file
-        done_path = B / f"neigh-done-{gain}-{kmax}.txt"
+        done_path = B / f"neigh-done-{gain}-{kmax}{tag}.txt"
         done = set(open(done_path).read().split("\n")) if done_path.exists() else set()
         todo = [i for i, (w, _) in enumerate(arch) if " ".join(f"{a}{b}{c}" for a, b, c in w) not in done]
         part, parts = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
@@ -67,7 +76,7 @@ if __name__ == "__main__":
         lo, hi = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, len(arch))
         idx = range(lo, min(hi, len(arch)))
         done_path = None
-    log = open(B / f"neigh-{gain}.log", "a")
+    log = open(B / f"neigh-{gain}{tag}.log", "a")
     for i in idx:
         w, line = arch[i]
         pts, prob = problem(w)

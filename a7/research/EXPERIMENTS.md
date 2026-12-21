@@ -318,3 +318,38 @@ thread-minutes when hunting 74 or 75), no other 74 class and no 75. If a
 75 had a basin as wide as the 74's under these dynamics, about 4–6 hits
 would be expected. This is weak evidence, since basin widths can differ
 by orders of magnitude.
+
+## E4 (complete). Independent cross-check
+
+neigh_check.py k ≤ 9 on all 105 classes of 73 then in the archive, 6
+processes, 54 CPU-minutes in total. Solutions occur only for the 7 near
+classes (overlap 72), at k=1, each giving the saved 74. **For every far
+class both implementations agree: no 74 for k ≤ 9.** k=10, 11 rest on
+distance.cpp alone. Logs: build/a7/research/patterns/check-*.log.
+
+Later classes:
+- E10 added two far classes (overlap 27, 24): k ≤ 11 clean, 18–32 s
+  each at k=11. They are not yet cross-checked.
+- A third E10 class has overlap 73 (the saved 74 minus a point).
+
+**Tally: 100 far classes with no 74 or 75 within 11 exchanges.**
+
+## E2c. Long 75 hunt (Track A)
+
+r75_31: K=75, LOGMIN=74, P=0.01, RESTART=300000, seed 31, 5 threads ×
+10,800 s (900 thread-minutes, 1.88 × 10⁹ iterations). One 74 at
+t=8,575 s (saved class). No 75.
+
+## E10. ILS restarts seeded from invariant sets (Track A ← B)
+
+INITS = the 1,310 invariant 72/73 sets from E8 (symils). NOVEL=1,
+NOVELMIN=73, KNOWN=archive, seed 61, 5 threads × 3600 s.
+At about 33 min: 539 distinct 73s, one 74 (saved class, t=486 s, about
+40 thread-minutes), 3 new 73 classes (two far, one the 74 minus a point).
+
+## E11. ILS restarts seeded from slab-crossover children (Track B5)
+
+[crossover.py](compression/crossover.py): 1,500 children of random
+archive pairs under random cube images, joined at a random axis cut, then
+greedily repaired. Mean size 59.4, max 70. Run: INITS=children,
+NOVEL=1, NOVELMIN=73, seed 71, 5 threads × 3600 s.
