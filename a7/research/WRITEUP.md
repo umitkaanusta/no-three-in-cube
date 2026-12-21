@@ -63,8 +63,9 @@ contains a 74 within k exchanges, so 75s are excluded too.
 - Positive controls: the 7 classes of 73 near the saved 74 return it at
   k=1.
 - An independent second implementation (exchange.cpp plus
-  check_exchange.py) agrees for k ≤ 9 on all 105 classes then archived.
-- Classes added later are swept with distance.cpp only. The count is now
+  check_exchange.py) agrees for k ≤ 9 on every far class: the first 105
+  classes, then the 5 far classes added later.
+- k = 10, 11 rest on distance.cpp alone. The count is now
   102 far classes, plus 18 near classes (overlap at least 72 with the
   74), which are the 74 minus a point or a few cells from it.
 

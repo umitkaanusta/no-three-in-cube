@@ -451,3 +451,8 @@ classes:
 The searchable 73 level appears to have about 120 classes up to
 symmetry: 102 far, 18 near the 74. Every far class has been swept
 exactly to k=11.
+
+**E4 cross-check of the later far classes.** neigh_check.py k ≤ 9 on the
+5 far classes added after the first cross-check (from E10 and E11b):
+0 solutions. Every far class now has two-implementation agreement for
+k ≤ 9.
