@@ -433,3 +433,21 @@ Checked: 1,237 sets from a cap-12 test are legal and have every plane
 - cap11: K=73, LOGMIN=72, 2 threads × 7200 s, seed 92.
 
 Logs: build/a7/research/ml/cap12.log, cap11.log.
+
+**Interim at about 20 min.**
+- cap12: 81 distinct 73s (all planes ≤ 12), **0 new classes**, all
+  already in the archive. No 74.
+- cap11: 118 distinct 72s in 12 classes, no 73.
+- long81 (E14): 1,029 distinct 73s, **0 new classes**, no 74.
+
+**Saturation.** Several different dynamics now return only known 73
+classes:
+- plain;
+- symmetric pairing;
+- invariant seeds;
+- crossover seeds;
+- ceiling 12.
+
+The searchable 73 level appears to have about 120 classes up to
+symmetry: 102 far, 18 near the 74. Every far class has been swept
+exactly to k=11.
