@@ -643,3 +643,12 @@ exhaustive search is unaffected.
 
 **Next.** The 5-layer slabs (8 classes) are the natural follow-up. If they
 pass, a linear certificate needs 6 of the 7 layers.
+
+## E20. Extremal ladder on equally spaced triples (sampling, negative)
+
+Split 75 by W, the heaviest equally spaced layer triple over all axes
+(33 <= W <= 39 with planes <= 13), and price each rung. Estimated total is about
+4.5e5 CPU-years, against 26,500 for budget.cpp. Rung 34 alone is 3.3e5. Caps
+inherited from higher rungs save about 25% at W = 33 and nothing measurable at
+W = 36. Controls: all 4,898 sets of 40 and no 41 at side five.
+Decision: drop it. See [../ladder/README.md](../ladder/README.md).

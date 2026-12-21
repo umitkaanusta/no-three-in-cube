@@ -1,0 +1,63 @@
+K=75 W=39 MX=13 caps=1 profiles 3453 groups 8
+  heights 036 sizes 13,13,13 profiles 446 pairs 1200566 cpu-years 0.000418 +- 2.1e-05
+  heights 135 sizes 13,13,13 profiles 339 pairs 48789 cpu-years 1.03e-05 +- 4e-06
+  heights 456 sizes 13,13,13 profiles 794 pairs 15189 cpu-years 4.37e-06 +- 2.3e-06
+  heights 123 sizes 13,13,13 profiles 429 pairs 2147 cpu-years 1.99e-06 +- 7.5e-08
+  heights 345 sizes 13,13,13 profiles 430 pairs 2223 cpu-years 1.95e-06 +- 8.3e-08
+RESULT W 39 caps 1 cpu_years 0.0004427 se 2.1e-05 gen_share 0.03 triples 9.993e+06 us_per_triple 1398 starts 2.813e+05 nodes 2.763e+10 pairs 1284796 cut 0 unsampled 0 top_share 0.02 sols 0
+K=75 W=38 MX=13 caps=1 profiles 7255 groups 24
+  heights 036 sizes 13,12,13 profiles 338 pairs 7296 cpu-years 0.119 +- 0.013
+  heights 036 sizes 12,13,13 profiles 652 pairs 705 cpu-years 0.00848 +- 0.0033
+  heights 024 sizes 13,13,12 profiles 42 pairs 31 cpu-years 0.000165 +- 4.7e-05
+  heights 123 sizes 13,12,13 profiles 203 pairs 13 cpu-years 0.000149 +- 0.00012
+  heights 246 sizes 13,13,12 profiles 352 pairs 23 cpu-years 0.000137 +- 3.2e-05
+RESULT W 38 caps 1 cpu_years 0.1295 se 0.013 gen_share 0.01 triples 4.584e+09 us_per_triple 891.4 starts 6.525e+07 nodes 8.314e+12 pairs 8375 cut 0 unsampled 0 top_share 0.05 sols 0
+K=75 W=37 MX=13 caps=1 profiles 9266 groups 50
+  heights 036 sizes 13,11,13 profiles 229 pairs 690 cpu-years 9.36 +- 3.1
+  heights 036 sizes 12,12,13 profiles 465 pairs 182 cpu-years 3.61 +- 1
+  heights 036 sizes 11,13,13 profiles 408 pairs 86 cpu-years 0.302 +- 0.21
+  heights 135 sizes 13,12,12 profiles 150 pairs 37 cpu-years 0.202 +- 0.13
+  heights 135 sizes 13,11,13 profiles 226 pairs 7 cpu-years 0.132 +- 0.12
+RESULT W 37 caps 1 cpu_years 13.69 se 3.3 gen_share 0.00 triples 2.131e+11 us_per_triple 2027 starts 1.167e+10 nodes 9.047e+14 pairs 1233 cut 0 unsampled 0 top_share 0.21 sols 0
+K=75 W=36 MX=13 caps=1 profiles 8680 groups 82
+  heights 036 sizes 12,12,12 profiles 156 pairs 1644 cpu-years 1.05e+03 +- 1.6e+02
+  heights 036 sizes 11,12,13 profiles 252 pairs 82 cpu-years 117 +- 36
+  heights 036 sizes 12,11,13 profiles 273 pairs 94 cpu-years 99.3 +- 20
+  heights 036 sizes 11,13,12 profiles 200 pairs 99 cpu-years 62.7 +- 34
+  heights 135 sizes 12,11,13 profiles 120 pairs 25 cpu-years 42.9 +- 20
+RESULT W 36 caps 1 cpu_years 1415 se 1.7e+02 gen_share 0.00 triples 1.738e+13 us_per_triple 2571 starts 1.259e+12 nodes 9.875e+16 pairs 2324 cut 0 unsampled 0 top_share 0.08 sols 0
+K=75 W=35 MX=13 caps=1 profiles 5944 groups 119
+  heights 036 sizes 12,11,12 profiles 79 pairs 1018 cpu-years 1.01e+04 +- 1.8e+03
+  heights 036 sizes 11,12,12 profiles 135 pairs 646 cpu-years 7.36e+03 +- 1.3e+03
+  heights 036 sizes 11,11,13 profiles 126 pairs 92 cpu-years 2.48e+03 +- 5.5e+02
+  heights 036 sizes 12,10,13 profiles 118 pairs 80 cpu-years 2.22e+03 +- 4.5e+02
+  heights 036 sizes 10,13,12 profiles 55 pairs 51 cpu-years 581 +- 3.7e+02
+RESULT W 35 caps 1 cpu_years 2.468e+04 se 2.4e+03 gen_share 0.00 triples 8.229e+14 us_per_triple 946.5 starts 7.218e+13 nodes 1.864e+18 pairs 2439 cut 0 unsampled 0 top_share 0.06 sols 0
+K=75 W=34 MX=13 caps=1 profiles 2398 groups 148
+  heights 036 sizes 11,11,12 profiles 49 pairs 1151 cpu-years 1.99e+05 +- 1.7e+04
+  heights 036 sizes 10,12,12 profiles 24 pairs 181 cpu-years 3.84e+04 +- 6.5e+03
+  heights 036 sizes 10,11,13 profiles 21 pairs 130 cpu-years 2.54e+04 +- 5.6e+03
+  heights 036 sizes 12,10,12 profiles 21 pairs 115 cpu-years 2.34e+04 +- 6e+03
+  heights 036 sizes 11,10,13 profiles 29 pairs 62 cpu-years 1.43e+04 +- 3.6e+03
+RESULT W 34 caps 1 cpu_years 3.277e+05 se 2e+04 gen_share 0.00 triples 1.785e+16 us_per_triple 579.3 starts 1.642e+15 nodes 2.653e+19 pairs 2346 cut 0 unsampled 0 top_share 0.02 sols 0
+K=75 W=33 MX=13 caps=1 profiles 293 groups 66
+  heights 036 sizes 11,11,11 profiles 3 pairs 73892 cpu-years 3.64e+04 +- 5.8e+02
+  heights 012 sizes 11,11,11 profiles 5 pairs 37968 cpu-years 1.05e+04 +- 4.3e+02
+  heights 456 sizes 10,11,12 profiles 9 pairs 17850 cpu-years 6.18e+03 +- 2.9e+02
+  heights 456 sizes 11,10,12 profiles 7 pairs 11063 cpu-years 4.9e+03 +- 2.3e+02
+  heights 012 sizes 11,12,10 profiles 5 pairs 13117 cpu-years 4.33e+03 +- 2.5e+02
+RESULT W 33 caps 1 cpu_years 9.448e+04 se 1.1e+03 gen_share 0.01 triples 1.785e+17 us_per_triple 16.7 starts 1.187e+16 nodes 4.651e+18 pairs 246401 cut 0 unsampled 0 top_share 0.00 sols 0
+K=75 W=36 MX=13 caps=0 profiles 8680 groups 82
+  heights 036 sizes 12,12,12 profiles 156 pairs 1089 cpu-years 642 +- 87
+  heights 036 sizes 12,11,13 profiles 273 pairs 261 cpu-years 189 +- 42
+  heights 036 sizes 11,12,13 profiles 252 pairs 98 cpu-years 67 +- 25
+  heights 036 sizes 13,10,13 profiles 127 pairs 48 cpu-years 46.6 +- 18
+  heights 036 sizes 11,13,12 profiles 200 pairs 111 cpu-years 31.6 +- 26
+RESULT W 36 caps 0 cpu_years 1054 se 1.1e+02 gen_share 0.00 triples 1.78e+13 us_per_triple 1869 starts 1.19e+12 nodes 7.286e+16 pairs 2030 cut 0 unsampled 0 top_share 0.06 sols 0
+K=75 W=33 MX=13 caps=0 profiles 293 groups 66
+  heights 036 sizes 11,11,11 profiles 3 pairs 41309 cpu-years 5.04e+04 +- 8.2e+02
+  heights 012 sizes 11,11,11 profiles 5 pairs 26300 cpu-years 1.6e+04 +- 6.6e+02
+  heights 456 sizes 10,11,12 profiles 9 pairs 18658 cpu-years 8.18e+03 +- 5.5e+02
+  heights 456 sizes 11,10,12 profiles 7 pairs 9786 cpu-years 7.04e+03 +- 4e+02
+  heights 012 sizes 11,10,12 profiles 7 pairs 6714 cpu-years 5.96e+03 +- 3.3e+02
+RESULT W 33 caps 0 cpu_years 1.255e+05 se 1.6e+03 gen_share 0.01 triples 1.801e+17 us_per_triple 22 starts 2.402e+16 nodes 6.42e+18 pairs 151607 cut 0 unsampled 0 top_share 0.00 sols 0

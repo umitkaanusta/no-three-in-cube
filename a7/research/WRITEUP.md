@@ -1,7 +1,8 @@
 # Three-track research program on a(7): verified conclusions
 
-Status 21 Dec 2026. Interval unchanged: **74 ≤ a(7) ≤ 84** (82 reported
-by Wessel, unchecked). Details, seeds and budgets are in
+Status 21 Dec 2026. Interval: **74 ≤ a(7) ≤ 80** using
+[Yu's reported bound](https://doi.org/10.5281/zenodo.25471019), not repeated in
+full here. Our own completed bound is 84. Details, seeds and budgets are in
 [EXPERIMENTS.md](EXPERIMENTS.md). "Exact" means an exhaustive computation
 with a positive control. "Heuristic" means search evidence only.
 

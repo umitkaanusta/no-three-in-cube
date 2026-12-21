@@ -2,7 +2,9 @@
 
 Read [EXPERIMENTS.md](EXPERIMENTS.md) for every experiment record and
 [WRITEUP.md](WRITEUP.md) for the verified conclusions. The main notebook
-is [../HANDOFF.md](../HANDOFF.md). Interval unchanged: **74 ≤ a(7) ≤ 84**.
+is [../HANDOFF.md](../HANDOFF.md). Interval: **74 ≤ a(7) ≤ 80** using
+[Yu's reported bound](https://doi.org/10.5281/zenodo.25471019), which we have not
+repeated in full. Our own completed bound is 84.
 
 ## Layout
 
@@ -29,7 +31,7 @@ is [../HANDOFF.md](../HANDOFF.md). Interval unchanged: **74 ≤ a(7) ≤ 84**.
 
 ## Status (21 Dec)
 
-- **Interval unchanged, 74 ≤ a(7) ≤ 84.** No 75 and no new 74 class.
+- **Interval 74 ≤ a(7) ≤ 80** (Yu, reported; our own bound is 84). No 75 and no new 74 class.
   Every 74 found (5 hits, about 2 thread-days of ILS in total) is the
   saved class.
 - Exact local result: 100 far-family 73 classes have no 74 or 75 within

@@ -93,8 +93,8 @@ python3 a7/yu80/run.py gpu MMK --threads 40 --limit 2 --logs build/a7/yu80/gpu-t
 ## A smaller menu for 75
 
 By section 3.2 of [the writeup](../WRITEUP.md), choose an axis with
-all layers ≤ 13. Of 38,289 possible size profiles modulo reversal,
-37,179 have equally spaced heights with all three sizes ≥ 10 and sum
+all layers ≤ 13. Of 37,289 possible size profiles modulo reversal,
+36,179 have equally spaced heights with all three sizes ≥ 10 and sum
 ≥ 33. Otherwise choose the three largest layers, allowing arbitrary gaps.
 
 | Largest sizes | Exceptional profiles |

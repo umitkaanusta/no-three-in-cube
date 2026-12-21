@@ -1,0 +1,31 @@
+K=41 W=20 exact triples 0 nodes 0 starts 0 cpu 0 s sets 0
+K=41 W=21 exact triples 1797 nodes 1797 starts 0 cpu 0.001501 s sets 0
+K=41 W=22 exact triples 371927 nodes 371927 starts 0 cpu 0.09487 s sets 0
+K=41 W=23 exact triples 2.81309e+07 nodes 2.81309e+07 starts 0 cpu 27.66 s sets 0
+K=41 W=24 exact triples 1.11534e+08 nodes 1.11535e+08 starts 524 cpu 65.81 s sets 0
+K=41 W=25 exact triples 6.68057e+07 nodes 6.68192e+07 starts 693 cpu 71.88 s sets 0
+K=41 W=26 exact triples 4.15336e+06 nodes 4.15406e+06 starts 68 cpu 16.13 s sets 0
+K=41 W=27 exact triples 87653 nodes 87653 starts 0 cpu 2.349 s sets 0
+K=41 W=28 exact triples 882 nodes 882 starts 0 cpu 0.1447 s sets 0
+K=41 W=29 exact triples 0 nodes 0 starts 0 cpu 0.007766 s sets 0
+K=41 W=30 exact triples 0 nodes 0 starts 0 cpu 0.0001232 s sets 0
+K=41 distinct sets over all rungs:        0
+K=40 W=20 exact triples 160 nodes 160 starts 0 cpu 9.696e-05 s sets 0
+K=40 W=21 exact triples 128703 nodes 128703 starts 0 cpu 0.1067 s sets 0
+K=40 W=22 exact triples 3.24854e+07 nodes 3.24854e+07 starts 0 cpu 8.546 s sets 0
+K=40 W=23 exact triples 2.80231e+08 nodes 2.80246e+08 starts 1909 cpu 201.4 s sets 0
+K=40 W=24 exact triples 5.86522e+08 nodes 5.87035e+08 starts 38036 cpu 263.1 s sets 458
+K=40 W=25 exact triples 9.57717e+07 nodes 9.6008e+07 starts 10895 cpu 93.61 s sets 3720
+K=40 W=26 exact triples 4.54525e+06 nodes 4.56926e+06 starts 640 cpu 24.56 s sets 720
+K=40 W=27 exact triples 87918 nodes 88067 starts 13 cpu 2.392 s sets 0
+K=40 W=28 exact triples 882 nodes 882 starts 0 cpu 0.1631 s sets 0
+K=40 W=29 exact triples 0 nodes 0 starts 0 cpu 0.006644 s sets 0
+K=40 W=30 exact triples 0 nodes 0 starts 0 cpu 0.0001375 s sets 0
+K=40 distinct sets over all rungs:     4898
+K=41 RESULT W 24 caps 1 cpu_years 2.256e-06 se 1.6e-09 gen_share 0.73 triples 1.115e+08 us_per_triple 0.6385 starts 570.7 nodes 1.115e+08 pairs 5478396 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 25 caps 1 cpu_years 2.03e-06 se 1.5e-09 gen_share 0.80 triples 6.691e+07 us_per_triple 0.9574 starts 888.3 nodes 6.692e+07 pairs 5884391 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 26 caps 1 cpu_years 3.718e-07 se 2.4e-10 gen_share 0.92 triples 4.136e+06 us_per_triple 2.837 starts 56.48 nodes 4.136e+06 pairs 6043789 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 27 caps 1 cpu_years 3.96e-08 se 2.2e-11 gen_share 0.98 triples 8.758e+04 us_per_triple 14.27 starts 0 nodes 8.758e+04 pairs 6228353 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 28 caps 1 cpu_years 2.931e-09 se 1.5e-12 gen_share 1.00 triples 903.7 us_per_triple 102.4 starts 0 nodes 903.7 pairs 6413660 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 29 caps 1 cpu_years 1.212e-10 se 5.7e-14 gen_share 1.00 triples 0 us_per_triple inf starts 0 nodes 0 pairs 6450823 cut 0 unsampled 0 top_share 0.00 sols 0
+K=41 RESULT W 30 caps 1 cpu_years 2.459e-12 se 1.2e-15 gen_share 1.00 triples 0 us_per_triple inf starts 0 nodes 0 pairs 6755199 cut 0 unsampled 0 top_share 0.00 sols 0

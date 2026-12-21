@@ -207,7 +207,7 @@ cover” in the handoff.
 
 ### A choice of dense planes at 75
 
-Choose the direction guaranteed by section 3.2. In 37,179 of 38,289
+Choose the direction guaranteed by section 3.2. In 36,179 of 37,289
 profiles up to reversal, three equally spaced layers each hold at least
 10 points and together hold at least 33. In the remaining 1,110 profiles
 the largest three each hold at least 11 and sum to at least 36, with
