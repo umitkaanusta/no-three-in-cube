@@ -1,0 +1,12 @@
+K=75 W=33 MX=13 caps=1 profiles 293 groups 66
+normals 38
+RESULT W 33 pairs 140319 middles 2204383 sols 0 | base cpu-years 1.296e+05
+  OBL=0 time x1.000 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0
+  OBL=1 time x1.045 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0
+  OBL=2 time x1.414 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0
+K=75 W=36 MX=13 caps=1 profiles 8680 groups 82
+normals 38
+RESULT W 36 pairs 938 middles 6582 sols 0 | base cpu-years 2230
+  OBL=0 time x1.000 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0
+  OBL=1 time x1.000 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0
+  OBL=2 time x1.003 nodes x1.000 root survivors x1.000 | root kill of base survivors 0.000 (time share 0.000) cuts 0

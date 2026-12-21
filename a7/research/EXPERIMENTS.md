@@ -652,3 +652,15 @@ Split 75 by W, the heaviest equally spaced layer triple over all axes
 inherited from higher rungs save about 25% at W = 33 and nothing measurable at
 W = 36. Controls: all 4,898 sets of 40 and no 41 at side five.
 Decision: drop it. See [../ladder/README.md](../ladder/README.md).
+
+## E21. Failing cores and oblique plane bounds on the ladder (sampling, negative)
+
+- **Cores.** Failing board triples keep about 22–25 of 33–35 points. The
+  time-weighted best-case reuse is 20–100× for W = 33–35 and about 1.5× at W = 36, assuming cores are free and
+  never overlap. No violations against the 4,898 sets of 40 at side five.
+- **Oblique bounds.** 38 non-coordinate normals, per-normal exact section
+  maxima, checked at every node. Controls pass (side five complete). At 75
+  they cut nothing: 0 root kills over 140k pairs at W = 33, time ×1.41. The
+  bound misses by a median of about 5 points.
+- **Decision.** Per-normal oblique bounds are dropped. Details in
+  [../ladder/README.md](../ladder/README.md).

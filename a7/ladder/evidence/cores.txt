@@ -1,0 +1,39 @@
+K=40 W=24 MX=10 caps=1 profiles 45 groups 25
+CONTROL 458 known sets belong to rungs <= W
+samples 154799 live 0 triples (self-normalised weights) 9.03e+08 mean us 0.706
+CONTROL near misses 44004 violations 0
+ROOT n 154798 share of triples 1.000 share of time 1.000 | core mean 8.6 of 24 (layers 2.8 2.8 3.0) time-weighted 8.7 p10 7 p50 9 p90 11 | coverage p10 1.25e+03 p50 3.05e+04 p90 4.3e+05 | fewest cores / triples 0.0384 time-weighted 0.0394
+DEEP n 1 share of triples 0.000 share of time 0.000 | core mean 12.0 of 24 (layers 3.0 4.0 5.0) time-weighted 12.0 p10 12 p50 12 p90 12 | coverage p10 2.99e+03 p50 2.99e+03 p90 2.99e+03 | fewest cores / triples 0.000335 time-weighted 0.000335
+K=40 W=25 MX=10 caps=1 profiles 73 groups 36
+CONTROL 4178 known sets belong to rungs <= W
+samples 161723 live 0 triples (self-normalised weights) 1.8e+08 mean us 0.764
+CONTROL near misses 10895 violations 0
+ROOT n 161716 share of triples 1.000 share of time 1.000 | core mean 10.5 of 25 (layers 3.5 3.5 3.5) time-weighted 10.4 p10 8 p50 11 p90 13 | coverage p10 10.8 p50 942 p90 1.78e+04 | fewest cores / triples 0.0958 time-weighted 0.0983
+DEEP n 7 share of triples 0.000 share of time 0.000 | core mean 11.6 of 25 (layers 3.2 5.0 3.4) time-weighted 11.3 p10 11 p50 11 p90 14 | coverage p10 43.4 p50 2.27e+03 p90 2.27e+03 | fewest cores / triples 0.00658 time-weighted 0.00705
+K=40 W=26 MX=10 caps=1 profiles 103 groups 41
+CONTROL 4898 known sets belong to rungs <= W
+samples 131621 live 0 triples (self-normalised weights) 2.41e+07 mean us 0.831
+CONTROL near misses 617 violations 0
+ROOT n 131612 share of triples 1.000 share of time 0.993 | core mean 12.1 of 26 (layers 3.9 4.1 4.1) time-weighted 12.0 p10 9 p50 13 p90 14 | coverage p10 1 p50 44.2 p90 580 | fewest cores / triples 0.192 time-weighted 0.197
+DEEP n 9 share of triples 0.000 share of time 0.007 | core mean 12.3 of 26 (layers 3.6 3.1 5.6) time-weighted 12.2 p10 12 p50 12 p90 14 | coverage p10 10.9 p50 51 p90 51 | fewest cores / triples 0.03 time-weighted 0.0256
+K=75 W=33 MX=13 caps=1 profiles 293 groups 66
+samples 9526 live 0 triples (self-normalised weights) 1.85e+17 mean us 33.6
+ROOT n 8963 share of triples 0.937 share of time 0.206 | core mean 20.2 of 33 (layers 6.8 6.7 6.7) time-weighted 21.1 p10 15 p50 21 p90 24 | coverage p10 66 p50 1.33e+04 p90 8.41e+06 | fewest cores / triples 0.0534 time-weighted 0.0581
+DEEP n 563 share of triples 0.063 share of time 0.794 | core mean 21.8 of 33 (layers 7.3 7.3 7.1) time-weighted 23.0 p10 19 p50 22 p90 24 | coverage p10 314 p50 1.55e+04 p90 2.51e+05 | fewest cores / triples 0.0365 time-weighted 0.0217
+K=75 W=34 MX=13 caps=1 profiles 2398 groups 148
+samples 1333 live 0 triples (self-normalised weights) 2.4e+16 mean us 534
+ROOT n 1226 share of triples 0.931 share of time 0.014 | core mean 23.1 of 34 (layers 7.5 8.0 7.7) time-weighted 24.3 p10 18 p50 23 p90 28 | coverage p10 3.24 p50 422 p90 6.97e+04 | fewest cores / triples 0.104 time-weighted 0.119
+DEEP n 107 share of triples 0.069 share of time 0.986 | core mean 23.7 of 34 (layers 7.4 8.6 7.7) time-weighted 22.9 p10 21 p50 23 p90 27 | coverage p10 36.5 p50 498 p90 1.04e+04 | fewest cores / triples 0.0433 time-weighted 0.00929
+K=75 W=35 MX=13 caps=1 profiles 5944 groups 119
+samples 630 live 0 triples (self-normalised weights) 1.13e+15 mean us 1.14e+03
+ROOT n 567 share of triples 0.927 share of time 0.005 | core mean 23.7 of 35 (layers 7.9 8.0 7.8) time-weighted 24.3 p10 20 p50 24 p90 27 | coverage p10 3.5 p50 113 p90 4.11e+03 | fewest cores / triples 0.109 time-weighted 0.128
+DEEP n 63 share of triples 0.073 share of time 0.995 | core mean 25.3 of 35 (layers 8.3 7.9 9.1) time-weighted 25.1 p10 23 p50 25 p90 28 | coverage p10 2.56 p50 147 p90 1.04e+03 | fewest cores / triples 0.0758 time-weighted 0.0565
+K=75 W=36 MX=13 caps=1 profiles 8680 groups 82
+samples 662 live 0 triples (self-normalised weights) 3.99e+13 mean us 1.58e+03
+ROOT n 631 share of triples 0.968 share of time 0.006 | core mean 23.3 of 36 (layers 7.6 7.9 7.8) time-weighted 23.6 p10 16 p50 25 p90 28 | coverage p10 1 p50 32 p90 1.49e+04 | fewest cores / triples 0.203 time-weighted 0.223
+DEEP n 31 share of triples 0.032 share of time 0.994 | core mean 24.3 of 36 (layers 7.2 8.1 9.0) time-weighted 25.6 p10 20 p50 24 p90 27 | coverage p10 1 p50 21.1 p90 116 | fewest cores / triples 0.258 time-weighted 0.653
+ORDERS=30
+K=75 W=33 MX=13 caps=1 profiles 293 groups 66
+samples 1186 live 0 triples (self-normalised weights) 1.99e+17 mean us 23.2
+ROOT n 1114 share of triples 0.946 share of time 0.281 | core mean 18.0 of 33 (layers 6.0 5.8 6.1) time-weighted 19.2 p10 12 p50 18 p90 22 | coverage p10 521 p50 2.25e+05 p90 6.56e+08 | fewest cores / triples 0.0371 time-weighted 0.0376
+DEEP n 72 share of triples 0.054 share of time 0.719 | core mean 19.6 of 33 (layers 6.2 6.7 6.7) time-weighted 20.0 p10 17 p50 19 p90 22 | coverage p10 1 p50 4.58e+04 p90 9.73e+06 | fewest cores / triples 0.122 time-weighted 0.12

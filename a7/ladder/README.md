@@ -68,3 +68,50 @@ build/a7/ladder/l7 replay witnesses/n7_74_c05_ord2_ls.txt
 build/a7/ladder/l7 sample 33 60 8 2      # rung, seconds, threads, seed
 CAPS=0 build/a7/ladder/l7 sample 33 50 8 2
 ```
+
+## Failing cores (sampling, mixed)
+
+[cores.cpp](cores.cpp), run by [run_cores.sh](run_cores.sh). For each sampled
+failing triple, delete points from the three boards in random order while the
+search still refutes it. What remains is a core. Every triple of boards
+containing a core fails, so one refutation covers them all.
+
+- **Safety check.** At side five no core is contained in any of the 4,898 known
+  sets of 40 that belong to the rung (0 violations at W = 24, 25, 26).
+- **Root** triples fail the first test. **Deep** triples pass it and die
+  later in the search.
+
+| W | deep share of triples | deep share of time | core size, deep | cores per triple, time-weighted |
+|---|---:|---:|---:|---:|
+| 33 | 6.3% | 79% | 21.8 of 33 | 0.022 |
+| 34 | 6.9% | 99% | 23.7 of 34 | 0.009 |
+| 35 | 7.3% | 99% | 25.3 of 35 | 0.057 |
+| 36 | 3.2% | 99% | 24.3 of 36 | 0.65 |
+
+The last column is the number of distinct cores needed per triple, weighted
+by time. It assumes cores are free to find and never overlap, so 20–100× is the
+best case for W = 33–35, and there is almost no reuse at W = 36. Thirty deletion
+orders per triple instead of three shrink W = 33 cores to about 20 points. Cores keep about two thirds of each board. Failures
+have reusable causes, but not small ones.
+
+## Oblique plane bounds (exact control, negative at 75)
+
+`OBL=1|2` adds bounds on 38 plane normals with coefficients up to 2, other
+than the coordinate planes. Every such plane meets each layer in a line, and
+the planes of one normal partition the cube. The planes of each normal must
+hold 75 points between them. `OBL=1` uses row and column caps, `OBL=2` exact
+section maxima. [obl.cpp](obl.cpp) solves the same sampled middles with
+`OBL=0`, 1 and 2.
+
+- **Controls.** With `OBL=2`, side five still gives no 41 and exactly 4,898 sets
+  of 40 ([control5_obl.sh](control5_obl.sh)). The saved 74 is recovered.
+- **Side five.** 41% of root survivors are killed at the root.
+- **At 75 nothing is cut.** W = 33, 140,319 pairs: 0 root kills, nodes ×1.000,
+  time ×1.41 with `OBL=2`. W = 36, 938 pairs: the same, time ×1.003.
+- **Why.** At root survivors the oblique bound misses by 0–11 points, with a
+  median of about 5, for both W = 33 and W = 36. Only 2 of about 600 sampled
+  survivors at W = 36 were cut. Each normal alone is too weak. Adding several
+  normals together is the global LP of the handoff, which was already found
+  to cost more than it saves.
+
+Raw output: [evidence/cores.txt](evidence/cores.txt), [evidence/obl75.txt](evidence/obl75.txt).

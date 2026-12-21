@@ -6,6 +6,7 @@
 //   ladder replay FILE                     completeness control on known sets
 // env: K target, MX plane ceiling, CAPS=0 drops the W caps on y and z,
 // PEN2, PEN3 weights for assigning profiles to spacing 2 and 3, KEEP middles per pair,
+// OBL=1|2 oblique plane bounds (caps or exact), OBLC their largest coefficient,
 // LIMIT CPU seconds per pair (a cut makes the estimate a lower bound).
 #include <algorithm>
 #include <array>
@@ -33,7 +34,8 @@ typedef uint64_t U;
 typedef array<int, N> P;
 const int C = N * N, ROW = (1 << N) - 1;
 int K = 75, MX = 13, W, CAPS = 1;
-double PEN2 = 5, PEN3 = 200;  // cost weights of spacing 2 and 3 when assigning profiles
+double PEN2 = 5, PEN3 = 200;
+int OBLG = 0, OBLC = 2;  // oblique plane bounds: 0 off, 1 row and column caps, 2 exact maxima  // cost weights of spacing 2 and 3 when assigning profiles
 U L[C][C];                 // cells of the board on the line through two cells
 U E[N][N][N][C][C];        // E[h][i][j][p][q]: cell of layer h on the line (i,p)(j,q)
 vector<array<int, 3>> AP;
@@ -104,6 +106,37 @@ bool feasible(const P &lo, P u) {
   return low <= K && rec(rec, 0, slack);
 }
 struct Node { U b[N], f[N]; int fixed; };
+// Every plane a x + b y + c z = d not parallel to the layers meets layer x = u in a line.
+// With c = +-1 its lattice points are (u, v, c(d - a u - b v)), with b = +-1 they are
+// (u, b(d - a u - c v), v). Both maps are affine lattice bijections, so the section is a
+// board in (u, v) coordinates with the same lines. The planes of one normal partition the cube.
+struct OPlane { signed char m[N][N]; };
+vector<vector<OPlane>> NORM;
+thread_local int OSLACK[2];  // smallest remaining slack over normals at the last call
+void initObl() {
+  NORM.clear();
+  for (int a = -OBLC; a <= OBLC; a++) for (int b = -OBLC; b <= OBLC; b++) for (int c = -OBLC; c <= OBLC; c++) {
+    if (!b && !c) continue;
+    int g = abs(a); for (int x : {abs(b), abs(c)}) { int y = x; while (y) { int t = g % y; g = y; y = t; } }
+    if (g != 1 || (a ? a : b ? b : c) < 0) continue;
+    if (!a && ((b == 1 && !c) || (!b && c == 1))) continue;  // coordinate sections, already bounded
+    if (abs(c) != 1 && abs(b) != 1) continue;
+    int lo = 1 << 30, hi = -lo;
+    for (int x = 0; x < N; x++) for (int y = 0; y < N; y++) for (int z = 0; z < N; z++) lo = min(lo, a * x + b * y + c * z), hi = max(hi, a * x + b * y + c * z);
+    vector<OPlane> ps; int total = 0;
+    for (int d = lo; d <= hi; d++) {
+      OPlane p; int k = 0;
+      for (int u = 0; u < N; u++) for (int t = 0; t < N; t++) {
+        int y, z;
+        if (abs(c) == 1) y = t, z = c * (d - a * u - b * y); else z = t, y = b * (d - a * u - c * z);
+        p.m[u][t] = y >= 0 && y < N && z >= 0 && z < N ? (k++, y * N + z) : -1;
+      }
+      total += k; if (k) ps.push_back(p);
+    }
+    if (total != C * N) { fprintf(stderr, "normal %d %d %d does not partition\n", a, b, c); exit(1); }
+    NORM.push_back(ps);
+  }
+}
 int secmax(U fx, U fr, int openrows) {
   // Largest legal board containing fx plus cells of fr (rows in openrows).
   int best = 0, base = pc(fx);
@@ -126,6 +159,37 @@ int secmax(U fx, U fr, int openrows) {
   rec(rec, 0, fx, fr, 0);
   return base + best;
 }
+int capRC(U fx, U fs, int open) {
+  int r = 0, c = 0;
+  for (int i = 0; i < N; i++) {
+    int k = pc(fx >> (N * i) & ROW); r += k + (open >> i & 1 ? min(2, pc(fs >> (N * i) & ROW)) : 0);
+    U col = 0; for (int y = 0; y < N; y++) col |= 1ull << (N * y + i);
+    k = pc(fx & col); c += k + min(max(0, 2 - k), pc(fs & col));
+  }
+  return min(r, c);
+}
+// Some normal whose planes cannot hold K points refutes the node.
+bool oblique(const U *b, const U *fr, int open, int level) {
+  U FX[2 * N * 3 + 1], FS[2 * N * 3 + 1]; int ub[2 * N * 3 + 1];
+  for (auto &ps : NORM) {
+    int tot = 0, n = ps.size();
+    for (int i = 0; i < n; i++) {
+      U fx = 0, fs = 0;
+      for (int u = 0; u < N; u++) { U src = open >> u & 1 ? fr[u] : b[u]; U &dst = open >> u & 1 ? fs : fx;
+        for (int t = 0; t < N; t++) { int m = ps[i].m[u][t]; if (m >= 0 && (src >> m & 1)) dst |= 1ull << (N * u + t); } }
+      FX[i] = fx; FS[i] = fs; tot += ub[i] = capRC(fx, fs, open);
+    }
+    if (tot < K) return false;
+    if (level < 2) { OSLACK[0] = min(OSLACK[0], tot - K); continue; }
+    for (int i = 0; i < n; i++) {
+      if (ub[i] <= pc(FX[i])) continue;
+      int v = min(ub[i], secmax(FX[i], FS[i], open));
+      tot -= ub[i] - v; if (tot < K) return false;
+    }
+    OSLACK[1] = min(OSLACK[1], tot - K);
+  }
+  return true;
+}
 U section(const U *b, int dir, int c) {
   U r = 0;
   for (int h = 0; h < N; h++) {
@@ -135,7 +199,7 @@ U section(const U *b, int dir, int c) {
   return r;
 }
 struct Search {
-  long nodes = 0, starts = 0, sols = 0;
+  long nodes = 0, starts = 0, sols = 0; int obl = OBLG;
   double deadline = 1e99; bool cut = false;
   vector<array<U, N>> *out = nullptr;
   bool test(const Node &n, const vector<P> &in, vector<P> &alive) {
@@ -181,7 +245,7 @@ struct Search {
       }
       if (!feasible(lo[d], u[d])) return false;
     }
-    return true;
+    return !obl || oblique(n.b, fr, open, obl);
   }
   void run(const Node &n, const vector<P> &in) {
     nodes++;
@@ -285,7 +349,8 @@ struct Acc { double n = 0, s = 0, s2 = 0, nodes = 0, triples = 0, starts = 0, so
 int main(int c, char **v) {
   auto env = [](const char *n, int d) { return getenv(n) ? atoi(getenv(n)) : d; };
   K = env("K", K); MX = env("MX", MX); CAPS = env("CAPS", 1); PEN2 = env("PEN2", 5); PEN3 = env("PEN3", 200);
-  init();
+  OBLG = env("OBL", 0); OBLC = env("OBLC", 2);
+  init(); initObl();
   string mode = c > 1 ? v[1] : "";
   if (mode == "replay") {
     // Every orientation with x planes <= MX must be recovered from its own heaviest x triple.
