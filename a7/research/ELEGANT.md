@@ -19,7 +19,7 @@ S always denotes a hypothetical legal 75.
 | The archive's "none of 120 admits two" follows from knowing only one class of 74 | proved, from the exact 11-exchange result |
 | The analogue of the conjecture is false at n = 5, and true at n = 3, 4 and 6 | computer-assisted |
 | \|F(A)\| ≤ (2n² − \|A\|)^(3/2) for every n | proved |
-| A 75 yields at least 74 classes of 74, 2,652 of 73 and 2,596 asymmetric 73s with two inequivalent asymmetric extensions (before: 61, 1,232, 378) | computer-assisted |
+| A 75 yields at least 75 classes of 74, 2,677 of 73 and 2,597 asymmetric 73s with two inequivalent asymmetric extensions (before: 61, 1,232, 378) | computer-assisted |
 | A legal set of 73 or more points has stabilizer of order 1, 2, 3 or 6 | computer-assisted |
 | No linear argument from line capacities can rule out two free cells | proved, from the TRIPLES.md certificate |
 
@@ -162,35 +162,41 @@ The archive attains orders 1, 2 and 6 at size 73.
 
 **Theorem 7 (computer-assisted).** The subsets of a legal 75 include at least
 
-* **74** inequivalent 74s,
-* **2,652** inequivalent 73s,
-* **2,596** inequivalent asymmetric 73s, each with two inequivalent asymmetric
+* **75** inequivalent 74s, so all one-point deletions are inequivalent,
+* **2,677** inequivalent 73s,
+* **2,597** inequivalent asymmetric 73s, each with two inequivalent asymmetric
   extensions to 74.
 
 *Proof.* If g maps S∖A onto S∖B with |A| = |B|, then D(g) ⊆ A and D(g⁻¹) ⊆ B.
 
-*One point.* Then ρ(g) = 1, A = D(g) and B = D(g⁻¹). For an involution A = B. By Theorem 5
-the only other possibility is one threefold axis, and g and g⁻¹ give the same
-unordered pair. So at most one pair of the 75 deletions is equivalent.
+*Triangle completion.* Let g have order 3 and ρ(g) = 1, with partial triangle T and U = S∖T.
+If S contains two vertices of T, rotation shows that every two vertices can be added to U. A collinear triple in
+U ∪ T would then contain all of T, which is an equilateral triangle. So U ∪ T is a legal invariant 76.
+Since 76 ≡ 1 mod 3 and the axis holds at most two points, it has exactly one fixed point. Removing that point gives a symmetric 75,
+a contradiction. Hence S contains just one vertex p of T, and D(g) = D(g⁻¹) = {p}.
+(This argument is from [THREEFOLD.md](THREEFOLD.md), rechecked here.)
 
-*Two points.* Any two equivalent deletions are related directly by some g, so the number of
-classes is at least 2775 minus the number of equivalent pairs.
-The involution t with ρ(t) = 1, if any, pairs {p,x} with {p,tx}: at most 37 pairs.
-The threefold axis with ρ = 1, if any, gives at most 73 pairs. An involution with
-ρ = 2 fixes its deletion pair. The noninvolutions with ρ = 2 form at most
-13 further inverse pairs, one equivalence each. The total is 37 + 73 + 13 = 123.
-Without the threefold axis it is 37 + 14 = 51, leaving 2,724.
+*One point.* Then ρ(g) = 1, A = D(g) and B = D(g⁻¹). For involutions A = B. Orders 4 and 6 are excluded by
+Theorem 5, and for order 3 A = B by triangle completion. So all 75 deletions are inequivalent.
 
-*Two extensions.* Discard deletion pairs {p,q} for which S∖{p,q}, S∖{p} or S∖{q} is
-symmetric, or the last two are equivalent. The special involution removes the 74 pairs containing its point.
-The threefold axis costs at most 74 in total. (If D(g) = D(g⁻¹), discard the 74 pairs
-containing that point. Otherwise one pair is discarded and at most 73 equivalences remain.)
-Elements with ρ = 2 cost at most 13 + 18 = 31. This leaves 2775 − 74 − 74 − 31 = 2,596. ∎
+*Two points.* Any two equivalent deletions are related directly by some g.
+The involution t with ρ(t) = 1, if any, pairs {p,x} with {p,tx} and costs at most 37 classes.
+The threefold axis with ρ = 1, if any, permutes the 74 pairs containing p. Here |U| = 74, so U has two fixed points and 24
+triangles, and the cost is 48. An involution with ρ = 2 fixes its deletion pair. The noninvolutions with ρ = 2 form at most
+13 further inverse pairs, one equivalence each. This leaves 2775 − 37 − 48 − 13 = 2,677.
+Without the threefold axis it is 2775 − 37 − 14 = 2,724.
 
-If the threefold case were excluded, the numbers would be 75, 2,724 and 2,669.
+*Two extensions.* Discard the pairs {p,q} for which S∖{p,q}, S∖{p} or S∖{q} is symmetric. The two special
+points lie in at most 147 pairs. Elements with ρ = 2 cost at most 13 + 18 = 31. This leaves 2775 − 147 − 31 = 2,597. ∎
+
+If the threefold case were excluded, the last two numbers would be 2,724 and 2,669.
+The remaining threefold case is a C3-invariant 74 with two axis points and a free off-axis triangle whose three sides are
+each blocked by one point of U. The blockers form a full orbit in the same plane x+y+z = constant.
+
+[BRIDGES.md](BRIDGES.md) proves most of Theorem 5 by hand when a(7) = 75.
 
 **What this does not give.** These are consequences of a 75, not a contradiction.
-Corollary 3 says that not even one of the 74 classes is known. That
+Corollary 3 says that not even one of the 75 classes is known. That
 is circumstantial evidence, and searches reach some classes far more easily than others.
 
 ## 4. Direction B: two prescribed free cells
