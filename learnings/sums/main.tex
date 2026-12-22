@@ -24,7 +24,8 @@ progression, and let $S$ be a set of $k$ group elements with distinct doubles.
 We ask how many unordered pairs of distinct elements of $A$ can have their sum
 in $S$. The trivial bound is $k|A|/2$. We prove the sharp bounds $3|A|/4$ for
 $k=2$ and $|A|$ for $k=3$. For every $k\ge3$ the best constant lies between
-$(k+1)/4$ and $k/3$, and at $k=4$ it exceeds the lower value. As a
+$(k+1)/4+(k-3)/(2^{k+1}-4)$ and $k/3$, so between $9/7$ and $4/3$ for $k=4$.
+Sets symmetric about a point never exceed $(k+1)/4$. As a
 consequence, at most $|A|$ secants of a cap $A$ in $\F_3^n$ pass through any
 three given points outside $A$. The case $k=3$ is formalized in Lean~4.
 \end{abstract}
@@ -51,10 +52,11 @@ $A\subseteq G$ and all admissible $S\subseteq G$ with $|S|=k$. So $f(1)=1/2$.
 We have $f(2)=\frac34$ and $f(3)=1$, and both values are attained. For every
 $k\ge3$,
 \[
- \frac{k+1}{4}\le f(k)\le\frac k3 .
+ \frac{k+1}{4}+\frac{k-3}{2^{k+1}-4}\le f(k)\le\frac k3 .
 \]
 The sequence $f(k)/k$ is nonincreasing, so it has a limit in
-$[\frac14,\frac13]$. Moreover $f(4)\ge\frac97>\frac54$.
+$[\frac14,\frac13]$. In particular $\frac97\le f(4)\le\frac43$ and
+$\frac{23}{15}\le f(5)\le\frac53$.
 \end{theorem}
 
 Admissibility cannot be dropped. In $\F_2^n$ every set is progression-free by
@@ -141,18 +143,90 @@ $S$ consist of $\mathbf 1$ and $k-1$ of the elements $\mathbf 1\pm e_i$. Then
 \]
 For $k=2$ and $k=3$ this meets the upper bounds $3/4$ and $1$.
 
-\paragraph{Four sums.}
-Let $A=\{0,1,3,4,9,10,12\}\subset\Z$. The base $3$ digits of its elements are $0$ or $1$, so $A$
-is progression-free as before. For $S=\{4,10,12,13\}$ the pairs are
+\paragraph{Cutting off a corner.}
+Let $k\ge3$, $m=k-1$, and remove the corner $\mathbf 1$ from the cube:
+$A=\{0,1\}^m\setminus\{\mathbf 1\}$, with $S=\{\mathbf 1\}\cup\{\mathbf 1-e_i:1\le i\le m\}$.
+The sum $\mathbf 1$ is attained by the $2^{m-1}-1$ complementary pairs other than
+$\{0,\mathbf 1\}$. The sum $\mathbf 1-e_i$ is attained when $x_i=y_i=0$ and the other
+coordinates are complementary. These $2^{m-2}$ pairs do not contain $\mathbf 1$. So
 \[
-\begin{array}{ll}
- 4: & \{0,4\},\{1,3\}\\
- 10: & \{0,10\},\{1,9\}\\
- 12: & \{0,12\},\{3,9\}\\
- 13: & \{1,12\},\{3,10\},\{4,9\}
-\end{array}
+ \frac{N_S(A)}{|A|}=\frac{2^{m-1}-1+m2^{m-2}}{2^m-1}
+ =\frac{k+1}{4}+\frac{k-3}{2^{k+1}-4}.
 \]
-so $N_S(A)=9$ and $f(4)\ge9/7$. This completes the proof. \qed
+Every degree in the sum graph is $1$ plus the number of zero coordinates, so the
+removed corner had degree $1$, below the average. For $m=3$, reading the
+coordinates as base $3$ digits gives
+$A=\{0,1,3,4,9,10,12\}\subset\Z$ and $S=\{4,10,12,13\}$, with nine pairs. This
+completes the proof. \qed
+
+\section{Symmetric sets and two sets}
+
+\begin{proposition}\label{sym}
+If $A=c-A$ for some $c\in G$, then $N_S(A)\le\frac{k+1}4|A|$ for every
+admissible $S$ with $|S|=k$.
+\end{proposition}
+\begin{proof}
+Count ordered pairs $(x,y)$ in $A$ with $x+y=s\in S$, allowing $x=y$; there are
+at least $2N_S(A)$. For fixed $s$, $s-x\in A$ means $x-(s-c)\in A$, so there are
+$|A\cap(A+\delta)|$ of them with $\delta=s-c$. The elements $\delta=s-c$ have
+distinct doubles, so at most one has $2\delta=0$, and it contributes at most $|A|$.
+If $2\delta\ne0$, no $x$ has both $x-\delta$ and $x+\delta$ in $A$, as these
+would form a progression with $x$. So the pairs $(x-\delta,x)$ in $A$ are
+disjoint, and $|A\cap(A+\delta)|\le|A|/2$. In total
+$2N_S(A)\le|A|+(k-1)|A|/2$.
+\end{proof}
+
+The full cube $\{0,1\}^m$ is symmetric and attains this bound. So every example
+beating $(k+1)/4$, such as the cube without a corner, is asymmetric.
+
+The problem can also be stated for two sets and differences. Let $D$ be a set
+of $k$ elements with distinct doubles, and $B_0,B_1$ finite progression-free sets,
+in any abelian group. Put $e=\#\{(u,w)\in B_0\times B_1:u-w\in D\}$.
+
+\begin{proposition}\label{two-sets}
+$f(k)$ is the supremum of $e/(|B_0|+|B_1|)$ over all such $B_0,B_1,D$.
+\end{proposition}
+\begin{proof}
+Given $A$ and $S$, take $B_0=A$, $B_1=-A$ and $D=S$. Then $e$ counts the ordered
+pairs of $A$ with sum in $S$, so $e\ge2N_S(A)$, while $|B_0|+|B_1|=2|A|$.
+Conversely, given $B_0,B_1,D$ in $L$, put
+$A=\{(u,1):u\in B_0\}\cup\{(-w,-1):w\in B_1\}$ and $S=D\times\{0\}$ in
+$L\times\Z$. A sum in $S$ has second coordinate $0$, so it pairs $(u,1)$ with
+$(-w,-1)$, and its first coordinate is $u-w$. Hence $N_S(A)=e$ and
+$|A|=|B_0|+|B_1|$. In a progression $p+q=2r$ in $A$ the second coordinates force
+all three points into the same part, where they form a progression in $B_0$ or
+in $-B_1$. So $A$ is progression-free, and $S$ is admissible.
+\end{proof}
+
+In this form the sum graph is bipartite, and one may assume $0\in D$ by
+translating $B_1$. The cube without a corner becomes
+$B_0=\{0,1\}^m\setminus\{\mathbf 1\}$, $B_1=\{0,1\}^m\setminus\{0\}$ and
+$D=\{0,-e_1,\dots,-e_m\}$: $w$ is joined to $u$ when $w=u$ or $w$ covers $u$.
+
+\section{Four sums}
+For $|S|=4$ and each $3$-subset $T$ of $S$, let $\Gamma_T$ be the subgraph of the
+sum graph with the colours in $T$, and $\tau_T$ its number of components without a
+cycle, isolated vertices included.
+
+\begin{proposition}\label{four}
+If $|S|=4$, then $3N_S(A)=4|A|-\sum_T\tau_T$. Hence $N_S(A)=\frac43|A|$ only if
+no $\Gamma_T$ has a component without a cycle, and in particular every element of $A$
+lies in at least two pairs.
+\end{proposition}
+\begin{proof}
+The vertex set $C$ of a component of $\Gamma_T$ is progression-free, so by Theorem
+\ref{three} the component has at most $|C|$ edges, that is, at most one cycle. So
+$\Gamma_T$ has exactly $|A|-\tau_T$ edges. Every pair lies in three of the four
+graphs $\Gamma_T$, so $3N_S(A)=\sum_T(|A|-\tau_T)$. A vertex in at most one pair is
+isolated in some $\Gamma_T$.
+\end{proof}
+
+For the cube without a corner at $m=3$ the sum is $1$: in the bipartite form the
+three colours $-e_1,-e_2,-e_3$ form two trees, and the other three graphs have no
+tree components. So $f(4)=\frac43$ would need examples where almost every component of
+every $\Gamma_T$ contains a cycle. The constraints from two and three colours
+alone allow this: they are met if every colour has $|A|/3$ pairs. A search in
+cyclic groups of odd order up to $25$ found nothing above $\frac97$.
 
 \section{Consequences}
 \begin{corollary}
@@ -193,7 +267,7 @@ in the $7\times7\times7$ grid.
 What is $\lim_{k\to\infty}f(k)/k$? It lies between $\frac14$ and $\frac13$.
 \end{question}
 \begin{question}
-What is $f(4)$? We know $\frac97\le f(4)\le\frac43$.
+Is $f(4)=\frac97$? Is the cube without a corner optimal for every $k$?
 \end{question}
 
 \section{Formalization}

@@ -4,7 +4,7 @@ Theory that came out of the work on the 7×7×7 cube and stands without it.
 
 | Folder | Result | Status |
 |---|---|---|
-| [sums](sums/main.tex) | In a set with no three-term progression, 2 sums account for at most 3\|A\|/4 pairs and 3 sums for at most \|A\|, both sharp. For k ≥ 3 sums the best constant is between (k+1)/4 and k/3 | hand proofs. The case of 3 sums is checked in Lean ([ThreeSums.lean](sums/ThreeSums.lean), run `sh learnings/sums/check.sh`) |
+| [sums](sums/main.tex) | In a set with no three-term progression, 2 sums account for at most 3\|A\|/4 pairs and 3 sums for at most \|A\|, both sharp. For k ≥ 3 sums the best constant is between (k+1)/4 + (k−3)/(2^(k+1)−4) and k/3, so 9/7 ≤ f(4) ≤ 4/3. Symmetric sets never beat (k+1)/4 | hand proofs. The case of 3 sums is checked in Lean ([ThreeSums.lean](sums/ThreeSums.lean), run `sh learnings/sums/check.sh`) |
 | [latin](latin/main.tex) | A partial Latin square over F_q with no three collinear points has at most q² − q points, sharp for every prime power q ≥ 3, unique for odd q ≥ 149. On the integer grid the maximum is n² − O(n^1.525) | hand proofs. Even q, uniqueness and the bound for general n rely on published theorems |
 | [OTHER.md](OTHER.md) | Smaller reusable tools, with what is already known | notes |
 
