@@ -11,6 +11,7 @@ axis line, since any two coordinates determine the third. So it is a complete La
 | H(7,c) is legal exactly for c = 2, 3, 4, 5 | hand proof, checked exactly |
 | H(7,3) and H(7,4) extend to a legal 64 | exact computation |
 | For an odd prime n, every point of a complete Latin square of order n lies on a wrapped collinear triple (mod n) in each coordinate plane through it | hand proof |
+| For an odd prime p, the largest partial Latin square of order p with no wrapped collinear triple has exactly p(p−1) points | hand proof, examples checked for p ≤ 13 |
 | No complete legal Latin square for n = 5, 7 | still computer-assisted (AXIS.md) |
 
 ## 1. Legality
@@ -66,4 +67,36 @@ gives layers that are. This does **not** prove that none is legal: a wrapped tri
 
 Neither 7 + 1 nor 7 works as a modulus here. The sides below 7 with good optima have n + 1 prime. This explains a construction, not an upper bound: it gives no reason yet why 75 is impossible.
 
-Replay: `python3 a7/research/axis/multiplicative.py` (about 2 s).
+## 5. How many entries must be missing if lines wrap
+
+**Theorem 3.** Let p be an odd prime. A partial Latin square of order p with no three points collinear mod p has at most p(p−1) points, and this is attained by
+
+    Q(k) = {(x,y,z) : xy + yz + zx ≡ k (mod p)},    −k a nonresidue.
+
+*Proof of the bound.* A layer with p points would be a full permutation, which Lemma 2 excludes. So each of the p layers misses at least one entry.
+
+*Q(k) has p(p−1) points.* For fixed x the equation is (y+x)(z+x) ≡ k + x². The right side is never 0, because −k is a nonresidue. So y + x takes each nonzero
+value once and determines z. Each layer has p − 1 points, with at most one in every row and column. The equation is symmetric, so the same holds in all directions.
+
+*No wrapped triple.* On a line with direction (u,v,w) the equation has degree at most two in t. Three solutions make it an identity, so the whole line lies in Q(k). But on Q(k) none of x+y, y+z, z+x is ever
+0, by the factorisation above. Along the line each of them is linear in t without a zero, hence constant. So u+v = v+w = w+u = 0, which gives u = v = w = 0 as p is odd. ∎
+
+**Corollary 4.** ℓ(p) ≥ p(p−1) for every odd prime p. This gives 6, 20, 42 for p = 3, 5, 7. The true values are 8, 23, 47. So with real lines the missing entries drop from 3, 5, 7 to 1, 2, 2.
+
+**Corollary 5.** Let A be a legal partial Latin square with 49 − d points in the 7-cube. In each direction at least 7 − d layers are full, and every point of a full layer lies on a wrapped triple
+that is not a true one. This needs at least three triples per layer, so A has at least 9(7 − d) wrapped triples inside coordinate planes. For the largest size possible in a 75, d = 3, that is 36.
+
+## 6. Single layers cannot give the missing 24
+
+The target for a bipartite 75 is that two disjoint legal partial Latin squares miss at least 24 entries together. [AXIS.md](AXIS.md), Theorem 6, already has 75 points that obey every line inside a coordinate plane.
+Deleting one point of it leaves two disjoint partial Latin squares with 74 points, missing 24. So conditions inside coordinate planes can never prove more than 24, and a proof of 24 from them would have to be exactly tight.
+The slack has to come from lines that leave the coordinate planes. Whether the planes alone allow a bipartite 75 is not decided here.
+
+**Limits.** Theorem 3 is about wrapped lines, and a 75 must contain many wrapped triples (a set in AG(3,7) without any has at most 50 points). So the theorem does not bound a 75. It shows what the boundary of the cube is worth:
+at side 7 it saves a single partial Latin square five entries.
+
+**A start at side 5.** Centre the coordinates at 0. Up to the symmetries of the square, only one legal full layer uses the centre cell: (0,0), (1,1), (−1,2), (2,−2), (−2,−1), which has eight images. In a complete legal
+Latin square of order 5 every central axis line has one point, so such a layer occurs in all three directions. A hand proof that no such square exists could start from these.
+
+Replay: `python3 a7/research/axis/multiplicative.py` (about 2 s) and
+`python3 a7/research/axis/quadric.py` (seconds).
