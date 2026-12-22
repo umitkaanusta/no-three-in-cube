@@ -267,3 +267,28 @@ I do not regard this as close. More local symmetrisation should be dropped: Theo
 
 `stuck.py` checks Corollary 4 against all 2,217 pairs at side five. The side-five statements rest on the complete census of 4,898 optima.
 Total compute was about 13 CPU-minutes, including a final replay of `solved.py`, `stuck.py` and `arithmetic.py`.
+
+## 11. What the two exceptions have in common, and whether it carries over to side seven
+
+Call a legal set *doubly blocked* if b(x) ≥ 2 for every empty cell x: no point can be added at the cost of deleting only one.
+A doubly blocked set satisfies the one-point lemma (Corollary 4) for all 19 involutions at once, because every mirror cell tp with p ∈ D is an empty cell. So the test that does almost all the work in Section 7 never fires.
+
+**Side five** (all 119 classes of optima, best size of a t-invariant legal subset of S ∪ tS over the 19 involutions):
+
+| Class | Symmetric | Asymmetric, reaches 40 | Asymmetric, fails |
+|---|---:|---:|---:|
+| some b ≤ 1 | 19 | 82 | **0** |
+| doubly blocked | 13 | 3 | **2** |
+
+Both exceptions are doubly blocked, and only 5 asymmetric classes are. Double blocking is not sufficient for failure, and that b ≤ 1 always led to success is an observation, not a theorem.
+
+**Side seven.** The saved 74 is doubly blocked, and so are 41 of the 120 archived 73s. Nothing known prevents a 75 from being so; an empty cell of the saved 74 lies on about 6 secants on average.
+
+*The test asked for in BRIDGES.md, Section 7.* Of the 45 archived 73s far from every mirror symmetry (δ ≥ 19), 17 were examined within the time limit. For each involution t the solver decided whether S ∪ tS holds a t-invariant legal set of 73 points,
+core deletions allowed. **None was found: 294 of the 323 cases were proved impossible and 29 were undecided.** For 6 of the 17 sets all 19 involutions were proved impossible. Some of these sets have a cell with b = 1, so at side seven
+failure does not even need double blocking.
+
+These 73s are not optimal, one solver was used, and the sets are not a random sample. So this does not show that a 75 would fail. It does show that "large and legal" is not enough, and by the criterion set in BRIDGES.md the symmetrisation route is dropped.
+
+    build/a7/research/venv/bin/python a7/research/extremal/doubly_blocked.py 5
+    build/a7/research/venv/bin/python a7/research/extremal/doubly_blocked.py 7 PART PARTS

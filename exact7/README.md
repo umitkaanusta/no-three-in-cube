@@ -87,3 +87,8 @@ size is probably larger. At about 9 programs a second and 9 per case split, 10^1
 compare with the 26,500 CPU-years of the existing search. Everything here is floating point and proves nothing by itself.
 
 **Verdict.** By the test set in advance, route A with position lists or count patterns is dropped. It would reopen only with a proved special feature of every 75.
+
+## Route C: dropped on 22 December 2026
+
+Most of this was already known in [EXTREMAL.md](../a7/research/EXTREMAL.md), whose Section 11 has the new part. Both side-five exceptions are *doubly blocked*: every empty cell lies on at least two secants, so no
+one-for-one exchange exists. The known 74 has the same property. Of 17 archived 73s far from symmetric, none could be shown to symmetrise without loss, and 6 were proved unable to for all 19 involutions.
