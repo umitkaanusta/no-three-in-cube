@@ -12,6 +12,7 @@ collinear with the empty cell z. These pairs are disjoint.
 | Theorem 3 | a vertex with independent neighbourhood has weight at most 1/27 |
 | Theorem 4 | the test at depth 72 is exact: it has a certificate if and only if a(7) = 74 |
 | Theorem 9 | **a colouring criterion: one good j-subset in every legal 74 is enough** |
+| Theorem 13 | a good subset of guaranteed size from the numbers B_b alone; two-pair cells are the bottleneck |
 | Theorem 5 | **an explicit certificate; the tests are exact at every depth from 68 to 72** |
 
 ## 1. The tests
@@ -280,5 +281,78 @@ rarely freed, and once freed it has many colours to choose from. The dangerous c
 have the fewest choices. By (4) they are limited only together with B_1.
 
 **Next lemma wanted.** For s = 3, 4, …: every legal 74 has an s-subset Y whose freed cells with b_T = 2 can be given distinct colours not used by any C(y).
+
+## 9. Cells with two blocking pairs
+
+Assume there is no legal 75, so B_0 = 0. For Q ⊂ T let K(Q) = F(T∖Q), that is, Q and the empty cells all of whose blocking pairs meet Q.
+
+### Two-pair cells need not have distinct colours
+
+**Lemma 12 (hand proof).** Let Q ⊂ Y ⊂ T and P = T∖Y. Suppose no line through two cells of K(Q) contains a point of Y∖Q. Then a legal set
+containing P has at most |Q| points in K(Q).
+
+*Proof.* Let D ⊂ K(Q) have |Q|+1 cells. (T∖Q) ∪ D has 75 points, so it contains a collinear triple. If at most one of its cells were in D, the other two would be in T∖Q.
+A cell of D∩Q cannot be on such a line because T is legal, and an empty cell of K(Q) cannot because each of its blocking pairs meets Q. So at least two cells of the triple are in D. If the
+third is in T∖Q, it is not in Y∖Q by assumption, so it is in P. In all cases P ∪ D is not legal. ∎
+
+So Theorem 9's conclusion a(7) = 74 also follows if every legal 74 has a Y that splits into blocks Q_1, Q_2, … as in Lemma 12 with F(P) = ∪K(Q_i): a legal set
+containing P then has at most |P| + Σ|Q_i| = 74 points. Blocks of size one are the colours of Lemma 10.
+
+A cell with b_T = 2 freed by x and y lies in K({x,y}). **So if x and y form one block, every two-pair cell they free is harmless, however many there are.** What costs
+something is a two-pair cell whose pairs are hit from two different blocks.
+
+### A guaranteed size
+
+Call {x,y} ⊂ T *bad* if it violates one of the first two conditions of Lemma 10, and let q be the number of bad pairs. As in Theorem 11,
+q ≤ B_1 + (146/13)B_1.
+
+**Theorem 13 (hand proof).** T has a subset Y satisfying Lemma 10 with
+
+    |Y| ≥ 74 ∫₀¹ (1−t)^(2q/74) · Π_{b≥2} (1 − (2t−t²)^(b−1))^(2bB_b/74) dt.
+
+*Proof.* Give the points of T independent uniform times in [0,1]. Put y in Y unless
+
+* some x with {x,y} bad is earlier, or
+* some cell z with b_T(z) ≥ 2 has y in one blocking pair, and each of its other pairs has an earlier point.
+
+Y has no bad pair. It frees no cell z with b_T(z) ≥ 2: otherwise take the first point of Y in each blocking pair of z, and let y be the last of these. All other
+pairs then have an earlier point, so y was not put in Y.
+
+Now let y have time t. Each other point is earlier with probability t, independently. The events "x is not earlier" and "not all other pairs of z have an earlier point" are all
+decreasing in the set of earlier points, so by Harris' inequality the probability that all hold is at least the product. The factors are 1−t for each bad pair at y, and 1 − (2t−t²)^(b−1) for
+each cell z with y in one of its b disjoint pairs. Sum over y and use the inequality of arithmetic and geometric means for the 74 products. A cell with b pairs occurs for 2b points
+and a bad pair for two. ∎
+
+[depth/random_order.py](depth/random_order.py) evaluates the integral from below.
+
+| Numbers of blocking pairs | Integral | So |Y| ≥ |
+|---|---:|---:|
+| all 269 cells with b = 2 | 2.46 | 3 |
+| all with b = 3 | 7.37 | 8 |
+| all with b = 4 | 11.73 | 12 |
+| all with b = 5 | 15.34 | 16 |
+| 40 cells with b = 2, the rest b = 3 | 5.99 | 6 |
+| W | 14.99 | 15 |
+
+**Corollary 14 (hand proof except the integral).** Suppose a(7) = 74. If every legal 74 has B_1 = 0 and B_2 ≤ 3, then certificates exist at depth 66.
+
+*Proof.* Integrate only over t ≤ 2/5, where h = 2t−t² ≤ 0.64 < 2/3. There (1−h^(b−1))^b increases with b ≥ 2: with u = h^(b−1),
+
+    b·log(1/(1−u)) − (b+1)·log(1/(1−uh)) = Σ_{k≥1} (u^k/k)·(b − (b+1)h^k) ≥ 0,
+
+as h^k ≤ h < 2/3 ≤ b/(b+1). So the worst case is B_2 = 3 and 266 cells with b = 3, where the truncated integral still exceeds 7.25. Hence |Y| ≥ 8. The conditions of
+Lemma 10 pass to subsets of Y, so every legal 74 has a good Y of size exactly 8. Apply Theorem 9. ∎
+
+(For h near 1 the monotonicity fails, so the truncation is needed.)
+
+### Conclusion on two-pair cells
+
+* The lemma asked for at the end of Section 8 holds in its simplest form, with no freed cell having b ≥ 2, for s = 3 whenever B_1 = 0 (truncate as in Corollary 14). In general the size depends on B_1 and B_2.
+* Many two-pair cells are the real obstacle to this argument. If all cells had b = 2, it would guarantee only 3 points.
+* Counting full axis lines cannot exclude that: with B_1 = 0, inequality (4) allows all 269. So a bound on B_2 must use other lines.
+* The guarantee is far from the truth on W, 15 against 49 found by colouring, since Theorem 13 frees no cell with b ≥ 2 at all and does not use blocks of size two.
+
+**Next lemma wanted.** A legal 74 cannot have nearly all its empty cells on at most two secants. The 306 pairs of T that agree modulo 2 have empty midpoints, which already gives
+Σ_b b·B_b ≥ 606 + 4e > 2·269. What is missing is that these midpoints cannot pile up on few cells.
 
 [SCALE.md](SCALE.md) puts the fakes there and the depth-1 test here on one scale.
