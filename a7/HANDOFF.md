@@ -6391,3 +6391,30 @@ conclusions: [research/WRITEUP.md](research/WRITEUP.md), layout:
   elite classes and for no legal set of size ≤ 72. An exact census of
   invariant 74s costs about 8.5 h even for the half turn (case 2).
 - Negative: immediate-label move ranking, mod-7 Fourier structure.
+
+## Loop round 1: colouring bound as a search cut (22 Dec, negative)
+
+Idea: prune budget.cpp nodes when the free cells can be covered by few
+colour classes, lines and planes (DEPTH.md, Section 8).
+* **Hand proof.** No such cover beats the LP with all line, plane and
+  maximal clique constraints (DEPTH.md, Proposition 17).
+* **Estimate, sampling only, M=12.** Even at zero cost and applied at
+  every node, that LP saves at most about 1.8x at 75, 5.4x at 80 and 10x
+  at 82. Allowing cuts inside partly built planes, at most about 7x at 75.
+  At 75 it cuts 0 of 158 nodes with two planes fixed.
+* The default SNAP dump omits nodes without children, which carry most
+  of the time at 80 and 82. The samples here logged them too.
+* Gate (10x, growing as the target drops): fails. No pruning code was
+  added. **Estimate for 75 unchanged: about 26,500 CPU-years.**
+* Ideas in a row below 2x: 1.
+
+Reproduce from the root, under bash. The scratch copy only changes which
+nodes are logged. Seeds 211 (all) and 223 (75 only); samples 64, 48 and 8
+for targets 82, 80 and 75.
+
+    d=build/a7/ceiling; mkdir -p $d; export TIES=3 PRUNE=1 SPLIT=8 PYTHONPATH=.:a7
+    sed 's/if(snapOn && c.boards.size()>snapBefore)snapshot/if(snapOn)snapshot/' a7/budget.cpp > $d/all.cpp
+    clang++ -O3 -std=c++17 -mcpu=native -pthread -DREUSE -DSNAP -Ia7 -DN=7 $d/all.cpp -o $d/b7
+    f=$d/s75-1-211; rm -f $f.snap; SNAP=$f.snap $d/b7 75 12 1 8 211 > $f.p
+    build/a7/global/lists < $f.snap > $f.lists
+    .venv/bin/python a7/research/depth/cover_ceiling.py $f.p $f.snap $f.lists

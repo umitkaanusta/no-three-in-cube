@@ -387,4 +387,58 @@ one point of P allows one more point, an empty line two, a full line none. Cover
 for every legal S ⊇ P. For P empty and parallel axis lines this is 98. For the 25 points of Section 8 a cover by colour classes gives 74. The question without any
 assumption is how fast the best bound of this kind must fall as points are added, for **every** legal P.
 
+## 11. One full middle layer is not enough
+
+Let P be the m points of T in the middle layer z = 3, and bound the other six layers by line capacities reduced by P: a line with one point of P allows one more point,
+a line with two allows none.
+
+* Vertical lines alone give m + m·1 + (49−m)·2 = 98, so no gain. The seven rows of each other layer give m + 84.
+* With all lines, the fractional optimum still equals m + 84 for the best sampled P at every m ≤ 11, so it reaches 95 at m = 11 with
+
+      P = 01 05 14 15 20 40 42 52 56 61 66   (cells written yz).
+
+  At m = 12, 13, 14 the largest values met were 95.6, 94.5 and 93.7. These are floating-point linear programs on sampled P, not proved maxima.
+
+So fixing one middle layer and counting lines cannot give a bound below 95 for every P, up to the exact check of that one linear program. The slanted lines through P take effect only from about twelve
+points on, and they save about four points at m = 14. Getting from 95 to 74 needs interaction between layers, not one layer against line capacities.
+
+## 12. Cover bounds cannot make the search affordable
+
+Section 10 suggested using the colouring bound to cut off the exact search. This section limits what that can gain.
+
+Let P be legal and F the free cells. A *cover* assigns every free cell to at least one class of these types:
+
+* a colour class: cells pairwise incompatible given P, capacity 1
+* part of a line L, capacity 2 − |L ∩ P|
+* part of a coordinate plane, capacity (a proved cap for that plane) − |P in the plane|
+
+The cover bound is the sum of the capacities. Let LP(P) be the maximum of Σ x over x in [0,1]^F, subject to these same capacity inequalities for every line, every plane and
+every maximal set of pairwise incompatible cells.
+
+**Proposition 17 (hand proof).** Every cover bound is at least LP(P). So if LP(P) ≥ 75 − |P|, no cover by lines, planes and colour classes shows that P is not contained in a legal 75.
+
+*Proof.* Take an optimal x. A colour class lies in a maximal incompatible set, and a part of a line or plane has at most the sum of the whole, since x ≥ 0. So Σ x over each class
+is at most its capacity. Every free cell is in some class, hence LP(P) = Σ x ≤ Σ over classes of Σ x ≤ the cover bound. ∎
+
+The same proof covers weighted averages of covers. In Section 8 it says that the number of colours is never below LP(P).
+
+**Ceiling (sampled estimate, floating point).** [cover_ceiling.py](depth/cover_ceiling.py) solves LP(P) at sampled nodes of a7/budget.cpp with M = 12. "Saved" is the share of search time
+that disappears if the bound is applied at every node and costs nothing. "Survivors" is the time of nodes with three or more planes fixed that are not cut. It remains even if
+the bound is also applied inside every partly built plane, since fewer points only weaken the bound.
+
+| Target | saved | best speedup at nodes | survivors | best speedup with partial planes |
+|---|---:|---:|---:|---:|
+| 82 (J = 2, 3) | 0.90 | 10× | 0 | not limited by this sample |
+| 80 (J = 1, 2, 3) | 0.82 | 5.4× | 0 | not limited by this sample |
+| 75 (J = 0, 1) | 0.44 | **1.8×** | 0.14 | **7×** |
+
+* At target 75 none of the 158 nodes with only F and B fixed is cut. The LP is 0 to 6 above what is needed.
+* The gain shrinks as the target drops, which is the wrong direction for 75.
+* The two seeds at 75, J = 1 give 0.75 and 0.36 saved, so the 1.8× is rough. The real gain would be smaller, because these LPs cost far more than the branch time
+  they save (19 to 243 times in an earlier pilot, a7/HANDOFF.md) and a fast colouring is weaker than the LP.
+* Controls: no prefix of 20 known 40-sets at n = 5, of 5 known 28-sets at n = 4, or of W is cut.
+
+So the 25-point example of Section 8 is special to subsets chosen inside W. For the prefixes a plane-by-plane search meets, the bound comes too late. A bound that helps at 75 must
+already act when two planes are fixed, and must use more than the capacities of lines, planes and incompatible sets.
+
 [SCALE.md](SCALE.md) puts the fakes there and the depth-1 test here on one scale.
