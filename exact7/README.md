@@ -63,5 +63,27 @@ So the 25 points are not a special feature of the known 74.
 
 **Consequence.** Route A survives only with certificates for *patterns*: one certificate that covers millions of position sets at once, or a proved special feature of every 75 that makes the list short.
 
-**Next question.** Certificates use only which pairs of free cells clash. Which partial information about P (for example its points in two or three chosen layers, with the rest known only by count) is enough to bound the colours?
-If no such weaker information works at side 4 or 5, route A should be dropped.
+**Pattern certificates: tested, and they do not help.** Two short hand proofs explain why counts are weak.
+
+1. *Column counts never close a case by line counting.* Suppose a pattern prescribes the number c ≤ 2 of points in each vertical column, 75 in total. Put weight c/n on each cell of that column. Vertical lines have
+   weight c ≤ 2. Any other line meets each column at most once and has at most n cells, so its weight is at most n · 2/n = 2. All line capacities hold and the total is still 75.
+2. *Loose points cause few clashes.* Suppose P is known only to have one point in each of several blocks. If no block lies wholly on the line xy, each point can be chosen off that line, so x and y do not clash for that choice.
+   (If the chosen points must also form a legal set, this needs checking.) An exact point affects every line through it; a block can affect at most one line.
+
+Test ([pattern_tree.py](pattern_tree.py)): prove a(n) < target by splitting cases, closing a case when the linear program with all line capacities stays below the target. Splits are on cells only, or also on counts in lines, pieces of
+axis lines and layers.
+
+| n, target excluded | Cells only | Cells or counts |
+|---|---:|---:|
+| 3, 17 (exact) | 3 cases | 4 cases |
+| 4, 29 | 73 cases (exact); sampled 10^1.8–10^1.9 | sampled 10^1.9–10^2.0 |
+| 5, 41 (sampled, 9 to 19 descents) | 10^5.1, 10^6.1 | 10^5.5 |
+
+Count splits were rarely chosen and never shortened the tree. Only these kinds of count were tested, so this is evidence against pattern certificates, not a proof that none exists.
+
+**Side result: linear programs close cases much earlier than the forcing lemma.** Compare 3 with 172 at side 3, and 73 with about 10^6 at side 4. The units differ: every linear program case costs far more.
+Sampled sizes: 10^5.5 and 10^7.4 at side 6 (target 65; 4 and 3 descents), and **about 10^12 at side 7 (target 75), from only two finished descents** of depth 40 and 41. A third had reached depth 51 unfinished, so the true
+size is probably larger. At about 9 programs a second and 9 per case split, 10^12 cases would cost tens of thousands of CPU-years, or of the order of a thousand if all 48 symmetries could be used. This is too uncertain to
+compare with the 26,500 CPU-years of the existing search. Everything here is floating point and proves nothing by itself.
+
+**Verdict.** By the test set in advance, route A with position lists or count patterns is dropped. It would reopen only with a proved special feature of every 75.
