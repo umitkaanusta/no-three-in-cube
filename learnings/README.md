@@ -25,7 +25,7 @@ Rules read at [hexagonmath.org/about](https://hexagonmath.org/about) on 22 Decem
 
 To do:
 
-1. Read both proofs yourself. The heart of `sums` is Proposition 5, about half a page.
+1. Read both proofs yourself. The heart of `sums` is Lemma 2, about half a page.
 2. Check that the AI disclosure at the end of each paper says what you want.
 3. Check Hirschfeld's book, Chapters 16 and 18, for `latin`. It was cited through the Hirschfeld–Thas survey and not read directly.
 4. Push this folder, because both papers link to the repository.

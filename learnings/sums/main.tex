@@ -1,388 +1,323 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb}
 \setlength{\textwidth}{6in}
 \setlength{\oddsidemargin}{0.25in}
 \setlength{\textheight}{8.75in}
 \setlength{\topmargin}{-0.55in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{4pt}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newenvironment{proof}[1][Proof]{\par\noindent\textit{#1.}\ }{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfill\textit{QED}
+  \parfillskip=0pt\finalhyphendemerits=0\par\smallskip}
 \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
 \newcommand{\F}{\mathbb{F}}
-\title{Three-colour sum graphs of\\ progression-free sets are pseudoforests}
+\newcommand{\one}{\mathbf{1}}
+\title{Three-colour sum graphs of\\progression-free sets are pseudoforests}
 \author{Umit Kaan Usta}
-\date{December 2026}
+\date{22 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $A$ be a finite set with no three-term arithmetic progression in an abelian group. We
-show that for any three group elements with distinct doubles, at most $|A|$ pairs from $A$
-have their sum among them, which is sharp. More precisely, joining these pairs gives a graph
-with at most one cycle in each component. For a cap $A$ in $\F_3^n$ it follows that at most
-$|A|$ secants meet a given set of three points outside $A$. We also bound the number of pairs
-for $k$ sums. For four sums the best constant in place of $1$ lies between $9/7$ and $4/3$,
-and a short computation shows that it is exactly $9/7$ in the groups $\F_3^n$. Its value
-in general remains open. The bound for
-three sums is formalized in Lean~4.
+Let $A$ be a finite set with no three-term arithmetic progression in an abelian
+group. We prove that at most $|A|$ pairs from $A$ have their sum among three given
+elements with distinct doubles, which is sharp. More precisely, the graph formed by
+these pairs has at most one cycle in each component. For a cap $A$ in $\F_3^n$, at
+most $|A|$ secants meet a given set of three points outside $A$. For four sums the
+best constant in place of $1$ lies between $9/7$ and $4/3$. A short computation shows
+that it equals $9/7$ in the groups $\F_3^n$, and its value in general remains open. We
+formalize the bound for three sums in Lean~4.
 \end{abstract}
 
-\noindent\textbf{2020 Mathematics Subject Classification.} 11B25 (primary); 05C15, 51E22.
+\section{Results}
+How close can a set without three-term arithmetic progressions come to being symmetric
+about several centres at once? If many pairs from $A$ have the same sum $s$, then $A$ is
+nearly symmetric under $x\mapsto s-x$. We fix a few sums and count the pairs that attain
+one of them.
 
-\noindent\textbf{Keywords.} Progression-free sets, sum graphs, cap sets, star edge-colouring.
-
-\section{Introduction}
-How close can a set without three-term arithmetic progressions come to being symmetric about
-several centres at once? If many pairs of elements of $A$ have the same sum $s$, then $A$ is
-nearly symmetric under $x\mapsto s-x$. We therefore fix a few sums and count the pairs of
-elements that attain one of them.
-
-Let $G$ be an abelian group, written additively. A set $A\subseteq G$ is
-\emph{progression-free} if $x,y,z\in A$ and $x+y=2z$ imply $x=y$. For a finite
-set $S\subseteq G$ let $N_S(A)$ be the number of unordered pairs
-$\{x,y\}\subseteq A$ with $x\ne y$ and $x+y\in S$. We call $S$
-\emph{admissible} if the elements $2s$, $s\in S$, are distinct. If $G$ has no
-element of order two, every $S$ is admissible.
-
-The \emph{sum graph} $\Gamma_S(A)$ has vertex set $A$ and joins distinct $x,y$ when
-$x+y\in S$, so it has $N_S(A)$ edges. We think of $x+y$ as the colour of the edge $xy$. For
-example, let $A=\{0,1,3,4\}\subset\Z$ and $S=\{3,4,5\}$. The pairs with sum in $S$ are
-$0+3$, $0+4$, $1+3$ and $1+4$, and they form the single cycle $0,3,1,4$. A graph with at most
-one cycle in each component is called a \emph{pseudoforest}.
+Let $G$ be an abelian group, for example $\Z$, the grid $\Z^d$ or $\F_3^n$. A set
+$A\subseteq G$ is \emph{progression-free} if $x+y=2z$ with $x,y,z\in A$ implies $x=y$. A
+finite set $S\subseteq G$ is \emph{admissible} if the elements $2s$, $s\in S$, are distinct.
+This always holds if $G$ has no element of order two. The \emph{sum graph} $\Gamma_S(A)$ has
+vertex set $A$ and joins distinct $x,y$ when $x+y\in S$. We regard $x+y$ as the colour of
+the edge $xy$, and write $N_S(A)$ for the number of edges. A graph is a \emph{pseudoforest}
+if each component has at most one cycle.
 
 \begin{theorem}\label{pseudo}
-Let $A$ be a finite progression-free set and $S$ an admissible set with $|S|=3$.
-Then $\Gamma_S(A)$ is a pseudoforest. In particular $N_S(A)\le|A|$.
+Let $A$ be a finite progression-free set and $S$ an admissible set with $|S|=3$. Then
+$\Gamma_S(A)$ is a pseudoforest. In particular $N_S(A)\le|A|$.
 \end{theorem}
 
-The example shows that this bound is sharp. For any number of sums, put
-\[
- f(k)=\sup \frac{N_S(A)}{|A|},
-\]
-where the supremum is over all abelian groups $G$, all nonempty finite progression-free
-$A\subseteq G$ and all admissible $S\subseteq G$ with $|S|=k$. The pairs with a fixed sum are
-disjoint, so $f(1)=\frac12$.
+Pairs with the same sum are disjoint, so the trivial bound is $\frac32|A|$. The bound
+$|A|$ is sharp. For $A=\{0,1,3,4\}$ and $S=\{3,4,5\}$ in $\Z$ the pairs are $0+3$, $0+4$,
+$1+3$ and $1+4$, which form a single cycle.
+
+For other numbers of sums let $f(k)$ be the supremum of $N_S(A)/|A|$ over all abelian groups,
+all nonempty finite progression-free $A$ and all admissible $S$ with $|S|=k$. Clearly
+$f(1)=\frac12$.
 
 \begin{theorem}\label{main}
-We have $f(2)=\frac34$ and $f(3)=1$, and both values are attained. For every
-$k\ge3$,
+We have $f(2)=\frac34$ and $f(3)=1$. For every $k\ge3$,
 \[
  \frac{k+1}{4}+\frac{k-3}{2^{k+1}-4}\le f(k)\le\frac k3 .
 \]
-The sequence $f(k)/k$ is nonincreasing, so it has a limit in
-$[\frac14,\frac13]$. In particular $\frac97\le f(4)\le\frac43$.
+The sequence $f(k)/k$ is nonincreasing, and its limit lies in $[\frac14,\frac13]$.
 \end{theorem}
 
-\begin{theorem}[computer-assisted]\label{ternary}
-Let $A\subseteq\F_3^n$ be progression-free and $|S|=4$. Then
-$N_S(A)\le\frac97|A|$, and this is attained for $n=3$.
+In particular $\frac97\le f(4)\le\frac43$. We do not know whether $f(4)<\frac43$, but in
+ternary groups the lower bound is exact.
+
+\begin{theorem}\label{ternary}
+Let $A\subseteq\F_3^n$ be progression-free and $|S|=4$. Then $N_S(A)\le\frac97|A|$, with
+equality for some nonempty $A\subseteq\F_3^3$.
 \end{theorem}
 
-For general abelian groups the value of $f(4)$ remains open, and we do not know whether
-$f(4)<\frac43$. We return to this at the end of Section \ref{sec:cons}.
+Only the proof of Theorem~\ref{ternary} uses a computation. Admissibility cannot be dropped. Every subset of $\F_2^n$ is
+progression-free in our sense, and $A=\F_2^n$ has $N_S(A)=\frac k2|A|$ whenever $0\notin S$.
 
-Admissibility cannot be dropped. In $\F_2^n$ every set is progression-free by
-our definition, and $A=\F_2^n$ has $N_S(A)=k|A|/2$ whenever $0\notin S$.
+\subsection*{Related work}
+Dvo\v r\'ak, Mohar and \v S\'amal \cite{dms} colour the edges of a complete graph on a
+progression-free set of integers by their sums. They observe that a path or cycle of four
+edges in two colours would give a progression, so this is a \emph{star edge-colouring}. The
+bound $f(2)\le\frac34$ follows at once. Theorem~\ref{pseudo} does not follow from this
+property alone. Joining two vertices by three internally disjoint paths with colours $abc$, $bca$
+and $cab$ gives a star edge-colouring of a graph with 8 vertices and 9 edges.
 
-\paragraph{Relation to earlier work.}
-Dvo\v r\'ak, Mohar and \v S\'amal \cite{dms} colour the edge $ij$ of a complete graph
-on a progression-free set of integers by $i+j$, and observe that a path or
-cycle of four edges in two colours would give a progression. A proper edge-colouring
-without such paths and cycles is called a \emph{star edge-colouring}. The bound $f(2)\le\frac34$ follows at once from their
-observation. Theorem \ref{pseudo} does not follow from this property alone. Join two vertices by three disjoint
-paths of three edges, coloured $abc$, $bca$ and $cab$. This is a star
-edge-colouring with three colours of a connected graph with $8$ vertices and $9$ edges.
+Our examples come from the integers with ternary digits 0 and 1, a classical progression-free
+set found in Erd\H os and Tur\'an \cite{et}. For caps and progression-free sets in $\Z_m^n$ see
+\cite{elsholtz}. A cap of the maximum size 20 in $\F_3^4$ has 10 secants through one outside point
+and 3 through every other \cite{demi}. We found no earlier version of Theorem~\ref{pseudo} or of
+the function $f$ in the sources consulted.
 
-Our examples are parts of the set of integers with ternary digits $0$ and
-$1$, a classical progression-free set that appears in Erd\H os and Tur\'an
-\cite{et}. For background on progression-free sets and caps in $\Z_m^n$ see
-\cite{elsholtz}. For the largest caps in $\F_3^4$, which have $20$ points, the number of secants through each
-outside point is known: it is $10$ for one point and $3$ for every other point
-\cite[Prop.~3.1 of the arXiv version]{demi}. We are not aware of an earlier treatment
-of Theorem \ref{pseudo} or of the function $f$.
+\section{Two and three sums}
+Fix a finite progression-free set $A$ and an admissible set $S$, and write
+$\Gamma=\Gamma_S(A)$. The neighbour of $x$ along colour $s$ is $s-x$, so each colour occurs at
+most once at each vertex. We repeatedly use that two distinct elements of $A$ cannot have sum
+$2w$ with $w\in A$.
 
-\section{The sum graph}
-Fix $A$ and an admissible $S$, and write $\Gamma=\Gamma_S(A)$. Give the edge
-$xy$ the colour $x+y$. The
-neighbour of $x$ along colour $s$ is $s-x$, so each colour occurs at most once
-at each vertex. We use
-progression-freeness in the following form: if $u,v,w\in A$ and $u+v=2w$, then
-$u=v$.
-
-\begin{proposition}[after \cite{dms}]\label{two}
+\begin{lemma}\label{two}
 If $|S|=2$, then $N_S(A)\le\frac34|A|$.
-\end{proposition}
+\end{lemma}
 \begin{proof}
-Let $S=\{s,s'\}$ and $w=s'-s$, so $2w\ne0$. Each component of $\Gamma$ is a
-path or a cycle whose colours alternate. Two steps, along $s$ and then $s'$,
-lead from $x$ to $s'-(s-x)=x+w$. A path with five vertices, or a cycle walked
-for four steps, therefore contains (starting with the suitable colour)
-$x$, $x+w$ and $x+2w$. These satisfy $x+(x+2w)=2(x+w)$ with $x\neq x+2w$, a contradiction.
-So every component is a path with at most four vertices, and has at most $3/4$
-as many edges as vertices.
+Let $S=\{s,t\}$ and $w=t-s$, so $2w\ne0$. The components of $\Gamma$ are paths and cycles with
+alternating colours. A step along $s$ followed by one along $t$ leads from $x$ to $x+w$. Hence
+a path with five vertices, or four steps around a cycle, would give $x,x+w,x+2w\in A$ for some
+$x$. But $x$ and $x+2w$ are distinct with sum $2(x+w)$. So every component is a path with at
+most four vertices, and has at most $\frac34$ as many edges as vertices.
 \end{proof}
 
-\begin{proposition}\label{three}
+\begin{lemma}\label{three}
 If $|S|=3$, then $N_S(A)\le|A|$.
-\end{proposition}
+\end{lemma}
 \begin{proof}
-Suppose that $\Gamma$ has more edges than vertices. Delete vertices of degree
-at most one, one at a time, as long as there are any. Each step removes one
-vertex and at most one edge, so we end with a nonempty induced subgraph
-$\Gamma'$ that still has more edges than vertices and has minimum degree at
-least two. Hence some vertex $x$ of $\Gamma'$ has degree at least three. Write
-$S=\{a,b,c\}$. Then $a-x$, $b-x$, $c-x$ are vertices of $\Gamma'$.
+Suppose that $\Gamma$ has more edges than vertices. Repeatedly delete a vertex of degree at
+most one. Each step removes at most one edge, so we reach a nonempty induced subgraph
+$\Gamma'$ that still has more edges than vertices and has minimum degree at least two. Some
+vertex $x$ of $\Gamma'$ then has all three neighbours $s-x$, $s\in S$, in $\Gamma'$.
 
-For $s\in S$ the vertex $s-x$ has a second neighbour, along some colour
-$\sigma(s)\ne s$. This neighbour is $\sigma(s)-s+x$.
+Each $s-x$ has a second neighbour in $\Gamma'$, along some colour $\sigma(s)\ne s$. It is
+$x+\sigma(s)-s$. If $\sigma(s)=t$ and $\sigma(t)=s$, then $x+(t-s)$ and $x-(t-s)$ lie in $A$.
+They are distinct, since $2s\ne2t$, and have sum $2x$, a contradiction. So $\sigma$ is a map
+on three colours with no fixed point and no 2-cycle. It is therefore a 3-cycle, and we may
+write $S=\{a,b,c\}$ with $\sigma(a)=b$, $\sigma(b)=c$ and $\sigma(c)=a$.
 
-\emph{The map $\sigma$ is a $3$-cycle.} Otherwise, as $\sigma$ has no fixed
-point, there are $s\neq t$ with $\sigma(s)=t$ and $\sigma(t)=s$. Then
-$x+(t-s)$ and $x-(t-s)$ lie in $A$ and have sum $2x$. They differ by
-$2(t-s)\ne0$, a contradiction.
-
-So we may name the colours such that $\sigma(a)=b$, $\sigma(b)=c$,
-$\sigma(c)=a$. In particular $b-a+x\in A$. This vertex has a neighbour along
-$b$, namely $a-x$, and hence a second one along $a$ or $c$.
-
-\emph{Along $a$} it would be $2a-b-x$. Its sum with $b-x$ is $2(a-x)$, and the
-two differ by $2(a-b)\ne0$, a contradiction. So the second neighbour is along
-$c$, and
+The vertex $x+b-a$ is joined to $a-x$ along $b$. It has another neighbour in $\Gamma'$, along
+$a$ or $c$. Along $a$ this would be $2a-b-x$, which is distinct from $b-x$ and has sum
+$2(a-x)$ with it, a contradiction. So the neighbour is along $c$, and
 \[
  a-b+c-x\in A .
 \]
-The situation is invariant under $a\to b\to c\to a$, so also $b-c+a-x\in A$.
-The sum of these two elements is $2(a-x)$, and they differ by $2(c-b)\ne0$.
-Since $a-x\in A$, this is a contradiction.
+The situation is invariant under $a\to b\to c\to a$, so also $a+b-c-x\in A$. These two elements
+have sum $2(a-x)$ and differ by $2(c-b)\ne0$. As $a-x\in A$, this is a contradiction.
 \end{proof}
 
-\begin{proof}[Proof of Theorem \ref{pseudo}]
-The vertex set $C$ of a component is itself progression-free. By Proposition
-\ref{three}, applied to $C$, the component has at most $|C|$ edges. A connected graph
-with at most as many edges as vertices has at most one cycle.
+\begin{proof}[Proof of Theorem~\ref{pseudo}]
+Apply Lemma~\ref{three} to the vertex set $C$ of a component. The component is connected with
+at most $|C|$ edges, so it has at most one cycle.
 \end{proof}
 
-\section{Proof of Theorem \texorpdfstring{\ref{main}}{2}}\label{sec:main}
-\paragraph{Monotonicity and the upper bound.}
-Let $|S|=k+1$ with $k\geq1$. Subsets of admissible sets are admissible, and every $s\in S$
-lies in $k$ of the $k+1$ sets $S\setminus\{t\}$. Hence
+\section{More sums}\label{sec:more}
+\subsection*{The upper bound}
+Let $|S|=k+1$ with $k\ge1$. Subsets of $S$ are admissible, and each $s\in S$ lies in $k$ of the
+sets $S\setminus\{t\}$. Hence
 \[
  k\,N_S(A)=\sum_{t\in S}N_{S\setminus\{t\}}(A)\le(k+1)f(k)|A| ,
 \]
-that is, $f(k+1)/(k+1)\le f(k)/k$. With $f(3)\le1$ from Proposition \ref{three} this
-gives $f(k)\le k/3$ for $k\ge3$.
+so $f(k+1)/(k+1)\le f(k)/k$. With $f(3)\le1$ this gives $f(k)\le k/3$ for $k\ge3$.
 
-\paragraph{The lower bound.}
-Let $m\ge2$ and $A=\{0,1\}^m\subset\Z^m$. If $x+y=2z$ in $A$, then $x_i+y_i$
-is even for each $i$, so $x=y$ and $A$ is progression-free. Let
-$\mathbf 1=(1,\dots,1)$, with standard basis vectors $e_i$. The sum $\mathbf 1$
-is attained by the $2^{m-1}$ complementary pairs. The sum $\mathbf 1+e_i$ is
-attained when $x_i=y_i=1$ and the other coordinates are complementary, which
-gives $2^{m-2}$ pairs. The same holds for $\mathbf 1-e_i$. For $k\le2m+1$ let
-$S$ consist of $\mathbf 1$ and $k-1$ of the elements $\mathbf 1\pm e_i$. Then
+\subsection*{The cube}
+Let $A=\{0,1\}^m\subset\Z^m$ with $m\ge2$. If $x+y=2z$ in $A$, then every $x_i+y_i$ is even, so
+$x=y$ and $A$ is progression-free. Let $\one=(1,\ldots,1)$ and let $e_i$ be the standard basis
+vectors. The $2^{m-1}$ complementary pairs have sum $\one$. A pair has sum $\one+e_i$ if and only if
+$x_i=y_i=1$ and the other coordinates are complementary. There are $2^{m-2}$ such pairs, and
+equally many with sum $\one-e_i$. If $S$ consists of $\one$ and $k-1\le2m$ of the elements
+$\one\pm e_i$, then
 \[
  \frac{N_S(A)}{|A|}=\frac12+\frac{k-1}{4}=\frac{k+1}4 .
 \]
-For $k=2$ and $k=3$ this meets the upper bounds $3/4$ and $1$.
+With Lemmas~\ref{two} and \ref{three} this gives $f(2)=\frac34$ and $f(3)=1$.
 
-\paragraph{Cutting off a corner.}
-Let $k\ge3$, $m=k-1$, and remove the corner $\mathbf 1$ from the cube:
-$A=\{0,1\}^m\setminus\{\mathbf 1\}$, with $S=\{\mathbf 1\}\cup\{\mathbf 1-e_i:1\le i\le m\}$.
-The sum $\mathbf 1$ is attained by the $2^{m-1}-1$ complementary pairs other than
-$\{0,\mathbf 1\}$. The sum $\mathbf 1-e_i$ is attained when $x_i=y_i=0$ and the other
-coordinates are complementary. These $2^{m-2}$ pairs do not contain $\mathbf 1$. So
+\subsection*{Removing a corner}
+For $k\ge3$ put $m=k-1$, $A=\{0,1\}^m\setminus\{\one\}$ and
+$S=\{\one,\one-e_1,\ldots,\one-e_m\}$. Removing the corner $\one$ destroys only the pair
+$\{0,\one\}$, so
 \[
  \frac{N_S(A)}{|A|}=\frac{2^{m-1}-1+m2^{m-2}}{2^m-1}
  =\frac{k+1}{4}+\frac{k-3}{2^{k+1}-4}.
 \]
-In the full cube, with this $S$, the degree of a vertex is $1$ plus its number of zero
-coordinates, so the removed corner had degree $1$, below the average. For $m=3$, reading the
-coordinates as base $3$ digits gives
-$A=\{0,1,3,4,9,10,12\}\subset\Z$ and $S=\{4,10,12,13\}$, with nine pairs. This
-completes the proof. \qed
+This proves the lower bound. Together with the upper bound it places the limit of $f(k)/k$ in
+$[\frac14,\frac13]$, which completes the proof of Theorem~\ref{main}.
 
-For larger $k$ it can pay to cut more. For $k=7$, removing also the six vertices of
-$\{0,1\}^6$ with a single zero, which have degree $2$, leaves $57$ points and $115$
-pairs, and $\frac{115}{57}>\frac{127}{63}$.
+For $k=4$, reading coordinates as base 3 digits gives the set $\{0,1,3,4,9,10,12\}$ in
+Table~\ref{tab:w}. Larger $k$ can reward further cuts. For $k=7$, removing also the six vertices
+of $\{0,1\}^6$ with a single zero leaves 57 points and 115 pairs, and
+$\frac{115}{57}>\frac{127}{63}$.
 
-\section{Symmetric sets and two sets}
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|l|r}
+Sum & Pairs & Number\\ \hline
+4 & $0+4,\ 1+3$ & 2\\
+10 & $0+10,\ 1+9$ & 2\\
+12 & $0+12,\ 3+9$ & 2\\
+13 & $1+12,\ 3+10,\ 4+9$ & 3\\
+\hline
+\end{tabular}
+\caption{Seven points $0,1,3,4,9,10,12$ with nine pairs on four sums.}
+\label{tab:w}
+\end{table}
+
+\subsection*{Symmetric sets}
+By the following bound the full cube is optimal among symmetric sets.
 
 \begin{proposition}\label{sym}
-If $A=c-A$ for some $c\in G$, then $N_S(A)\le\frac{k+1}4|A|$ for every
-admissible $S$ with $|S|=k$.
+If $A=c-A$ for some $c\in G$, then $N_S(A)\le\frac{k+1}4|A|$ for every admissible $S$ with
+$|S|=k$.
 \end{proposition}
 \begin{proof}
-Count ordered pairs $(x,y)$ in $A$ with $x+y=s\in S$, allowing $x=y$; there are
-at least $2N_S(A)$. For fixed $s$, $s-x\in A$ means $x-(s-c)\in A$, so there are
-$|A\cap(A+\delta)|$ of them with $\delta=s-c$. The elements $\delta=s-c$ have
-distinct doubles, so at most one has $2\delta=0$, and it contributes at most $|A|$.
-If $2\delta\ne0$, no $x$ has both $x-\delta$ and $x+\delta$ in $A$, as these
-would form a progression with $x$. So the pairs $(x-\delta,x)$ in $A$ are
-disjoint, and $|A\cap(A+\delta)|\le|A|/2$. In total
-$2N_S(A)\le|A|+(k-1)|A|/2$.
+For $s\in S$ put $\delta=s-c$. By symmetry $s-x\in A$ if and only if $x-\delta\in A$, so the
+number of ordered pairs in $A$ with sum $s$, allowing equal entries, is $|A\cap(A+\delta)|$. If
+$2\delta\ne0$, no $x\in A$ has both $x-\delta$ and $x+\delta$ in $A$. The pairs
+$\{x-\delta,x\}$ in $A$ are then disjoint, and $|A\cap(A+\delta)|\le\frac12|A|$. At most one
+$s\in S$ has $2\delta=0$, and it contributes at most $|A|$. In total
+$2N_S(A)\le|A|+\frac{k-1}2|A|$.
 \end{proof}
 
-The full cube $\{0,1\}^m$ is symmetric and attains this bound. So every example
-beating $(k+1)/4$, such as the cube without a corner, is asymmetric.
-
-The problem can also be stated for two sets and differences. Let $D$ be a set
-of $k$ elements with distinct doubles, and $B_0,B_1$ finite progression-free sets,
-not both empty, in any abelian group $L$. Put $e=\#\{(u,w)\in B_0\times B_1:u-w\in D\}$.
-
-\begin{proposition}\label{two-sets}
-$f(k)$ is the supremum of $e/(|B_0|+|B_1|)$ over all such $B_0,B_1,D$.
-\end{proposition}
-\begin{proof}
-Given $A$ and $S$, take $B_0=A$, $B_1=-A$ and $D=S$. Then $e$ counts the ordered
-pairs of $A$ with sum in $S$, so $e\ge2N_S(A)$, while $|B_0|+|B_1|=2|A|$.
-Conversely, given $B_0,B_1,D$ in $L$, put
-$A=\{(u,1):u\in B_0\}\cup\{(-w,-1):w\in B_1\}$ and $S=D\times\{0\}$ in
-$L\times\Z$. A sum in $S$ has second coordinate $0$, so it pairs $(u,1)$ with
-$(-w,-1)$, and its first coordinate is $u-w$. Hence $N_S(A)=e$ and
-$|A|=|B_0|+|B_1|$. In a progression $p+q=2r$ in $A$ the second coordinates force
-all three points into the same part, where they form a progression in $B_0$ or
-in $-B_1$. So $A$ is progression-free, and $S$ is admissible.
-\end{proof}
-
-In this form the sum graph is bipartite, and one may assume $0\in D$ by
-translating $B_1$. The cube without a corner becomes
-$B_0=\{0,1\}^m\setminus\{\mathbf 1\}$, $B_1=\{0,1\}^m\setminus\{0\}$ and
-$D=\{0,-e_1,\dots,-e_m\}$: $w$ is joined to $u$ when $w=u$ or $w$ covers $u$.
-
-\section{Four sums}
-For $|S|=4$ and each $3$-subset $T$ of $S$, let $\Gamma_T$ be the subgraph of the
-sum graph with the colours in $T$, and $\tau_T$ its number of components without a
-cycle, isolated vertices included.
+\section{Four sums}\label{sec:four}
+Let $|S|=4$. For each 3-subset $T$ of $S$ let $\tau_T$ be the number of components of
+$\Gamma_T(A)$ without a cycle, counting isolated vertices.
 
 \begin{proposition}\label{four}
-If $|S|=4$, then $3N_S(A)=4|A|-\sum_T\tau_T$. Hence $N_S(A)=\frac43|A|$ only if
-no $\Gamma_T$ has a component without a cycle, and in particular every element of $A$
-lies in at least two pairs.
+If $|S|=4$, then $3N_S(A)=4|A|-\sum_T\tau_T$.
 \end{proposition}
 \begin{proof}
-By Theorem \ref{pseudo} each component of $\Gamma_T$ has at most one cycle, so
-$\Gamma_T$ has exactly $|A|-\tau_T$ edges. Every pair lies in three of the four
-graphs $\Gamma_T$, so $3N_S(A)=\sum_T(|A|-\tau_T)$. A vertex in at most one pair is
-isolated in some $\Gamma_T$.
+By Theorem~\ref{pseudo} every other component of $\Gamma_T(A)$ has exactly one cycle, so
+$\Gamma_T(A)$ has $|A|-\tau_T$ edges. Every pair is counted for three of the four sets $T$.
 \end{proof}
 
-For $A=\{0,1,3,4,9,10,12\}$ and $S=\{4,10,12,13\}$ we have $\sum_T\tau_T=1$. For
-$T=\{4,10,12\}$ the graph $\Gamma_T$ consists of the triangle $1,3,9$ and the star with
-centre $0$ and leaves $4,10,12$, and no other $\Gamma_T$ has a tree component.
-The numerical bounds for two and three colours do not exclude the value $\frac43$: they
-are all satisfied if every colour has $|A|/3$ pairs.
+Thus $f(4)=\frac97$ if and only if $\sum_T\tau_T\ge\frac17|A|$ always holds. In Table~\ref{tab:w}
+the sum is 1. The only component without a cycle is the star with centre 0 and leaves
+$4,10,12$, for $T=\{4,10,12\}$. The bounds for two and three sums alone do not exclude
+$\frac43$, since they permit $\frac13|A|$ pairs for every sum.
 
-\section{Four sums in \texorpdfstring{$\F_3^n$}{F\_3\^{}n}}
-\begin{proof}[Proof of Theorem \ref{ternary}]
-Replacing $A$ by $A+t$ replaces $S$ by $S+2t$, so we may assume $0\in S$. Let $H$ be the
-span of $S$. As $|S|=4$, its dimension is $2$ or $3$. If $x+y\in S$, then $x\in u+H$
-and $y\in-u+H$ for some $u$. For $X,Y\subseteq H$ put
-\[
- E(X,Y)=\#\{(x,y)\in X\times Y:x+y\in S\}.
-\]
-We claim that for all progression-free $X,Y\subseteq H$
+\subsection*{Ternary groups}
+\begin{proof}[Proof of Theorem~\ref{ternary}]
+Replacing $A$ by $A+t$ replaces $S$ by $S+2t$, so we may assume $0\in S$. Let $H$ be the span
+of $S$. It has dimension 2 or 3, since $|S|=4$. For $X,Y\subseteq H$ let $E(X,Y)$ be the number
+of $(x,y)\in X\times Y$ with $x+y\in S$. We claim that
 \begin{equation}\label{fin}
- 7E(X,Y)\le9(|X|+|Y|).
+ 7E(X,Y)\le9(|X|+|Y|)\quad\mbox{for all progression-free }X,Y\subseteq H.
 \end{equation}
-This suffices. For $u\notin H$ the cosets $u+H$ and $-u+H$ are distinct. Put
-$X=(A\cap(u+H))-u$ and $Y=(A\cap(-u+H))+u$. Then exactly $E(X,Y)$ pairs with sum in $S$
-join the two cosets, and \eqref{fin} bounds them by $\frac97$ times the number of points
-of $A$ in these cosets. For $u\in H$ put $X=Y=A\cap H$. The number of unordered pairs is
-at most $\frac12E(X,X)\le\frac97|X|$. Now sum over $H$ and
-all pairs $\{u+H,-u+H\}$ with $u\notin H$.
 
-Now change coordinates linearly. If $\dim H=3$, we may take $S=\{0,e_1,e_2,e_3\}$. If
-$\dim H=2$, we may take $S=\{0,e_1,e_2,p\}$, where $p$ is one of the six points of $\F_3^2$
-other than $0,e_1,e_2$. The program treats all six. So \eqref{fin} is a finite
-statement. The program \texttt{check\_ternary.py} in \cite{code} verifies it in
-exact arithmetic. In $\F_3^2$ it runs through all pairs of the $172$
-progression-free sets, including the empty one. In $\F_3^3$ there are $367525$ such sets.
-For each of them as $X$ it takes the best subset $Y$, whether progression-free or not.
+This suffices. A pair with sum in $S$ joins $u+H$ to $-u+H$ for some $u$. If $u\notin H$, these
+cosets are distinct. Translating them to $H$ by $-u$ and $u$ preserves sums, so (\ref{fin})
+bounds the pairs between them by $\frac97$ times the number of points of $A$ they contain. For
+$X=A\cap H$ the number of pairs inside $H$ is at most $\frac12E(X,X)\le\frac97|X|$. Now sum over
+$H$ and all $\{u+H,-u+H\}$ with $u\notin H$.
 
-For equality take $\{0,1\}^3\setminus\{\mathbf 1\}\subset\F_3^3$ with
-$S=\{\mathbf 1,\mathbf 1-e_1,\mathbf 1-e_2,\mathbf 1-e_3\}$. The count of Section \ref{sec:main} is
-unchanged modulo $3$, and the set is progression-free, since $x_i+y_i\equiv2z_i$ with
-digits $0,1$ forces $x_i=y_i$.
+After a linear change of coordinates $S=\{0,e_1,e_2,e_3\}$ if $\dim H=3$. If $\dim H=2$, then
+$S=\{0,e_1,e_2,p\}$, where $p$ is one of the six other points of $\F_3^2$. So (\ref{fin}) is a
+finite statement, which we check in exact integer arithmetic. In $\F_3^2$ we test all six $p$
+and all pairs of the 172 progression-free sets. In $\F_3^3$ we test each of the 367525
+progression-free sets $X$ against the best subset $Y$, progression-free or not.
+
+For equality take $\{0,1\}^3\setminus\{\one\}$ and $S=\{\one,\one-e_1,\one-e_2,\one-e_3\}$
+modulo 3. The count of Section~\ref{sec:more} is unchanged. The set is progression-free, since
+$x_i+y_i\equiv2z_i$ with digits 0 and 1 forces $x_i=y_i$.
 \end{proof}
 
-By the averaging argument of Section \ref{sec:main}, $N_S(A)\le\frac{9k}{28}|A|$ for
-progression-free $A\subseteq\F_3^n$ and $|S|=k\ge4$. In other groups the same reduction
-leads to infinitely many cases.
+By the averaging in Section~\ref{sec:more}, $N_S(A)\le\frac{9k}{28}|A|$ for progression-free
+$A\subseteq\F_3^n$ and $|S|=k$ with $k\ge4$. In other groups the reduction leaves infinitely many cases.
 
-\section{Consequences}\label{sec:cons}
+\section{Consequences}
 \begin{corollary}
-Let $G$ have no element of order two, let $A\subseteq G$ be finite and
-progression-free, and let $P_1\ge P_2\ge\cdots$ be the numbers of unordered
-pairs of distinct elements of $A$ with a given sum, in decreasing order. Then
-$P_1+P_2\le\frac34|A|$ and $P_1+P_2+P_3\le|A|$. In particular
-$P_2\le\frac38|A|$, and $P_j\le\frac13|A|$ for all $j\ge3$.
+Let $A$ be a finite progression-free set in a group without elements of order two. Let
+$P_1\ge P_2\ge\cdots$ be the numbers of pairs of distinct elements of $A$ with a given sum, in
+decreasing order. Then $P_1+P_2\le\frac34|A|$ and $P_1+P_2+P_3\le|A|$. In particular
+$P_2\le\frac38|A|$ and $P_3\le\frac13|A|$.
 \end{corollary}
-\begin{proof}
-Every set of sums is admissible, so Propositions \ref{two} and \ref{three} apply to the two
-and to the three most frequent sums. The rest follows from the ordering.
-\end{proof}
 
-For example, if $A=c-A$ for some $c$, then $P_1\ge(|A|-1)/2$ and hence
-$P_2\le|A|/4+1/2$. So for every $c'\ne c$ at most $|A|/2+2$ elements $x\in A$ have
-$c'-x\in A$.
+This follows from Lemmas~\ref{two} and \ref{three} for the most frequent sums. If $A$ is symmetric about
+one centre, then $P_1\ge\frac12(|A|-1)$ and hence $P_2\le\frac14|A|+\frac12$. So about any
+other centre at most $\frac12|A|+2$ elements have their mirror image in $A$.
 
-A \emph{cap} in $\F_3^n$ is a set with no three points on a line. As the lines
-are the triples of distinct points with sum zero, caps are exactly the
-progression-free sets.
+A \emph{cap} in $\F_3^n$ is a set with no three points on a line. The lines are the triples of
+distinct points with sum zero, so caps are exactly the progression-free sets.
 
 \begin{corollary}
-Let $A$ be a cap in $\F_3^n$ and $P$ a set of points outside $A$. The number of secants of
-$A$ that meet $P$ is at most $\frac34|A|$ if $|P|=2$, at most $|A|$ if $|P|=3$, and at most
-$\frac97|A|$ if $|P|=4$.
+Let $A$ be a cap in $\F_3^n$ and $P$ a set of points outside $A$. The number of secants of $A$
+that meet $P$ is at most $\frac34|A|$, $|A|$ or $\frac97|A|$ if $|P|=2$, $3$ or $4$,
+respectively.
 \end{corollary}
 \begin{proof}
-The secant through $x,y\in A$ has the third point $-(x+y)$, so it meets $P$ if and only if
-$x+y\in-P$. Apply Propositions
-\ref{two} and \ref{three} and Theorem \ref{ternary} to
-$S=-P$.
+The third point on the secant through $x,y$ is $-(x+y)$. Apply Lemmas~\ref{two} and \ref{three}
+and Theorem~\ref{ternary} with $S=-P$.
 \end{proof}
 
 \begin{corollary}
-Let $A\subset\Z^d$ be finite with no three points on a line. Any three distinct points
-of $\mathbb{Q}^d$ are together midpoints of at most $|A|$ pairs from $A$.
+Let $A\subset\Z^d$ be finite with no three points on a line. Any three distinct points of $\Q^d$ are
+together the midpoints of at most $|A|$ pairs from $A$.
 \end{corollary}
 \begin{proof}
-The midpoint of $x,y$ is $m$ if and only if $x+y=2m$. As $A$ is progression-free in
-$\mathbb Q^d$, Proposition \ref{three} applies to the doubles of the three points.
+A pair $x,y$ has midpoint $m$ if and only if $x+y=2m$. Apply Lemma~\ref{three} in $\Q^d$.
 \end{proof}
-This last form, for two midpoints, arose in work on the no-three-in-line problem
-in the $7\times7\times7$ grid.
 
-\paragraph{Open problems.}
-Theorem \ref{main} leaves two natural questions. The first is the value of
-$\lim_{k\to\infty}f(k)/k$, which lies between $\frac14$ and $\frac13$. The second is whether
-$f(4)=\frac97$ in general, as in $\F_3^n$. By Proposition \ref{four} this asks whether
-$\sum_T\tau_T\ge\frac17|A|$ always holds. The bounds for two and three colours
-alone do not even give $f(4)<\frac43$, as noted after Proposition \ref{four}.
+We met the version for two midpoints while studying the no-three-in-line problem in
+three-dimensional grids \cite{grid}.
 
-\section{Formalization}
-Proposition \ref{three} is formalized in Lean 4.24.0, without Mathlib, for an arbitrary
-abelian group \cite{code}. The file states it for ordered pairs, as $2N_S(A)\le2|A|$. The
-proof is complete and uses only Lean's standard axioms. The other results are not formalized.
+\section{Verification and availability}
+The repository \cite{code} contains a Lean 4.24.0 proof of Lemma~\ref{three} for arbitrary
+abelian groups and the program for Theorem~\ref{ternary}. The Lean proof counts ordered pairs, so
+its statement reads $2N_S(A)\le2|A|$. It uses neither Mathlib nor \texttt{sorry}. The other
+results are not formalized. Run \texttt{sh learnings/sums/check.sh} to replay the proof and
+\texttt{python3 learnings/sums/check\char`\_ternary.py} to repeat the computation.
 
-\paragraph{AI disclosure.} Claude (Anthropic) found the proofs and examples,
-except as follows, and wrote the formalization and this manuscript, under the
-direction of the author. ChatGPT (OpenAI) pointed out \cite{dms}, \cite{et} and \cite{demi},
-suggested stating the main result in terms of cycles, gave the star
-edge-colouring example in the introduction, and found Theorem \ref{ternary} with its reduction. Claude checked
-that reduction and wrote a separate program for the computation.
+\paragraph{AI disclosure.}
+The author directed the project. Claude found the proofs and examples, except as follows, wrote
+the formalization and drafted this manuscript. ChatGPT pointed out \cite{dms}, \cite{et} and
+\cite{demi}, suggested stating the main result in terms of cycles, gave the star edge-colouring
+example, and found Theorem~\ref{ternary} with its reduction. Claude checked that reduction and
+wrote a separate program for the computation.
 
-\begin{thebibliography}{9}
+\begingroup\small\raggedright
+\begin{thebibliography}{8}
+\setlength{\itemsep}{1pt}
 \bibitem{dms} Z. Dvo\v r\'ak, B. Mohar and R. \v S\'amal, Star chromatic index,
-\textit{J. Graph Theory} 72 (2013), 313--326; arXiv:1011.3376.
+\textit{J. Graph Theory} 72 (2013), 313--326.
 \bibitem{et} P. Erd\H os and P. Tur\'an, On some sequences of integers,
 \textit{J. London Math. Soc.} 11 (1936), 261--264.
-\bibitem{elsholtz} C. Elsholtz and P. P. Pach, Caps and progression-free sets
-in $\Z_m^n$, \textit{Des. Codes Cryptogr.} 88 (2020), 2133--2170; arXiv:1903.08266.
-\bibitem{demi} J. Awan, C. Frechette, Y. Li and E. McMahon, Demicaps in $AG(4,3)$ and
-maximal cap partitions, \textit{Graphs Combin.} 38 (2022); arXiv:2106.14141.
-\bibitem{code} U. K. Usta, Code and Lean proof for this paper,
-\url{https://github.com/umitkaanusta/no-three-in-cube}, folder \texttt{learnings/sums},
-revision \texttt{560607b}.
+\bibitem{elsholtz} C. Elsholtz and P. P. Pach, Caps and progression-free sets in $\Z_m^n$,
+\textit{Des. Codes Cryptogr.} 88 (2020), 2133--2170.
+\bibitem{demi} J. Awan, C. Frechette, Y. Li and E. McMahon, Demicaps in $AG(4,3)$ and maximal
+cap partitions, \textit{Graphs Combin.} 38 (2022). See Proposition 3.1 of arXiv:2106.14141.
+\bibitem{grid} U. K. Usta, Improved bounds for the no-three-in-line problem in
+three-dimensional grids, hexagon:2612.03406 (2026).
+\bibitem{code} U. K. Usta, \texttt{github.com/umitkaanusta/no-three-in-cube},
+revision \texttt{560607b} (2026).
 \end{thebibliography}
+\endgroup
 \end{document}
