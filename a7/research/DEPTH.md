@@ -1,6 +1,6 @@
 # The balance test at every depth, and where it is exact
 
-22 December 2026. Hand proofs, nothing was run. **a(7) is still open.**
+22 December 2026. Hand proofs. Section 7 has short exact checks of rational constants. **a(7) is still open.**
 This continues [BALANCE.md](BALANCE.md). "Legal" means no three collinear
 points in the 7-cube, m = 74, and b_T(z) is the number of pairs of T
 collinear with the empty cell z. These pairs are disjoint.
@@ -10,7 +10,8 @@ collinear with the empty cell z. These pairs are disjoint.
 | Theorem 1 | one test for each depth j = 0,…,72; each implies a(7) = 74 |
 | Theorem 2 | the tests get weaker to satisfy as j grows: a certificate at j gives one at j+1 |
 | Theorem 3 | a vertex with independent neighbourhood has weight at most 1/27 |
-| Theorem 4 | **the test at depth 72 is exact: it has a certificate if and only if a(7) = 74** |
+| Theorem 4 | the test at depth 72 is exact: it has a certificate if and only if a(7) = 74 |
+| Theorem 5 | **an explicit certificate; the tests are exact at every depth from 68 to 72** |
 
 ## 1. The tests
 
@@ -124,13 +125,15 @@ By (1)–(3), 27 − 2.399 < 0.1064·E[B₁] ≤ 22.99, which is false. ∎
   of this form exists. The depth-1 test is not known to have that property.
 * Let δ be the least depth with a certificate. Then a(7) = 74 exactly when δ is defined, and then δ ≤ 72.
   Using the census at side five, the analogous depth there is at most 1 (BALANCE.md, Section 3).
-* Theorem 4 is an existence statement by separation. It does **not** produce the matrices, and at
-  depth 72 they are indexed by all legal 72-sets. It does not lower the bound on a(7).
+* Theorem 4 is an existence statement by separation. Section 7 supersedes it with explicit matrices and reaches depth 68.
+  Neither lowers the bound on a(7).
 
 The useful depth is small. At depth 1 there are only 20 matrices up to symmetry, one for each orbit of cells.
-So the aim is to push exactness down from 72.
+So the aim is to push exactness down.
 
 ## 6. Depth 71: vertex counting alone fails
+
+(Depth 71 is exact all the same, by the different argument of Section 7.)
 
 Here s = 3, the link consists of triples and the hypothesis is λ_min ≥ −1/3. An earlier version
 asked for a bound on π_x assuming only that no four vertices have all four triples supported. **That is too weak.**
@@ -146,5 +149,66 @@ points, at least three. If two of them, d and e, were off L, choose two on L but
 So five points are on L. Every legal triple then contains the sixth point, but in the example it is in only half of them. ∎
 
 So legality must enter the inequality and not only the count. [LOCAL.md](LOCAL.md) starts on that from small depth.
+
+## 7. An explicit certificate, exact down to depth 68
+
+Let 2 ≤ s ≤ 73, j = 74 − s and θ > 0. For a legal j-set P let F(P) be the cells z ∉ P with P+z legal. Call x, q in F(P) *adjacent*
+if P+x+q is legal. For x ∈ F(P) define a vector on F(P) by
+
+    g_x(x) = sθ,    g_x(q) = −θ if q is adjacent to x,    g_x(q) = 1 otherwise,
+
+and put **A_P = Σ_x g_x g_xᵀ**, which is positive semidefinite.
+
+For a legal 74-set T let B_b be the number of empty cells with b_T = b. For an empty cell z and an s-subset Y of T that meets all
+blocking pairs of z, let c be the number of these pairs that Y meets exactly once, and m = s − c. Put
+
+    ω(c) = [s(s − m − mθ)² − (s−m) − mθ²] / (s(s²−1)θ²),
+
+and let κ_b be the mean over all s-subsets Y of ω(c) if Y meets all b pairs, and 0 otherwise.
+
+**Theorem 5.** The score of T under these matrices is a positive multiple of
+
+    B_0 − 1 + Σ_{b≥1} κ_b B_b.
+
+*Proof.* Let P = T∖Y. The score adds s(Σ_{q∈Y} g_x(q))² − Σ_{q∈Y} g_x(q)² over x ∈ F(P). If x ∈ Y, all other points of Y are adjacent to x.
+The sum is θ and the term is sθ² − s²θ² − (s−1)θ² = −(s²−1)θ². The s such x give −s(s²−1)θ². If x = z ∉ T, then z is in F(P) exactly when Y
+meets all its blocking pairs. A point y ∈ Y is not adjacent to z exactly when y is in a blocking pair whose other point is in P, that is, when Y
+meets the pair once. So z has m neighbours in Y, and its term is s(s²−1)θ²·ω(c). For b = 0 we have c = 0 and ω = 1. Average over Y. ∎
+
+**Corollary 6 (hand proof at depth 71).** With s = 3 and θ = 1, ω(c) = ((2c−3)² − 1)/8, which is 1 at c = 0 and c = 3 and 0 at c = 1, 2. A cell
+with b = 1 has c = 0 for the 72 sets Y containing its pair. A cell with b = 3 has c = 3 for 8 sets. All others cost nothing. So
+
+    score ∝ B_0 − 1 + (72B_1 + 8B_3)/64824.
+
+If a(7) = 74 then B_0 = 0, and 72·269 = 19368 < 64824. So this is a certificate.
+
+**Corollary 7.** For 68 ≤ j ≤ 72, a certificate at depth j exists if and only if a(7) = 74. It is given by Theorem 5 with
+
+| Depth | s | θ | 269·max κ_b |
+|---|---:|---:|---:|
+| 72 | 2 | 2 | 0.100 |
+| 71 | 3 | 1 | 0.299 |
+| 70 | 4 | 1/2 | 0.223 |
+| 69 | 5 | 3/8 | 0.399 |
+| 68 | 6 | 2/7 | 0.831 |
+
+*Proof.* There are 269 empty cells and none has b = 0, so a last column below 1 makes every score negative. The constants are evaluated in
+rational arithmetic by [depth/explicit.py](depth/explicit.py), which also compares Theorem 5 with the matrices on samples from W. ∎
+
+**What limits the depth.** At depth 67 no choice or mixture of θ found numerically brings this bound below 1.458, also after using
+B_1 + 3(269−B_1) ≥ 375. The obstacle is the worst case of 269 cells that all have few blocking pairs. Real sets
+are far from it. For W, with counts
+
+    b    2  3  4  5  6  7  8  9 11 12 13
+    B_b  3 14 43 50 58 50 27 10  8  5  1,
+
+the score is negative down to depth 52 (θ = 11/50).
+
+**Corollary 8 (conditional).** If every legal 74 satisfies Σ_{b≥1} κ_b B_b < 1 for some fixed s and θ, then
+a(7) = 74 if and only if a certificate exists at depth 74 − s.
+
+**Reading.** For s ≤ 6 the sign of the score says exactly whether T has a free cell. So at these depths the test only restates the question. New
+information can enter only where the terms κ_b B_b matter, that is, at depth 67 or less for this family. The question it leaves is about
+74s alone: **how many empty cells of a legal 74 can have only 1, 2, 3 or 4 blocking pairs?** Any upper bound there lowers the exact depth.
 
 [SCALE.md](SCALE.md) puts the fakes there and the depth-1 test here on one scale.

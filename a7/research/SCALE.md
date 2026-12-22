@@ -35,7 +35,7 @@ Let K be the largest k for which (k) can be satisfied. LOCAL.md, Theorem 7, give
 
 *Proof.* No distribution satisfies (*) at depth 1, so DEPTH.md, Theorem 1, supplies a certificate. ∎
 
-The converse is not known, because exactness is proved only at depth 72. K says how many points a fact must
+The converse is not known, because exactness is proved only at depths 68 to 72. K says how many points a fact must
 see at once. If K ≥ k, no argument using only the depth-1 condition and legality of k-point subsets can exclude 75.
 Only the condition given x_p = 1 enters here. The fake of LOCAL.md also passes the tests given x_p = 0 and the line products.
 
