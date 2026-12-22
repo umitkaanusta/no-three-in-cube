@@ -12,7 +12,8 @@ axis line, since any two coordinates determine the third. So it is a complete La
 | H(7,3) and H(7,4) extend to a legal 64 | exact computation |
 | For an odd prime n, every point of a complete Latin square of order n lies on a wrapped collinear triple (mod n) in each coordinate plane through it | hand proof |
 | For an odd prime p, the largest partial Latin square of order p with no wrapped collinear triple has exactly p(p−1) points | hand proof, examples checked for p ≤ 13 |
-| No complete legal Latin square for n = 5, 7 | still computer-assisted (AXIS.md) |
+| No complete legal Latin square for n = 5, already from coordinate planes | case proof, 57 branches (Section 7) |
+| No complete legal Latin square for n = 7 | still computer-assisted (AXIS.md) |
 
 ## 1. Legality
 
@@ -96,7 +97,23 @@ The slack has to come from lines that leave the coordinate planes. Whether the p
 at side 7 it saves a single partial Latin square five entries.
 
 **A start at side 5.** Centre the coordinates at 0. Up to the symmetries of the square, only one legal full layer uses the centre cell: (0,0), (1,1), (−1,2), (2,−2), (−2,−1), which has eight images. In a complete legal
-Latin square of order 5 every central axis line has one point, so such a layer occurs in all three directions. A hand proof that no such square exists could start from these.
+Latin square of order 5 every central axis line has one point, so such a layer occurs in all three directions. Section 7 starts from these.
+
+## 7. No complete legal Latin square of order 5
+
+**Theorem 6 (checkable case proof, tree written by a program).** There is no complete Latin square of order 5 whose layers in the three coordinate directions all have no three collinear points.
+In particular there is no complete legal one.
+
+*Proof.* Use heights and coordinates 0 to 4 and write the square as a 5×5 table of heights f(x,y). Every row and every column is a legal layer, that is, one of 56 permutations. Let c = f(2,2). The cells with entry c form
+a legal layer through the centre. There are eight of those and they are equivalent under the symmetries of the square (Section 6), so we may take them to be 01, 14, 22, 33, 40.
+Reversing the heights gives c ∈ {2,3,4}. For each c, [order5_proof.txt](axis/order5_proof.txt) lists the choices row by row and column by column. All 57 branches end at a row or column that no
+legal permutation completes. ∎
+
+The proof uses the rows, the columns and one layer of equal heights. **It uses no line that leaves the coordinate planes.** A separate enumeration that fills height layers one at a time also finds no such square.
+
+**What it does not teach.** I had hoped the three layers through the centre would clash through slanted lines, giving a mechanism for side 7. They do not need to. The contradiction is casework inside the coordinate planes,
+and by Section 6 the coordinate planes cannot carry a proof for two partial squares missing 23 entries, except possibly an exactly tight one. So this case gives no tool for a 75.
 
 Replay: `python3 a7/research/axis/multiplicative.py` (about 2 s) and
-`python3 a7/research/axis/quadric.py` (seconds).
+`python3 a7/research/axis/quadric.py` (seconds) and
+`python3 a7/research/axis/order5.py` (under a second, prints the proof tree).
