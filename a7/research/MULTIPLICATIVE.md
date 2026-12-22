@@ -61,6 +61,8 @@ So the optimum at side 6, and some optima at side 4, are built from level sets o
 *Proof.* If not, the n − 1 slopes (π(y)−π(x))/(y−x), y ≠ x, are distinct and nonzero, so their product is (n−1)! ≡ −1. But numerators and denominators both run over all
 nonzero residues, so the product is 1. ∎
 
+That a wrapped triple exists is Theorem 1 of Cooper and Solymosi (arXiv math/0408396), and the least possible number is known to be (p−1)/2. See [NOVELTY.md](NOVELTY.md).
+
 Every layer of a complete Latin square is such a permutation, in all three directions. So for n = 5, 7 no complete Latin square can be legal for a modular reason, while for n + 1 prime the hyperbola yz ≡ c
 gives layers that are. This does **not** prove that none is legal: a wrapped triple need not be a true one.
 
