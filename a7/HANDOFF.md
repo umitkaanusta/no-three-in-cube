@@ -6418,3 +6418,28 @@ for targets 82, 80 and 75.
     f=$d/s75-1-211; rm -f $f.snap; SNAP=$f.snap $d/b7 75 12 1 8 211 > $f.p
     build/a7/global/lists < $f.snap > $f.lists
     .venv/bin/python a7/research/depth/cover_ceiling.py $f.p $f.snap $f.lists
+
+## Loop round 2: lower bounds on plane sizes (22 Dec, negative)
+
+Idea: a theorem that every x plane of a 75 has at least LX points would
+stop the search from listing small boards. Value of information first,
+with LX as an unproven floor (scratch patch: in budget::branch, stop
+the size loop when v < LX). Plausibility: the saved 74 has a plane of 8,
+and the 120 classes of 73 have smallest planes 6 to 9.
+
+**Sampling only, M=12, target 75**, seeds 211 and 223, 8 samples per
+stratum, TIES=3 PRUNE=1 SPLIT=8, adaptive columns of the P lines. Node
+estimates are paired (same random streams); time estimates are noisy.
+
+| LX | J=0 nodes | J=0 time | J=1 nodes | J=1 time |
+|---|---:|---:|---:|---:|
+| none | 1.53e16 | 8.8e10 | 6.30e16 | 3.5e11 |
+| 8 | 1.53e16 | 6.3e10 | 6.30e16 | 4.8e11 |
+| 9 | 1.41e16 | 7.3e10 | 6.32e16 | 3.4e11 |
+| 10 | 2.72e15 | 1.8e10 | 5.56e16 | 3.1e11 |
+
+At J=1, which carries most of the cost, even the implausible floor 10
+saves about 1.1x. Small boards are not where the time goes. Together
+with HX/HY/HZ and CENTRAL above, no theorem that only bounds plane sizes
+from either side gains 2x. **Estimate for 75 unchanged: about 26,500
+CPU-years.** Ideas in a row below 2x: 2.
