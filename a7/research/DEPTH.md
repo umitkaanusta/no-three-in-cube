@@ -11,6 +11,7 @@ collinear with the empty cell z. These pairs are disjoint.
 | Theorem 2 | the tests get weaker to satisfy as j grows: a certificate at j gives one at j+1 |
 | Theorem 3 | a vertex with independent neighbourhood has weight at most 1/27 |
 | Theorem 4 | the test at depth 72 is exact: it has a certificate if and only if a(7) = 74 |
+| Theorem 9 | **a colouring criterion: one good j-subset in every legal 74 is enough** |
 | Theorem 5 | **an explicit certificate; the tests are exact at every depth from 68 to 72** |
 
 ## 1. The tests
@@ -210,5 +211,74 @@ a(7) = 74 if and only if a certificate exists at depth 74 − s.
 **Reading.** For s ≤ 6 the sign of the score says exactly whether T has a free cell. So at these depths the test only restates the question. New
 information can enter only where the terms κ_b B_b matter, that is, at depth 67 or less for this family. The question it leaves is about
 74s alone: **how many empty cells of a legal 74 can have only 1, 2, 3 or 4 blocking pairs?** Any upper bound there lowers the exact depth.
+
+## 8. Weakly blocked cells and colourings
+
+### What line counting gives (hand proof)
+
+T is a legal 74 with B_0 = 0 and e is its number of empty axis lines. Each direction has 25 + e_i full lines with five empty cells each.
+A cell with b_T = b is on at most min(b,3) full axis lines, so 3·269 − 2B_1 − B_2 ≥ 375 + 5e, that is
+
+    2B_1 + B_2 ≤ 432 − 5e.                                       (4)
+
+Also Σ_b b·B_b ≥ 606 + 4e. Indeed axis lines give 375 + 5e. At least 306 pairs of T agree modulo 2 (74 = 9·8 + 2), each has an empty midpoint, and
+at most 75 + e of them are on axis lines.
+
+This says nothing useful about b = 3, since three axis lines per cell is all that counting forces. So B_3 and B_4 are out of reach this way. The next
+criterion makes most weakly blocked cells harmless instead of counting them.
+
+### The colouring criterion
+
+For a legal set P let G_P be the graph on its free cells F(P), joining x and q when P+x+q is legal.
+
+**Theorem 9 (hand proof).** Fix j and s = 74 − j ≥ 2. If every legal 74-set contains a j-subset P for which G_P can be coloured with s colours, then a(7) = 74, and
+a certificate at depth j exists.
+
+*Proof.* A legal 75 containing P gives s+1 pairwise adjacent free cells, impossible with s colours. For the certificate, take unit vectors v_1,…,v_s
+with inner products −1/(s−1) and let A_P be the Gram matrix of the vectors v_{colour(x)}. Put A_P = 0 for the other j-sets. If P ⊂ T
+is one of the chosen sets, the points of T∖P are pairwise adjacent, so they have different colours and their vectors sum to zero. Its score is s·0 − s < 0. ∎
+
+So one good subset in each T is enough. Averages over all subsets, as in Section 7, are not needed.
+
+**Lemma 10 (hand proof).** Assume there is no legal 75. For y ∈ T let C(y) be the cells with b_T = 1 whose pair contains y. Let Y ⊂ T and P = T∖Y. Suppose
+
+* no blocking pair of a cell with b_T = 1 lies inside Y,
+* for y ∈ Y and distinct z,z' ∈ C(y), the line zz' contains no point of Y other than y,
+* every cell with b_T ≥ 2 has a blocking pair that misses Y.
+
+Then G_P can be coloured with |Y| colours.
+
+*Proof.* The free cells are Y and the cells of C(y), y ∈ Y. Each cell with b_T = 1 is in at most one of these C(y). Give y and C(y) one colour.
+The pair of z ∈ C(y) is {y,p} with p ∈ P, so y and z are not adjacent. For z,z' ∈ C(y) the set T−y+z+z' has 75 points, so it has a collinear triple.
+T−y+z and T−y+z' are legal, so the triple is z, z', x with x ∈ T−y. By assumption x ∈ P, so z and z' are not adjacent. ∎
+
+So cells blocked once are harmless apart from the first two conditions, however many there are.
+
+**Theorem 11 (hand proof).** If a(7) = 74, every legal 74 has a pair Y as in Lemma 10. So the hypothesis of Theorem 9 holds at depth 72.
+
+*Proof.* Count the pairs {x,y} of T that fail. The first condition excludes at most B_1. For the second, given y with k = |C(y)|, at most min(C(k,2), 73) points x
+are excluded, because a line zz' with a second point of T−y would contain a collinear triple of the legal set T−y+z. For integers k ≥ 0 this is at most 73k/13, and
+Σ_y |C(y)| = 2B_1. A cell with b_T = 2 excludes 4 pairs, and one with b_T ≥ 3 none. The total is at most
+
+    B_1 + (146/13)B_1 + 4B_2.
+
+By (4), B_2 ≤ 432 − 2B_1, and the resulting bound increases with B_1. As B_1 ≤ 216 it is at most 216·159/13 < 2642. There are 2701 pairs. ∎
+
+### How deep the saved 74 goes (computed)
+
+[depth/colour25.txt](depth/colour25.txt) lists 25 points of W and a colouring of all 106 cells still free with 49 colours. So **every legal set containing these 25 points
+has at most 74 points.** It is checked from scratch by [depth/colour.py](depth/colour.py). For comparison, Section 7 reaches depth 52 on W.
+
+    build/a7/research/venv/bin/python a7/research/depth/colour.py check a7/research/depth/colour25.txt
+
+This concerns sets containing those 25 points only. Theorem 9 needs such a subset in **every** legal 74.
+
+### The question this leaves
+
+For larger s, cells with b_T ≥ 2 become free, and each may take the colour of any y ∈ Y that meets one of its pairs once. So a cell with many pairs is
+rarely freed, and once freed it has many colours to choose from. The dangerous cells are those with exactly two blocking pairs, which are freed most easily and
+have the fewest choices. By (4) they are limited only together with B_1.
+
+**Next lemma wanted.** For s = 3, 4, …: every legal 74 has an s-subset Y whose freed cells with b_T = 2 can be given distinct colours not used by any C(y).
 
 [SCALE.md](SCALE.md) puts the fakes there and the depth-1 test here on one scale.
