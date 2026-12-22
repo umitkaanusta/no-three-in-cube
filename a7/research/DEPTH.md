@@ -355,4 +355,36 @@ Lemma 10 pass to subsets of Y, so every legal 74 has a good Y of size exactly 8.
 **Next lemma wanted.** A legal 74 cannot have nearly all its empty cells on at most two secants. The 306 pairs of T that agree modulo 2 have empty midpoints, which already gives
 Σ_b b·B_b ≥ 606 + 4e > 2·269. What is missing is that these midpoints cannot pile up on few cells.
 
+## 10. The midpoint lemma, and why it is not enough
+
+For an empty cell z let μ(z) be the number of pairs of T with midpoint z. The pairs at one z are disjoint, so μ(z) ≤ 37.
+
+**Lemma 15 (hand proof).** For distinct empty cells z and z', μ(z) + μ(z') ≤ 55. Hence Σ_{z∈H} μ(z) ≤ (55/2)|H| for every set H of at least two empty cells.
+
+*Proof.* Join two points of T when their midpoint is z or z'. Each of the two kinds of edge is a matching, and no edge is of both kinds. So components are paths or cycles in which the kinds
+alternate. Going along two consecutive edges sends p to 2z' − (2z − p) = p + 2(z'−z), a fixed nonzero translation. A cycle would return to its start, impossible.
+A path with five vertices would contain p, p + w, p + 2w with w = 2(z'−z), which are collinear. So a component has at most four vertices, and at most 3/4 as many edges as
+vertices. This gives 3·74/4 = 55.5. Average over pairs in H for the second claim. ∎
+
+**Corollary 16 (hand proof).** If B_0 = 0, at least three empty cells have b_T ≥ 3. So B_1 + B_2 ≤ 266.
+
+*Proof.* Let H be the set of these cells, a(z) ≤ 3 the number of full axis lines at z and ν(z) ≤ μ(z) the number of pairs with midpoint z not on an axis line. By Section 8,
+Σ(a+ν) ≥ 606 + 4e over all empty cells, and a + ν ≤ b_T ≤ 2 outside H. So Σ_H (a+ν−2) ≥ 68. For |H| = 1 the left side is at most 1 + 37, and for |H| = 2 at most 2 + 55. ∎
+
+**All secants (floating point, not verified exactly).** Σ_b b·B_b is a quadratic function of T: each pair counts the other cells on its line. A numerical lower bound for this
+function over all 74-subsets, from a diagonal shift making it convex, is about 1165. For W it is 1635. So the average of b_T is at least about 4.3 and not only 2.25.
+With b_T ≤ 37 it would give at least 18 cells with b_T ≥ 3.
+
+**Why this stops here.** By Theorem 13 with B_1 = 0, matching the depth 68 of Section 7 needs roughly B_2 ≤ 40. An average cannot give that. For instance
+200 cells with b = 2 and 69 cells with b near 11 satisfy every count above, and W itself has cells with b = 13. The missing information is how
+the numbers b_T are distributed, and sums over all cells do not see it. I do not see a way to get B_2 ≤ 40 from counting.
+
+**A different use of the criterion.** Sections 8 and 9 assume a(7) = 74. Theorem 9 and Lemma 12 do not need that assumption if the classes are bounded by P alone. A line with
+one point of P allows one more point, an empty line two, a full line none. Covering F(P) by such lines gives
+
+    |S| ≤ |P| + Σ (remaining capacities)
+
+for every legal S ⊇ P. For P empty and parallel axis lines this is 98. For the 25 points of Section 8 a cover by colour classes gives 74. The question without any
+assumption is how fast the best bound of this kind must fall as points are added, for **every** legal P.
+
 [SCALE.md](SCALE.md) puts the fakes there and the depth-1 test here on one scale.
