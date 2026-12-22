@@ -3,6 +3,23 @@
 22 December 2026. **No contradiction for 75 was found and the interval is unchanged:** 74 ≤ a(7) ≤ 80
 (80 is Yu's reported bound; our own completed bound is 84).
 
+### Subsequent results
+
+The original tables below record the starting bounds. Three follow-up
+notes supersede parts of Sections 2, 3 and 9.
+
+* [TRADEOFF.md](TRADEOFF.md) proves α ≥ 29 for a hypothetical 75 and
+  6t ≤ N + 2A for any axis graph, where A counts adjacent branch pairs.
+  A [47-point witness](axis/square47.txt) and a single exhaustive census
+  give ℓ(7) = 47. Its largest legal extension has size 60, so the census
+  implies α ≤ 46 for a 75.
+* [TIGHT.md](TIGHT.md) sharpens the equality cases and shows that each
+  of the 60 maximum partial Latin squares inside W uniquely determines W
+  among legal sets of size 74.
+* [SPECTRUM.md](SPECTRUM.md) proves a ceiling on the spectral method,
+  bounds the number of active variables and classifies the quadratic
+  forms through slack three. The value of a(7) remains open.
+
 The axis graph of S joins two points of S that agree in two coordinates. Here S is legal (no three collinear), N = |S|,
 e is the number of empty axis lines over all three directions, κ the number of components of the graph, and a branch point is a
 point of degree 3. W is the saved 74.
