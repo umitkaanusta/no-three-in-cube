@@ -132,3 +132,5 @@ Training on the single known 74 orbit cannot establish a universal
 inequality. A new route would have to prove cancellation on unknown
 74s, or exclude supported families with the conditional variance and
 geometric properties above. The support argument alone does neither.
+
+Continued in [DEPTH.md](DEPTH.md), where a deeper version of the test is shown to be exact.
