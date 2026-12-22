@@ -1,6 +1,6 @@
 # One scale for the fakes and the depth-1 test
 
-22 December 2026. Sections 1 and 2 are hand proofs. **a(7) is still open.** This connects
+22 December 2026. Sections 1 and 2 are hand proofs. Section 3 is computer-assisted. **a(7) is still open.** This connects
 [LOCAL.md](LOCAL.md), [DEPTH.md](DEPTH.md) and [OBLIQUE.md](OBLIQUE.md).
 
 ## 1. Rescaling legal k-sets to size 75
@@ -49,15 +49,41 @@ None is consecutive. A triple with step (3,3,2) is in no three consecutive layer
 relaxations built on consecutive three-layer slabs miss it. The six patterns together see all non-queen triples, and each
 involves up to 42 points of a legal set.
 
-**Question.** Is there an inequality in points and pairs, valid for legal sets in one of these patterns, that the fake of LOCAL.md
-violates? If its restriction to every pattern is a mixture of legal sets, slabs of this size are too weak as well.
-Start with {−3,0,3}. If an inequality is found, the first test of a combined method is excluding 41 points at side five.
+**Theorem 4 (computer-assisted).** There is a triple fake for 75 points with all the properties in LOCAL.md, Theorem 7, whose point and
+pair probabilities on each of the six patterns, along every axis, are those of a probability distribution on legal sets.
+
+So no inequality in points and pairs that is valid for legal sets in one of these patterns excludes 75, alone or combined with the others
+and with the facts of Theorem 7. In particular a relaxation in which these slabs share point and pair marginals cannot prove a(7) = 74.
+
+*Verification.* The fake is [local/triple75_relaxed.npz](local/triple75_relaxed.npz). It is invariant under the cube group, so one axis suffices, and the patterns
+{−3,−1,3} and {−3,1,3}, like {−3,−1,1} and {−1,1,3}, are mirror images. For each of the four remaining patterns a file slab/mix*.npz holds the sets and weights.
+
+| Pattern (cells 0–6) | Legal sets | Pair classes |
+|---|---:|---:|
+| 036 | 8,099 | 868 |
+| 135 | 7,784 | 868 |
+| 024 | 11,048 | 1,518 |
+| 026 | 10,615 | 1,518 |
+
+[slab/check_mixture.py](slab/check_mixture.py) tests legality of each set by cross products and compares averages over pair classes. The
+floating-point residual is absorbed by a change of weights smaller than the smallest adjustable weight, using a
+lower bound on the least eigenvalue of an integer Gram matrix. The sets were found by [slab/mixture.py](slab/mixture.py) and chains.cpp, by tuning
+a random legal set to the target averages.
+
+    PY=build/a7/research/venv/bin/python
+    FAKE=a7/research/local/triple75_relaxed.npz $PY a7/research/local/triple_fake.py
+    $PY a7/research/slab/check_mixture.py 036 135 024 026
+
+**About the first fake.** For the fake of LOCAL.md the same question stayed undecided. It was fitted from lines at full capacity: given an occupied
+cell, the expected slack of a seven-cell line is as low as 0.027, against 0.196 for the relaxed one. No violated inequality was found for it either.
+
+**Not covered.** Slabs that also share triple probabilities, other sets of three layers (including consecutive ones), and four or more layers.
 
 ## 4. A control: empty lines
 
 A 75 has 78 + e pairs on axis lines, where e counts empty axis lines (CHAINS.md, Section 1). For a fake that vanishes on collinear
 triples the probability that a line is empty is 1 − E[t] + E[C(t,2)], with t the number of points on it. This could have been negative.
-It is not: in the fake it is at least 0.151 on every line, at least 0.105 given an occupied cell
+It is not: in the fake of LOCAL.md it is at least 0.151 on every line, at least 0.105 given an occupied cell
 off the line and at least 0.141 given an empty cell. The expected e is about 27.8. So this count does not break the fake.
 
     build/a7/research/venv/bin/python a7/research/local/empty_lines.py

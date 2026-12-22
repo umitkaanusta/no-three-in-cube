@@ -1,14 +1,15 @@
 """Exact integer check of the fake triple distribution for 75 points (LOCAL.md, Section 6).
 Weights: triple75.npz, one positive integer per cube class of noncollinear triples.
 Usage: triple_fake.py            verify
-       triple_fake.py make FILE  round fitted log-weights first"""
+       triple_fake.py make FILE  round fitted log-weights first
+FAKE=path selects another weight file."""
 import os,sys
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here)
 os.environ['N']='75'
 from triple_fit import P,R,V,W,I,inv,ok,flat,orb,reps,rp,syms
-path=here+'/triple75.npz'
+path=os.environ.get('FAKE',here+'/triple75.npz')
 if len(sys.argv)>2:
     lw=np.load(sys.argv[2]); w=np.exp(lw); w=np.maximum(1,np.rint(w*250/w.mean())).astype(np.int64)
     np.savez_compressed(path,w=w.astype(np.int32))
@@ -31,7 +32,7 @@ def pd(A):
     assert int((A.diagonal().max()))*2**32<2**62
     E=(A-mu*np.eye(len(A),dtype=np.int64))*2**32-L@L.T
     assert int(np.abs(E).sum(1).max())<mu*2**32
-def fl(M): 
+def fl(M):
     assert 73*73*int(M.sum())<2**53                  # all partial sums are exact in double precision
     return M.astype(float)
 def one(i):
@@ -49,7 +50,7 @@ def one(i):
         if on: zero=(I[:,p]>0)[None,:]&(I.T>0); zero[p]=False
         else: zero[p]=True
         assert (F[zero]==0).all() and (F[~zero]>0).all()
-        assert (G>=0).all() 
+        assert (G>=0).all()
         DD=Bf@F; assert DD.min()>0
         out.append(DD.min()/(75*fl(m).sum()/75))
     # products of three cell facts

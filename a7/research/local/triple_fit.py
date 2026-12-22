@@ -64,6 +64,8 @@ def cellline(p,m,sc,both):
         z=(I[:,p]>0)[None,:]&(I.T>0); z[p]=False; C=np.where(z,1.,C); K[p]=1.
     else: C[p]=1.
     return C,K
+CAP=float(os.environ.get('CAP','0'))   # wanted slack of long lines given an occupied cell (0.2 for the relaxed fake)
+through=(I.T>0)&(I.sum(1)>=5)[None,:]
 def one(i,M2,Z):
     p=reps[i];keep=np.arange(V)!=p;s=N/V;val=0;Gs=[]
     for j,(m,dd,sc) in enumerate(((Z,d1,s),(M2-Z,d2,1-s))):
@@ -75,7 +77,9 @@ def one(i,M2,Z):
             BZ=B@m; x=np.einsum('ij,ij->i',BZ[a],B[b])/sc
             h2=np.maximum(dl-x,0);val+=(h2**2).sum();c=-2/sc*h2
             g=(B[a]*c[:,None]).T@B[b];G+=(g+g.T)/2
-        C,K=cellline(p,m,sc,j==0);hc=np.maximum(dl/4-C,0);hk=np.maximum(dl/4-K,0)
+        C,K=cellline(p,m,sc,j==0);hc=np.maximum(dl/4-C,0)
+        if j==0: hc[p]=np.where(through[p],np.maximum(CAP-C[p],0),hc[p])
+        hk=np.maximum(dl/4-K,0)
         val+=(hc**2).sum()+(hk**2).sum()
         H=-2/sc*(hc-hk)@B; H+=np.ones((V,1))*((-2/sc)*(hk.sum(0)@B)/N)[None,:]
         G+=(H+H.T)/2
@@ -127,7 +131,7 @@ if __name__=='__main__':
     class Stop(Exception):pass
     while time.time()-T0<sec:
         r=report(lw,bool(dd))
-        if dd and min(min(x[0]) for x in r)>1e-4: break
+        if dd and CAP==0 and min(min(x[0]) for x in r)>1e-4: break
         if dd:
             for i in range(R):
                 for j in range(2):
