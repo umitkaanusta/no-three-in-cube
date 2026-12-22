@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\setlength{\textwidth}{6in}
+\setlength{\oddsidemargin}{0.25in}
+\setlength{\textheight}{8.75in}
+\setlength{\topmargin}{-0.55in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{E}
+\title{Partial Latin squares with no three collinear points}
+\author{Umit Kaan Usta}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+View a partial Latin square of order $q$ as a set of points in $\F_q^3$ with at
+most one point on each line parallel to an axis. We show that if no three of
+its points are collinear, it has at most $q^2-q$ points, for every prime power
+$q\ge3$, and that this is attained. For odd $q\ge149$ the extremal set is
+unique up to affine changes of the single coordinates. It is the quadric
+$xy+yz+zx=k$ with $-k$ a nonsquare. It follows that in the integer grid
+$\{1,\dots,n\}^3$ the largest set with no three points on a real line and at
+most one point on each axis-parallel line has size $n^2-O(n^{1.525})$.
+\end{abstract}
+
+\section{Results}
+A partial Latin square of order $n$ is a set of cells in an $n\times n\times n$
+cube with at most one cell on every line parallel to an axis. It has at most
+$n^2$ cells. We ask how large it can be if, in addition, no three of its cells
+are collinear. There are two versions, according to the meaning of a line.
+
+\begin{theorem}\label{finite}
+Let $q\ge3$ be a prime power. The largest subset of $\F_q^3$ with at most one
+point on each line parallel to an axis and no three points on a line has
+exactly $q^2-q$ points.
+\end{theorem}
+For $q=2$ no line has three points, and the maximum is $4=q^2$.
+
+\begin{theorem}\label{unique}
+Let $q\ge149$ be odd. Every set attaining the maximum in Theorem \ref{finite}
+is the image of
+\[
+ Q_k=\{(x,y,z)\in\F_q^3: xy+yz+zx=k\},\qquad -k\text{ a nonsquare},
+\]
+under a map $(x,y,z)\mapsto(\alpha x+\alpha',\beta y+\beta',\gamma z+\gamma')$
+with $\alpha\beta\gamma\neq0$. All these $Q_k$ are equivalent under such maps.
+\end{theorem}
+
+Let $\ell(n)$ be the largest size of a subset of $\{1,\dots,n\}^3$ with no
+three points on a line of $\mathbb{R}^3$ and at most one point on each line
+parallel to an axis.
+
+\begin{theorem}\label{grid}
+We have $\ell(p)\ge p^2-p$ for every prime $p\geq3$, and
+$n^2-O(n^{1.525})\le\ell(n)\le n^2$.
+\end{theorem}
+
+Without the condition on axis-parallel lines this is the no-three-in-line
+problem in three dimensions. P\'or and Wood \cite{pw} proved that its maximum is
+$\Theta(n^2)$. The bound $2n^2$ is trivial, and sets of size $p^2$ for primes
+$p$ are known \cite{kud}. So the leading constant is open there, while the
+variant here has leading constant $1$.
+
+\paragraph{Relation to known results.} The proofs combine standard facts. Each
+layer of a full Latin square is the graph of a permutation. Cooper and Solymosi
+\cite{cs} proved that for prime $p>2$ the graph of a permutation of $\F_p$
+contains three collinear points, and Cooper and Hyatt \cite{ch} determined the
+permutations of $\F_q$ with the fewest collinear triples. The examples are elliptic
+quadrics without a plane section. We have not found the statements of Theorems
+\ref{finite}--\ref{grid} in the literature.
+
+\section{Proof of Theorem \ref{finite}}
+A \emph{cap} is a set of points with no three on a line. Embed $\F_q^3$ in
+$PG(3,q)$ with plane at infinity $\Pi$, and let $\E=\{e_1,e_2,e_3\}\subset\Pi$
+be the directions of the axes.
+
+\begin{lemma}\label{link}
+Let $S\subseteq\F_q^3$. Then $S$ is a cap with at most one point on each
+axis-parallel line if and only if $S\cup\E$ is a cap in $PG(3,q)$.
+\end{lemma}
+\begin{proof}
+A line through $e_i$ and an affine point is parallel to the $i$th axis. A line
+through two points of $\E$ lies in $\Pi$ and misses $S$. The points of $\E$ are
+not collinear. So a line with three points of $S\cup\E$ either has three
+points of $S$, or is axis-parallel with two points of $S$. The converse is clear.
+\end{proof}
+
+\paragraph{The lower bound.} An elliptic quadric in $PG(3,q)$ is a cap with
+$q^2+1$ points, and every plane meets it in $1$ or $q+1$ points. Choose three
+of its points. They are not collinear, so a projectivity takes them to $\E$. Then
+$\Pi$ meets the image in $q+1$ points, and the other $q^2-q$ points form a set as
+required, by Lemma \ref{link}.
+
+For odd $q$ the sets $Q_k$ give a direct example. For fixed $x$ the equation reads
+\begin{equation}\label{fac}
+ (x+y)(x+z)=x^2+k .
+\end{equation}
+The right side is never zero, as $-k$ is a nonsquare. So $x+y$ takes every
+nonzero value once and determines $z$. Hence each of the $q$ layers has $q-1$ points,
+and by symmetry $Q_k$ has at most one point on each axis-parallel line. If a
+line with direction $(u,v,w)$ had three points in $Q_k$, the equation, of
+degree at most two along the line, would hold on all of it. By \eqref{fac} and
+symmetry $x+y$, $y+z$, $z+x$ would be linear functions without a zero, hence constant. So
+$u+v=v+w=w+u=0$ and $u=v=w=0$, a contradiction.
+
+\paragraph{The upper bound for odd $q$.} It suffices to show that no layer
+$z=z_0$ has $q$ points. Such a layer would be the graph of a permutation $\pi$ of $\F_q$.
+Fix $x$. If no three points of the graph are collinear, the $q-1$ slopes
+$(\pi(y)-\pi(x))/(y-x)$ with $y\ne x$ are distinct and nonzero. So they are all the
+nonzero elements, whose product is $-1$. But numerators and denominators
+each run over all nonzero elements, so the product of the slopes is $1$. This
+is a contradiction for odd $q$. (Alternatively, the graph and two points at infinity
+would form a $(q+2)$-arc, which does not exist for odd $q$ by Bose \cite{bose}.)
+
+\paragraph{The upper bound for even $q\ge4$.} Here permutation graphs without collinear
+triples can exist, and we use known bounds on caps. Let $K$ be a complete cap
+of $PG(3,q)$ that contains $S\cup\E$.
+
+If $|K|=q^2+1$, then $K$ is an ovoid and every plane meets it in $1$ or $q+1$
+points \cite[Ch.~16]{hir}. As $\Pi\cap K\supseteq\E$, we get $|S|\le q^2+1-(q+1)=q^2-q$.
+
+Otherwise $|K|$ is at most the size of the second largest complete cap. For $q=4$ this
+is $14$ (see \cite{thas}), so $|S|\le11<12$. For $q\ge8$ Thas \cite{thas} proved
+$|K|<q^2-(\sqrt5-1)q+5$, so
+\[
+ |S|<q^2-q+2-(\sqrt5-2)q .
+\]
+For $q=8$ this gives $|S|<56.2$, that is $|S|\le 56=q^2-q$. For $q\ge16$ it gives
+$|S|<q^2-q$. \qed
+
+\section{Proof of Theorem \ref{unique}}
+Let $|S|=q^2-q$ and let $K$ be a complete cap containing $S\cup\E$. Then
+$|K|\ge q^2-q+3$. If $q\ge67$ is odd and $K$ is not an elliptic quadric, then
+$|K|<q^2-\frac14q^{3/2}+2q$ by \cite[Ch.~18]{hir}; see also \cite[Theorem
+5.16]{survey}. Together these give $\sqrt q<12(1-1/q)<12$, which is false for
+$q\ge149$. So $K$ is an elliptic quadric. It meets $\Pi$ in $q+1$ points, hence
+$S=K\setminus\Pi$.
+
+The section $K\cap\Pi$ has $q+1$ points, no three collinear, so it is a nondegenerate conic. It contains
+$\E$, so its equation is $ayz+bzx+cxy=0$, and $abc\ne0$ because
+otherwise the form is reducible. Hence $S$ is given by
+\[
+ ayz+bzx+cxy+\text{(terms of degree at most one)}=0 .
+\]
+Substituting $x=aX$, $y=bY$, $z=cZ$ and dividing by $abc$ makes the quadratic
+part $XY+YZ+ZX$. A translation by $(u,v,w)$ changes the linear coefficients by
+$(v+w,w+u,u+v)$. As $q$ is odd, this can be made to cancel them. We arrive at
+$XY+YZ+ZX=k$.
+
+If $-k$ were a square, say $x^2=-k$, then \eqref{fac} for this $x$ would read
+$(x+y)(x+z)=0$, and the layer would contain an entire axis-parallel line. So $-k$ is a
+nonsquare. Finally $(x,y,z)\mapsto(tx,ty,tz)$ takes $Q_k$ to $Q_{t^2k}$, and any
+two nonsquares differ by a square factor. \qed
+
+\section{Proof of Theorem \ref{grid}}
+The upper bound is clear. Let $p\geq3$ be prime and represent $\F_p$ by
+$1,\dots,p$. Take a set of $p^2-p$ points from Theorem \ref{finite} in
+$\{1,\dots,p\}^3$. Distinct points of this cube are distinct modulo $p$. If three
+of them lie on a real line, they are $P+t_iv$ with a primitive integer vector $v$ and integers $t_i$,
+so they lie on a line modulo $p$, which is impossible. The same holds for two points
+on an axis-parallel line. So $\ell(p)\ge p^2-p$.
+
+For general large $n$ let $p$ be the largest prime with $p\le n$. By Baker, Harman and
+Pintz \cite{bhp}, $p\ge n-O(n^{0.525})$. As $\ell$ is nondecreasing,
+$\ell(n)\ge p^2-p\ge n^2-O(n^{1.525})$. \qed
+
+\section{Small grids and questions}
+Computer searches give $\ell(3),\dots,\ell(6)=8,16,23,36$. For $n=7$ we have a set
+of $47$ points, and one exhaustive program, not independently confirmed, found nothing larger. So
+$n^2-\ell(n)$ is $1,0,2,0$ for $n=3,\dots,6$, far less than $n$. For
+instance, $xyz\equiv3\pmod 7$ with $1\le x,y,z\le6$ defines $36$
+points with no three on a real line. These values are not used above. The code is
+available at \cite{code}.
+
+\begin{question}
+Is $n^2-\ell(n)$ bounded? Is it even $o(n)$?
+\end{question}
+\begin{question}
+Is $\ell(n)=n^2$ for some $n>6$?
+\end{question}
+\begin{question}
+Does Theorem \ref{unique} hold for all odd $q\geq 3$?
+\end{question}
+
+\paragraph{AI disclosure.} Claude (Anthropic) found the proofs and wrote this
+manuscript, under the direction of the author.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{bhp} R. C. Baker, G. Harman and J. Pintz, The difference between
+consecutive primes, II, \textit{Proc. London Math. Soc.} 83 (2001), 532--562.
+\bibitem{bose} R. C. Bose, Mathematical theory of the symmetrical factorial
+design, \textit{Sankhy\=a} 8 (1947), 107--166.
+\bibitem{ch} J. Cooper and J. Hyatt, Permutations minimizing the number of
+collinear triples, \textit{Des. Codes Cryptogr.} 93 (2025), 3135--3142.
+\bibitem{cs} J. N. Cooper and J. Solymosi, Collinear points in permutations,
+\textit{Ann. Comb.} 9 (2005), 169--175.
+\bibitem{hir} J. W. P. Hirschfeld, \textit{Finite Projective Spaces of Three
+Dimensions}, Oxford University Press, 1985.
+\bibitem{kud} A. Kudriashov, Certified computations on no-three-in-line
+problems, arXiv:2609.25133.
+\bibitem{pw} A. P\'or and D. R. Wood, No-three-in-line-in-3D,
+\textit{Algorithmica} 47 (2007), 481--488.
+\bibitem{thas} J. A. Thas, On $k$-caps in $PG(n,q)$, with $q$ even and
+$n\ge3$, arXiv:1702.01097.
+\bibitem{survey} J. W. P. Hirschfeld and J. A. Thas, Arcs, caps and generalisations in a finite
+projective space, arXiv:2503.06243.
+\bibitem{code} U. K. Usta, \texttt{github.com/umitkaanusta/no-three-in-cube},
+folder \texttt{a7/research/axis}.
+\end{thebibliography}
+\end{document}

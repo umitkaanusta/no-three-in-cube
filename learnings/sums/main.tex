@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\setlength{\textwidth}{6in}
+\setlength{\oddsidemargin}{0.25in}
+\setlength{\textheight}{8.75in}
+\setlength{\topmargin}{-0.55in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\title{Pairs with few sums in progression-free sets}
+\author{Umit Kaan Usta}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $A$ be a finite subset of an abelian group with no three-term arithmetic
+progression, and let $S$ be a set of $k$ group elements with distinct doubles.
+We ask how many unordered pairs of distinct elements of $A$ can have their sum
+in $S$. The trivial bound is $k|A|/2$. We prove the sharp bounds $3|A|/4$ for
+$k=2$ and $|A|$ for $k=3$. For every $k\ge3$ the best constant lies between
+$(k+1)/4$ and $k/3$, and at $k=4$ it exceeds the lower value. As a
+consequence, at most $|A|$ secants of a cap $A$ in $\F_3^n$ pass through any
+three given points outside $A$. The case $k=3$ is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Let $G$ be an abelian group, written additively. A set $A\subseteq G$ is
+\emph{progression-free} if $x,y,z\in A$ and $x+y=2z$ imply $x=y$. For a finite
+set $S\subseteq G$ let $N_S(A)$ be the number of unordered pairs
+$\{x,y\}\subseteq A$ with $x\ne y$ and $x+y\in S$. We call $S$
+\emph{admissible} if the elements $2s$, $s\in S$, are distinct. If $G$ has no
+element of order two, every $S$ is admissible.
+
+A fixed $s$ is the sum of at most $|A|/2$ pairs, since they are disjoint.
+Equality means that $A$ is symmetric under $x\mapsto s-x$ without a fixed
+point. The question is to what extent a progression-free set can be nearly
+symmetric in several ways at once. Put
+\[
+ f(k)=\sup \frac{N_S(A)}{|A|},
+\]
+over all abelian groups $G$, all nonempty finite progression-free
+$A\subseteq G$ and all admissible $S\subseteq G$ with $|S|=k$. So $f(1)=1/2$.
+
+\begin{theorem}\label{main}
+We have $f(2)=\frac34$ and $f(3)=1$, and both values are attained. For every
+$k\ge3$,
+\[
+ \frac{k+1}{4}\le f(k)\le\frac k3 .
+\]
+The sequence $f(k)/k$ is nonincreasing, so it has a limit in
+$[\frac14,\frac13]$. Moreover $f(4)\ge\frac97>\frac54$.
+\end{theorem}
+
+Admissibility cannot be dropped. In $\F_2^n$ every set is progression-free by
+our definition, and $A=\F_2^n$ has $N_S(A)=k|A|/2$ whenever $0\notin S$.
+
+We are not aware of an earlier treatment of $f(k)$. For general background
+on progression-free sets and caps in $\Z_m^n$ see \cite{elsholtz}.
+
+\section{The sum graph}
+Fix $A$ and an admissible $S$. Let $\Gamma$ be the graph on $A$ that joins
+distinct $x,y$ when $x+y\in S$, and give this edge the colour $x+y$. The
+neighbour of $x$ along colour $s$ is $s-x$. So each colour occurs at most once
+at each vertex, and $N_S(A)$ is the number of edges of $\Gamma$. We use
+progression-freeness in the following form: if $u,v,w\in A$ and $u+v=2w$, then
+$u=v$.
+
+\begin{proposition}\label{two}
+If $|S|=2$, then $N_S(A)\le\frac34|A|$.
+\end{proposition}
+\begin{proof}
+Let $S=\{s,s'\}$ and $w=s'-s$, so $2w\ne0$. Each component of $\Gamma$ is a
+path or a cycle whose colours alternate. Two steps, along $s$ and then $s'$,
+lead from $x$ to $s'-(s-x)=x+w$. A path with five vertices, or a cycle walked
+for four steps, therefore contains (starting with the suitable colour)
+$x$, $x+w$ and $x+2w$. These satisfy $x+(x+2w)=2(x+w)$ with $x\neq x+2w$, a contradiction.
+So every component is a path with at most four vertices, and has at most $3/4$
+as many edges as vertices.
+\end{proof}
+
+\begin{theorem}\label{three}
+If $|S|=3$, then $N_S(A)\le|A|$.
+\end{theorem}
+\begin{proof}
+Suppose that $\Gamma$ has more edges than vertices. Delete vertices of degree
+at most one, one at a time, as long as there are any. Each step removes one
+vertex and at most one edge. So we end with a nonempty induced subgraph
+$\Gamma'$ that still has more edges than vertices and has minimum degree at
+least two. Some vertex $x$ of $\Gamma'$ has degree at least three. Write
+$S=\{a,b,c\}$. Then $a-x$, $b-x$, $c-x$ are vertices of $\Gamma'$.
+
+For $s\in S$ the vertex $s-x$ has a second neighbour, along some colour
+$\sigma(s)\ne s$. This neighbour is $\sigma(s)-s+x$.
+
+\emph{The map $\sigma$ is a $3$-cycle.} Otherwise, as $\sigma$ has no fixed
+point, there are $s\neq t$ with $\sigma(s)=t$ and $\sigma(t)=s$. Then
+$x+(t-s)$ and $x-(t-s)$ lie in $A$ and have sum $2x$. They differ by
+$2(t-s)\ne0$, a contradiction.
+
+So we may name the colours such that $\sigma(a)=b$, $\sigma(b)=c$,
+$\sigma(c)=a$. In particular $b-a+x\in A$. This vertex has a neighbour along
+$b$, namely $a-x$, and hence a second one along $a$ or $c$.
+
+\emph{Along $a$} it would be $2a-b-x$. Its sum with $b-x$ is $2(a-x)$, and the
+two differ by $2(a-b)\ne0$, a contradiction. So the second neighbour is along
+$c$, and
+\[
+ a-b+c-x\in A .
+\]
+The situation is invariant under $a\to b\to c\to a$, so also $b-c+a-x\in A$.
+The sum of these two elements is $2(a-x)$, and they differ by $2(c-b)\ne0$.
+Since $a-x\in A$, this is a contradiction.
+\end{proof}
+
+\section{Proof of Theorem \ref{main}}
+\paragraph{Monotonicity and the upper bound.}
+Let $|S|=k+1$ with $k\geq1$. Subsets of admissible sets are admissible, and every $s\in S$
+lies in $k$ of the $k+1$ sets $S\setminus\{t\}$. Hence
+\[
+ k\,N_S(A)=\sum_{t\in S}N_{S\setminus\{t\}}(A)\le(k+1)f(k)|A| ,
+\]
+that is, $f(k+1)/(k+1)\le f(k)/k$. With $f(3)\le1$ from Theorem \ref{three} this
+gives $f(k)\le k/3$ for $k\ge3$.
+
+\paragraph{The lower bound.}
+Let $m\ge2$ and $A=\{0,1\}^m\subset\Z^m$. If $x+y=2z$ in $A$, then $x_i+y_i$
+is even for each $i$, so $x=y$. Thus $A$ is progression-free. Let
+$\mathbf 1=(1,\dots,1)$, with standard basis vectors $e_i$. The sum $\mathbf 1$
+is attained by the $2^{m-1}$ complementary pairs. The sum $\mathbf 1+e_i$ is
+attained when $x_i=y_i=1$ and the other coordinates are complementary, which
+gives $2^{m-2}$ pairs. The same holds for $\mathbf 1-e_i$. For $k\le2m+1$ let
+$S$ consist of $\mathbf 1$ and $k-1$ of the elements $\mathbf 1\pm e_i$. Then
+\[
+ \frac{N_S(A)}{|A|}=\frac12+\frac{k-1}{4}=\frac{k+1}4 .
+\]
+For $k=2$ and $k=3$ this meets the upper bounds $3/4$ and $1$.
+
+\paragraph{Four sums.}
+Let $A=\{0,1,3,4,9,10,12\}\subset\Z$. The base $3$ digits of its elements are $0$ or $1$, so $A$
+is progression-free as before. For $S=\{4,10,12,13\}$ the pairs are
+\[
+\begin{array}{ll}
+ 4: & \{0,4\},\{1,3\}\\
+ 10: & \{0,10\},\{1,9\}\\
+ 12: & \{0,12\},\{3,9\}\\
+ 13: & \{1,12\},\{3,10\},\{4,9\}
+\end{array}
+\]
+so $N_S(A)=9$ and $f(4)\ge9/7$. This completes the proof. \qed
+
+\section{Consequences}
+\begin{corollary}
+Let $G$ have no element of order two, let $A\subseteq G$ be finite and
+progression-free, and let $P_1\ge P_2\ge\cdots$ be the numbers of unordered
+pairs of distinct elements of $A$ with a given sum, in decreasing order. Then
+$P_1+P_2\le\frac34|A|$ and $P_1+P_2+P_3\le|A|$. In particular
+$P_2\le\frac38|A|$, and $P_j\le\frac13|A|$ for all $j\ge3$.
+\end{corollary}
+
+For example, if $A$ is symmetric about one centre, then $P_1\ge(|A|-1)/2$. So
+$P_2\le|A|/4+1/2$, and about any other centre at most about half of the elements of
+$A$ have their mirror image in $A$.
+
+A \emph{cap} in $\F_3^n$ is a set with no three points on a line. As the lines
+are the triples of distinct points with sum zero, caps are exactly the
+progression-free sets.
+
+\begin{corollary}
+Let $A$ be a cap in $\F_3^n$. At most $\frac34|A|$ secants of $A$ pass through
+one of two given points outside $A$, and at most $|A|$ through one of
+three given points outside $A$.
+\end{corollary}
+\begin{proof}
+The secant through $x,y\in A$ has the third point $-(x+y)$. Apply Proposition
+\ref{two} and Theorem \ref{three} to the negatives of the given points.
+\end{proof}
+
+\begin{corollary}
+Let $A\subset\Z^d$ be finite with no three points on a line. Any three distinct points
+of $\mathbb{Q}^d$ are together midpoints of at most $|A|$ pairs from $A$.
+\end{corollary}
+This last form, for two midpoints, arose in work on the no-three-in-line problem
+in the $7\times7\times7$ grid.
+
+\section{Questions}
+\begin{question}
+What is $\lim_{k\to\infty}f(k)/k$? It lies between $\frac14$ and $\frac13$.
+\end{question}
+\begin{question}
+What is $f(4)$? We know $\frac97\le f(4)\le\frac43$.
+\end{question}
+
+\section{Formalization}
+Theorem \ref{three} is formalized in Lean 4.24.0, without Mathlib, for an
+arbitrary abelian group. The file states it for ordered pairs, as
+$2N_S(A)\le2|A|$. It uses no \texttt{sorry} and only the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It is
+available at \cite{code}. The other results are not formalized.
+
+\paragraph{AI disclosure.} Claude (Anthropic) found the proofs and examples
+and wrote the formalization and this manuscript, under the direction of the author.
+
+\begin{thebibliography}{9}
+\bibitem{elsholtz} C. Elsholtz and P. P. Pach, Progression-free sets and caps
+in $\Z_m^n$, arXiv:1903.08266.
+\bibitem{code} U. K. Usta, \texttt{github.com/umitkaanusta/no-three-in-cube},
+folder \texttt{learnings/sums}.
+\end{thebibliography}
+\end{document}
